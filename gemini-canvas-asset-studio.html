@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini AI 像素遊戲素材工作室（Canvas 免金鑰版）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-deep: #020617;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #facc15;
+      --violet: #7c3aed;
+      --indigo: #4f46e5;
+      --emerald: #059669;
+      --sky: #0284c7;
+      --rose: #e11d48;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Noto Sans TC', 'DotGothic16', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(14, 165, 233, 0.16), transparent 40%),
+        linear-gradient(180deg, #0f172a 0%, var(--bg) 55%);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1e293b;
+      padding: 12px 18px;
+    }
+
+    .container { max-width: 1380px; margin: 0 auto; }
+
+    .hdr-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+      color: var(--amber);
+      font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--amber);
+      font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+    }
+
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .layout { grid-template-columns: 1.12fr 0.88fr; align-items: start; }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-end { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .grow { flex: 1; min-width: 170px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-deep);
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    textarea { resize: vertical; line-height: 1.55; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    button, .btn-link {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+
+    button:hover, .btn-link:hover { filter: brightness(1.14); }
+    button:active, .btn-link:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    :where(button, a, input, select, textarea):focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .btn-ai {
+      background: linear-gradient(135deg, var(--violet), var(--indigo));
+      border-color: #a78bfa;
+      font-size: 14px;
+      padding: 11px 16px;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-green { background: var(--emerald); border-color: #34d399; }
+    .btn-sky { background: var(--sky); border-color: #38bdf8; }
+    .btn-danger { background: #881337; border-color: #fb7185; color: #fecdd3; }
+    .btn-chip { padding: 5px 10px; font-size: 11px; background: #0f172a; border-color: #475569; color: #e2e8f0; }
+
+    .checker {
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+    .preview-stage {
+      height: 280px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .preview-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .dropzone {
+      border: 1px dashed #64748b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ref-thumb {
+      width: 84px;
+      height: 52px;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      object-fit: cover;
+      background: #020617;
+    }
+
+    .status-box {
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #1e1b4b;
+      border: 1px solid #6366f1;
+      color: #e0e7ff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .error-box {
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #4c0519;
+      border: 1px solid #f43f5e;
+      color: #fecdd3;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--amber);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .cards {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--card-deep);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .card-thumb {
+      height: 112px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta { font-size: 10px; color: var(--muted); }
+
+    .divider { height: 1px; background: #1e293b; margin: 14px 0; }
+    .hidden { display: none !important; }
+
+    details pre {
+      margin: 8px 0 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      color: #6ee7b7;
+      font-size: 11px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container hdr-row">
+      <div>
+        <h1>✨ Gemini AI 像素遊戲素材工作室 <span class="badge">Canvas 免金鑰相容</span></h1>
+        <p class="sub">專為 Google Gemini Canvas 打造：免填 Key 直接生圖、一鍵外圍去背、獨立版本庫不覆蓋，並可推送至 GitHub 共享庫</p>
+      </div>
+      <div class="row">
+        <a class="btn-link" href="https://starfish-arcade-studio-hovizzhhga-el.a.run.app" target="_blank" rel="noopener">🎮 開啟遊戲引擎 Studio</a>
+        <a class="btn-link" id="ghRepoLink" href="https://github.com/snell0804/starfish-game-assets" target="_blank" rel="noopener">🐙 GitHub 共享庫</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Top Connection Settings -->
+    <section class="panel" aria-label="Gemini 與 GitHub 連線設定">
+      <div class="row-end">
+        <div class="grow" style="min-width:220px;">
+          <label for="geminiKey">Gemini API Key（於 Gemini Canvas 運行請留白；本機開啟再填 AIza...）</label>
+          <input id="geminiKey" type="password" class="mono" placeholder="在 Gemini Canvas 中可留白自動授權" />
+        </div>
+        <div style="min-width:225px;">
+          <label for="geminiModel">Gemini 圖像模型（失敗自動切換備援）</label>
+          <select id="geminiModel">
+            <option value="gemini-3.1-flash-image">gemini-3.1-flash-image（Canvas 預設推薦）</option>
+            <option value="gemini-nano-banana-2.1">gemini-nano-banana-2.1（精緻均衡）</option>
+            <option value="gemini-3.1-flash-lite-image">gemini-3.1-flash-lite-image（極速生成）</option>
+            <option value="gemini-nano-banana-3">gemini-nano-banana-3（旗艦・透明底 PNG）</option>
+            <option value="gemini-3-pro-image">gemini-3-pro-image（高精細構圖）</option>
+          </select>
+        </div>
+        <div class="grow" style="min-width:200px;">
+          <label for="ghRepo">GitHub 共享庫 (owner/repo)</label>
+          <input id="ghRepo" type="text" class="mono" value="snell0804/starfish-game-assets" />
+        </div>
+        <div style="width:92px;">
+          <label for="ghBranch">分支</label>
+          <input id="ghBranch" type="text" class="mono" value="main" />
+        </div>
+        <div class="grow" style="min-width:200px;">
+          <label for="ghToken">GitHub Token (PAT，讀取免填／推送必填)</label>
+          <input id="ghToken" type="password" class="mono" placeholder="ghp_...（僅暫存於本分頁）" />
+        </div>
+        <button type="button" id="btnLoadGh" class="btn-green">↻ 讀取 GitHub</button>
+      </div>
+      <p id="ghStatus" aria-live="polite" class="sub" style="margin-top:8px;">就緒：在 Gemini Canvas 中可直接點「立即生成」免金鑰繪圖；點「讀取 GitHub」可檢視跨平台共享素材。</p>
+    </section>
+
+    <div class="layout">
+      <!-- Left: Prompt Studio & Generator -->
+      <section class="panel" aria-label="像素美術生成面板">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h2>🎨 6 模組像素素材生成器</h2>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn-chip" data-preset="gate">海星校門背景</button>
+            <button type="button" class="btn-chip" data-preset="hero">海星女孩主角</button>
+            <button type="button" class="btn-chip" data-preset="boss">病毒魔王頭目</button>
+            <button type="button" class="btn-chip" data-preset="barrel">街機木桶物件</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label for="slotSelect">分類 (Slot)</label>
+            <select id="slotSelect">
+              <option value="background">background 關卡背景</option>
+              <option value="player">player 操控角色</option>
+              <option value="enemy">enemy 一般敵人</option>
+              <option value="boss">boss 關卡頭目</option>
+              <option value="prop">prop 場景物件</option>
+              <option value="ui">ui 介面頭像</option>
+            </select>
+          </div>
+          <div>
+            <label for="targetKeyInput">目標 Key (Studio 綁定用)</label>
+            <input id="targetKeyInput" type="text" class="mono" value="stage_1" />
+          </div>
+          <div>
+            <label for="aspectSelect">輸出比例</label>
+            <select id="aspectSelect">
+              <option value="16:9">16:9（背景／精靈表）</option>
+              <option value="1:1">1:1（單一角色／物件）</option>
+              <option value="4:3">4:3（橫向頭目／立繪）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label for="styleSelect">畫風與規格</label>
+            <select id="styleSelect">
+              <option value="16bit">16-bit HD（SNES/GBA 預設）</option>
+              <option value="8bit">8-bit 復古紅白機（NES）</option>
+              <option value="spritesheet_5x2">精靈動畫表 5×2（10 幀）</option>
+              <option value="spritesheet_4x1">精靈動畫表 4×1（4 幀）</option>
+            </select>
+          </div>
+          <div>
+            <label for="labelInput">素材版本名稱（獨立 ID 永不覆蓋）</label>
+            <input id="labelInput" type="text" value="海星國小紅磚校門 v1" />
+          </div>
+        </div>
+
+        <!-- Reference image dropzone -->
+        <div class="dropzone" id="refDropzone" style="margin-bottom:10px;">
+          <img id="refThumb" class="ref-thumb pixel hidden" alt="參考風格圖預覽" />
+          <div class="grow">
+            <div style="font-size:12px; font-weight:700; color:#fde047;">參考風格圖（選填，支援上傳／拖曳／Ctrl+V 貼上）</div>
+            <p class="sub" id="refInfo">未上傳參考圖。可上傳「海星國小」截圖，Gemini 會自動鎖定相同畫風與配色。</p>
+          </div>
+          <div class="row">
+            <input id="refFileInput" type="file" accept="image/*" class="hidden" />
+            <button type="button" id="btnPickRef">上傳參考圖</button>
+            <button type="button" id="btnClearRef" class="hidden">清除</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+            <label for="promptInput" style="margin:0;">生成提示詞（Prompt，可自由修改或加入中文細節）</label>
+            <button type="button" id="btnRebuildPrompt" class="btn-chip">🪄 重組 6 模組公式</button>
+          </div>
+          <textarea id="promptInput" rows="4">16-bit HD pixel art retro video game background, nostalgic SNES/GBA arcade beat-em-up aesthetic, crisp square pixels, rich warm color palette, no blur, no anti-aliasing. Wide panoramic sunny Taiwanese elementary school entrance gate with warm stone archway, red brick pillars, ornate dark wrought-iron open gates, lush sunlit green trees casting soft light, clean tiled sidewalk foreground, dynamic lighting, no characters, no HUD text.</textarea>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="negInput">負面提示詞（Negative Prompt）</label>
+          <input id="negInput" type="text" value="3D render, realistic photo, blurry, smooth gradient, anti-aliasing, watercolor, oil painting, modern vector art, messy pixels, deformed face, text, UI watermark" />
+        </div>
+
+        <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+          <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+            <input id="autoKeyCheck" type="checkbox" checked />
+            非背景類自動執行「外圍連通綠幕去背」
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; margin:0;">
+            去背容差：<span id="tolVal">58</span>
+            <input id="tolRange" type="range" min="20" max="105" value="58" style="width:110px;" />
+          </label>
+        </div>
+
+        <button type="button" id="btnGenerate" class="btn-ai" style="width:100%;">🚀 立即呼叫 Gemini 生成像素美術</button>
+
+        <div id="statusBox" class="status-box hidden" aria-live="polite" style="margin-top:12px;">
+          <span class="spinner" id="statusSpinner"></span>
+          <span id="statusText"></span>
+        </div>
+        <div id="errorBox" class="error-box hidden" role="alert" style="margin-top:12px;"></div>
+
+        <!-- Active Preview -->
+        <div id="previewPanel" class="hidden" style="margin-top:14px; border-top:1px solid #1e293b; padding-top:14px;">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <h2 id="previewTitle">🖼️ 最新生成預覽</h2>
+            <span id="previewMeta" class="card-meta mono"></span>
+          </div>
+          <div class="preview-stage checker">
+            <img id="previewImg" class="pixel" alt="最新生成素材預覽" />
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" id="btnFloodKey">✂️ 外圍去背（保護綠色服裝）</button>
+            <button type="button" id="btnGlobalGreen">🟢 全域綠幕去背</button>
+            <a id="btnDownload" class="btn-link" download="gemini-asset.png">⬇ 下載無損 PNG</a>
+            <button type="button" id="btnPublishGh" class="btn-green" style="flex:1; min-width:170px;">🐙 推送存檔至 GitHub 共享庫</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Local Version Vault + GitHub Shared Library -->
+      <div style="display:grid; gap:16px;">
+        <section class="panel" aria-label="本次工作階段版本庫">
+          <div class="row" style="justify-content:space-between;">
+            <h2>📦 本次生成版本庫 (<span id="localCount">0</span>)</h2>
+            <span class="sub">永不覆蓋・可隨時比較或下載</span>
+          </div>
+          <ul id="localList" class="cards">
+            <li style="grid-column:1/-1; text-align:center; padding:24px; color:#64748b; font-size:12px;">尚未生成素材。點擊左側「立即呼叫 Gemini 生成像素美術」開始！</li>
+          </ul>
+        </section>
+
+        <section class="panel" aria-label="GitHub 共享素材庫">
+          <div class="row" style="justify-content:space-between;">
+            <h2>🐙 GitHub 共享素材庫 (<span id="ghCount">0</span>)</h2>
+            <button type="button" id="btnCopyManifest" class="btn-chip">📋 複製 Manifest 網址</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <input id="ghSearch" type="search" placeholder="搜尋標籤、targetKey 或模型..." style="flex:1; min-width:140px;" />
+            <select id="ghFilter" style="width:135px;">
+              <option value="all">全部分類</option>
+              <option value="background">background</option>
+              <option value="player">player</option>
+              <option value="enemy">enemy</option>
+              <option value="boss">boss</option>
+              <option value="prop">prop</option>
+              <option value="ui">ui</option>
+            </select>
+          </div>
+          <ul id="ghList" class="cards">
+            <li style="grid-column:1/-1; text-align:center; padding:20px; color:#64748b; font-size:12px;">點擊上方「讀取 GitHub」瀏覽共享庫中的跨平台素材。</li>
+          </ul>
+
+          <details style="margin-top:12px; font-size:12px;">
+            <summary style="cursor:pointer; color:#7dd3fc; font-weight:700;">📖 跨平台載入 Manifest JSON 程式碼</summary>
+            <pre id="manifestCode"></pre>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+    const GH_API = 'https://api.github.com';
+    const MANIFEST_PATH = 'assets-manifest.json';
+
+    const PRESETS = {
+      gate: {
+        slot: 'background',
+        targetKey: 'stage_1',
+        aspect: '16:9',
+        style: '16bit',
+        label: '海星國小紅磚校門',
+        desc: 'Wide panoramic sunny Taiwanese elementary school entrance gate with warm stone archway, red brick pillars, ornate dark wrought-iron open gates, lush sunlit green trees casting soft light, campus buildings behind, clean tiled sidewalk foreground, no characters, no HUD text',
+      },
+      hero: {
+        slot: 'player',
+        targetKey: 'hero_starfish',
+        aspect: '1:1',
+        style: '16bit',
+        label: '海星女孩主角精靈',
+        desc: 'Cheerful Taiwanese elementary school girl beat-em-up heroine with long dark brown ponytail and light blue hair tie, wearing emerald green and white track uniform jacket and pants with white stripes, dark backpack, white sneakers, energetic fighting stance',
+      },
+      boss: {
+        slot: 'boss',
+        targetKey: 'boss_virus',
+        aspect: '1:1',
+        style: '16bit',
+        label: '深淵病毒魔王',
+        desc: 'Colossal toxic green and dark purple virus overlord boss monster with glowing red eyes, sharp snapping fangs, dripping green slime, and swirling dark purple energy tendrils',
+      },
+      barrel: {
+        slot: 'prop',
+        targetKey: 'prop_barrel',
+        aspect: '1:1',
+        style: '16bit',
+        label: '街機木桶物件',
+        desc: 'Classic retro arcade beat-em-up destructible wooden barrel with dark iron bands and subtle wood grain highlights',
+      },
+    };
+
+    let refImageDataUrl = '';
+    let activeDraft = null;
+    let localVault = [];
+    let ghAssets = [];
+
+    // Restore session credentials
+    try {
+      $('geminiKey').value = sessionStorage.getItem('gcas_gemini_key') || '';
+      $('ghToken').value = sessionStorage.getItem('gcas_gh_token') || '';
+    } catch {}
+
+    function showStatus(text, loading = false) {
+      $('errorBox').classList.add('hidden');
+      $('statusBox').classList.remove('hidden');
+      $('statusSpinner').classList.toggle('hidden', !loading);
+      $('statusText').textContent = text;
+    }
+
+    function showError(text) {
+      $('statusBox').classList.add('hidden');
+      $('errorBox').textContent = '⚠️ ' + text;
+      $('errorBox').classList.remove('hidden');
+    }
+
+    function parseRepo() {
+      const cleaned = $('ghRepo').value.trim()
+        .replace(/^https?:\/\/github\.com\//i, '')
+        .replace(/\.git$/i, '')
+        .replace(/^\/+|\/+$/g, '');
+      const parts = cleaned.split('/').filter(Boolean);
+      if (parts.length < 2) throw new Error('請輸入正確的 GitHub Repo 格式（owner/repo）');
+      return {
+        owner: parts[0],
+        repo: parts[1],
+        branch: $('ghBranch').value.trim() || 'main',
+        token: $('ghToken').value.trim(),
+      };
+    }
+
+    function updateManifestSnippet() {
+      try {
+        const { owner, repo, branch } = parseRepo();
+        const raw = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${MANIFEST_PATH}`;
+        $('ghRepoLink').href = `https://github.com/${owner}/${repo}`;
+        $('manifestCode').textContent =
+          `const manifest = await fetch("${raw}").then(r => r.json());\n// manifest.assets -> 全部版本化素材 (rawUrl, cdnUrl, gridCols, gridRows)\n// manifest.activeSelection -> 各欄位目前啟用 URL`;
+      } catch {}
+    }
+    updateManifestSnippet();
+    $('ghRepo').addEventListener('change', updateManifestSnippet);
+    $('ghBranch').addEventListener('change', updateManifestSnippet);
+
+    function parseDataUrl(url) {
+      const m = String(url || '').match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      return m ? { mimeType: m[1], data: m[2] } : null;
+    }
+
+    function encodeB64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function decodeB64Utf8(b64) {
+      const bin = atob(b64.replace(/\s+/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function getGridDims() {
+      const st = $('styleSelect').value;
+      if (st === 'spritesheet_5x2') return { cols: 5, rows: 2 };
+      if (st === 'spritesheet_4x1') return { cols: 4, rows: 1 };
+      return { cols: 1, rows: 1 };
+    }
+
+    function buildSixModulePrompt(subjectText) {
+      const slot = $('slotSelect').value;
+      const st = $('styleSelect').value;
+      const { cols, rows } = getGridDims();
+      const baseStyle = st === '8bit'
+        ? '8-bit pixel art retro video game art, nostalgic NES aesthetic, chunky square pixels, strictly limited retro palette, no blur, no anti-aliasing'
+        : '16-bit HD pixel art retro video game art, nostalgic SNES/GBA arcade beat-em-up aesthetic, crisp square pixels, rich warm color palette, no blur, no anti-aliasing';
+      const perspective = 'side-scrolling 2.5D arcade beat-em-up style (Streets of Rage / Warriors of Fate)';
+
+      if (slot === 'background') {
+        return `${baseStyle}, ${perspective}. Wide panoramic stage background: ${subjectText}. Dynamic sunlit lighting, clean layered parallax scenery with walkable foreground ground, high quality pixel art, no characters, no HUD text.`;
+      }
+
+      const outline = 'bold uniform pure-black (#000000) outer silhouette outline (approximately 2% of character height), crisp hard edges, zero soft blur or anti-aliasing halo';
+      const greenBg = 'solid 100% flat uniform bright neon chroma-key green screen (#00FF00) background, completely free of gradients, drop shadows, floor shadows, grid lines, boxes, or text (hex code #00FF00 is a color value only, do not render it as text)';
+
+      if (cols > 1 || rows > 1) {
+        return `${baseStyle}, ${perspective}. 2D game character animation sprite sheet in lossless PNG quality, ${cols * rows} sequential frames arranged in an exact equal-sized ${cols}x${rows} grid (left-to-right, top-to-bottom), every cell strictly centered with at least 15% safety padding and zero cross-cell clipping. Subject: ${subjectText}. All frames uniformly facing ${slot === 'player' ? 'right' : 'left'}, ${outline}, ${greenBg}.`;
+      }
+
+      const facing = slot === 'player' ? 'facing right' : slot === 'prop' ? 'front three-quarter view' : 'facing left';
+      return `${baseStyle}, ${perspective}. Single centered game sprite: ${subjectText}, ${facing}, ${outline}, ${greenBg}, dynamic lighting, high quality pixel art.`;
+    }
+
+    // Preset chips
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        $('slotSelect').value = p.slot;
+        $('targetKeyInput').value = p.targetKey;
+        $('aspectSelect').value = p.aspect;
+        $('styleSelect').value = p.style;
+        const ver = localVault.filter((a) => a.slot === p.slot && a.targetKey === p.targetKey).length + 1;
+        $('labelInput').value = `${p.label} v${ver}`;
+        $('promptInput').value = buildSixModulePrompt(p.desc);
+        showStatus(`已套用「${p.label}」6 模組提示詞範本！`, false);
+      });
+    });
+
+    $('btnRebuildPrompt').addEventListener('click', () => {
+      const target = $('targetKeyInput').value.trim() || 'game sprite';
+      $('promptInput').value = buildSixModulePrompt(target);
+      showStatus('已依目前分類與規格重組 6 模組像素提示詞。', false);
+    });
+
+    $('tolRange').addEventListener('input', () => { $('tolVal').textContent = $('tolRange').value; });
+
+    // Reference image upload / drop / paste
+    function setRefFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        refImageDataUrl = String(reader.result || '');
+        $('refThumb').src = refImageDataUrl;
+        $('refThumb').classList.remove('hidden');
+        $('btnClearRef').classList.remove('hidden');
+        $('refInfo').textContent = `已載入參考圖「${file.name}」，生成時將自動鎖定此畫風！`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $('btnPickRef').addEventListener('click', () => $('refFileInput').click());
+    $('refFileInput').addEventListener('change', (e) => setRefFile(e.target.files?.[0]));
+    $('btnClearRef').addEventListener('click', () => {
+      refImageDataUrl = '';
+      $('refThumb').classList.add('hidden');
+      $('btnClearRef').classList.add('hidden');
+      $('refInfo').textContent = '未上傳參考圖。可上傳「海星國小」截圖，Gemini 會自動鎖定相同畫風與配色。';
+      $('refFileInput').value = '';
+    });
+    $('refDropzone').addEventListener('dragover', (e) => e.preventDefault());
+    $('refDropzone').addEventListener('drop', (e) => {
+      e.preventDefault();
+      setRefFile(e.dataTransfer.files?.[0]);
+    });
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const it of items) {
+        if (it.type.startsWith('image/')) {
+          setRefFile(it.getAsFile());
+          break;
+        }
+      }
+    });
+
+    // Client-side Chroma Key (Outer Flood-Fill or Global Green)
+    function applyChromaKey(dataUrl, mode, tolerance) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.width;
+          c.height = img.height;
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 0, 0);
+          const id = ctx.getImageData(0, 0, c.width, c.height);
+          const d = id.data;
+          const w = c.width;
+          const h = c.height;
+
+          if (mode === 'global_green') {
+            for (let i = 0; i < d.length; i += 4) {
+              if (d[i + 1] > 120 && d[i + 1] - d[i] > 42 && d[i + 1] - d[i + 2] > 42) {
+                d[i + 3] = 0;
+              }
+            }
+          } else {
+            const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+            let r0 = 0, g0 = 0, b0 = 0;
+            corners.forEach((ci) => { r0 += d[ci]; g0 += d[ci + 1]; b0 += d[ci + 2]; });
+            r0 /= 4; g0 /= 4; b0 /= 4;
+            const tolSq = tolerance * tolerance * 3;
+            const vis = new Uint8Array(w * h);
+            const q = new Int32Array(w * h);
+            let hd = 0, tl = 0;
+            const push = (x, y) => {
+              const p = y * w + x;
+              if (vis[p]) return;
+              const i = p * 4;
+              const dist = (d[i] - r0) ** 2 + (d[i + 1] - g0) ** 2 + (d[i + 2] - b0) ** 2;
+              if (d[i + 3] < 16 || dist <= tolSq) {
+                vis[p] = 1;
+                q[tl++] = p;
+              }
+            };
+            for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+            for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+            while (hd < tl) {
+              const p = q[hd++];
+              d[p * 4 + 3] = 0;
+              const x = p % w;
+              const y = (p - x) / w;
+              if (x > 0) push(x - 1, y);
+              if (x < w - 1) push(x + 1, y);
+              if (y > 0) push(x, y - 1);
+              if (y < h - 1) push(x, y + 1);
+            }
+            // Subtle 1px green-spill de-fringe
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const p = y * w + x;
+                const i = p * 4;
+                if (d[i + 3] === 0) continue;
+                const edge = d[(p - 1) * 4 + 3] === 0 || d[(p + 1) * 4 + 3] === 0 || d[(p - w) * 4 + 3] === 0 || d[(p + w) * 4 + 3] === 0;
+                if (edge && d[i + 1] > d[i] + 35 && d[i + 1] > d[i + 2] + 35) d[i + 3] = 0;
+              }
+            }
+          }
+          ctx.putImageData(id, 0, 0);
+          resolve(c.toDataURL('image/png'));
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    // Gemini Dual-Endpoint Caller (Canvas Sandbox generateContent -> Interactions API fallback)
+    async function callGenerateContent(model, apiKey, promptText, aspectRatio, refDataUrl) {
+      const parts = [{ text: promptText }];
+      const refParsed = parseDataUrl(refDataUrl);
+      if (refParsed) {
+        parts.push({ inlineData: { mimeType: refParsed.mimeType, data: refParsed.data } });
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseModalities: ['IMAGE'],
+            imageConfig: { aspectRatio },
+          },
+        }),
+      });
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 180)}`);
+      }
+      const result = await resp.json();
+      const imgPart = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+      if (!imgPart) throw new Error('generateContent 未回傳圖片資料');
+      return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+    }
+
+    async function callInteractions(model, apiKey, promptText, aspectRatio, refDataUrl, isSprite) {
+      const input = [{ type: 'text', text: promptText }];
+      const refParsed = parseDataUrl(refDataUrl);
+      if (refParsed) {
+        input.push({ type: 'image', mime_type: refParsed.mimeType, data: refParsed.data });
+      }
+      const responseFormat = {
+        type: 'image',
+        aspect_ratio: aspectRatio,
+        image_size: '1K',
+      };
+      if (model === 'gemini-nano-banana-3') {
+        responseFormat.mime_type = 'image/png';
+        if (isSprite) responseFormat.background = 'transparent';
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          input,
+          response_modalities: ['image'],
+          response_format: responseFormat,
+          ...(model === 'gemini-nano-banana-3' ? { generation_config: { thinking_level: 'medium' } } : {}),
+        }),
+      });
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 180)}`);
+      }
+      const data = await resp.json();
+      let imgPart = data?.output_image;
+      if (!imgPart?.data) {
+        for (const st of (data?.steps || [])) {
+          for (const c of (st?.content || [])) {
+            if (c?.type === 'image' && c?.data) imgPart = c;
+          }
+        }
+      }
+      if (!imgPart?.data) throw new Error('interactions 未回傳圖片資料');
+      return `data:${imgPart.mime_type || 'image/png'};base64,${imgPart.data}`;
+    }
+
+    async function generateWithSmartFallback(selectedModel, apiKey, promptText, aspectRatio, refDataUrl, isSprite) {
+      const chain = [selectedModel, 'gemini-3.1-flash-image', 'gemini-nano-banana-2.1']
+        .filter((m, i, a) => Boolean(m) && a.indexOf(m) === i);
+      let lastErr = null;
+
+      for (const m of chain) {
+        // Retry with exponential backoff on rate-limit / transient network failure
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const dataUrl = await callGenerateContent(m, apiKey, promptText, aspectRatio, refDataUrl);
+            return { dataUrl, modelUsed: m, endpoint: 'generateContent', fallback: m !== selectedModel };
+          } catch (err) {
+            lastErr = err;
+            const msg = String(err?.message || '');
+            if (msg.includes('429') || msg.includes('503')) {
+              await new Promise((r) => setTimeout(r, 900 * Math.pow(2, attempt)));
+              continue;
+            }
+            break;
+          }
+        }
+        try {
+          const dataUrl = await callInteractions(m, apiKey, promptText, aspectRatio, refDataUrl, isSprite);
+          return { dataUrl, modelUsed: m, endpoint: 'interactions', fallback: m !== selectedModel };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Gemini 生圖失敗');
+    }
+
+    function setPreview(asset) {
+      activeDraft = asset;
+      $('previewImg').src = asset.dataUrl;
+      $('previewTitle').textContent = `🖼️ ${asset.label}`;
+      $('previewMeta').textContent = `${asset.slot}:${asset.targetKey} · ${asset.modelUsed}`;
+      $('btnDownload').href = asset.dataUrl;
+      $('btnDownload').download = `${asset.targetKey}-${asset.id}.png`;
+      $('previewPanel').classList.remove('hidden');
+    }
+
+    function renderLocalVault() {
+      $('localCount').textContent = String(localVault.length);
+      const ul = $('localList');
+      ul.innerHTML = '';
+      if (!localVault.length) {
+        ul.innerHTML = '<li style="grid-column:1/-1; text-align:center; padding:24px; color:#64748b; font-size:12px;">尚未生成素材。點擊左側「立即呼叫 Gemini 生成像素美術」開始！</li>';
+        return;
+      }
+      localVault.forEach((a) => {
+        const li = document.createElement('li');
+        li.className = 'card';
+        li.innerHTML = `
+          <div class="card-thumb checker"><img class="pixel" src="${a.dataUrl}" alt="${a.label}" /></div>
+          <div class="card-title">${a.label}</div>
+          <div class="card-meta mono">${a.slot}:${a.targetKey} · ${a.modelUsed}</div>
+          <div class="row">
+            <button type="button" class="btn-chip" style="flex:1;" data-act="pick">預覽</button>
+            <a class="btn-link btn-chip" href="${a.dataUrl}" download="${a.id}.png">⬇</a>
+            <button type="button" class="btn-chip btn-danger" data-act="del">✕</button>
+          </div>`;
+        li.querySelector('[data-act="pick"]').addEventListener('click', () => setPreview(a));
+        li.querySelector('[data-act="del"]').addEventListener('click', () => {
+          localVault = localVault.filter((x) => x.id !== a.id);
+          renderLocalVault();
+        });
+        ul.appendChild(li);
+      });
+    }
+
+    function renderGhList() {
+      const q = $('ghSearch').value.trim().toLowerCase();
+      const fs = $('ghFilter').value;
+      const list = ghAssets.filter((a) =>
+        (fs === 'all' || a.slot === fs) &&
+        (!q || `${a.label} ${a.targetKey} ${a.modelUsed || ''}`.toLowerCase().includes(q))
+      );
+      $('ghCount').textContent = String(list.length);
+      const ul = $('ghList');
+      ul.innerHTML = '';
+      if (!list.length) {
+        ul.innerHTML = '<li style="grid-column:1/-1; text-align:center; padding:20px; color:#64748b; font-size:12px;">目前尚無符合條件的 GitHub 共享素材。</li>';
+        return;
+      }
+      list.forEach((a) => {
+        const li = document.createElement('li');
+        li.className = 'card';
+        const cdn = a.cdnUrl || a.rawUrl || '';
+        li.innerHTML = `
+          <div class="card-thumb checker"><img class="pixel" crossorigin="anonymous" src="${a.rawUrl || cdn}" alt="${a.label}" /></div>
+          <div class="card-title">${a.label}</div>
+          <div class="card-meta mono">${a.slot}:${a.targetKey} · ${a.provider || 'gemini'}</div>
+          <div class="row">
+            <button type="button" class="btn-sky btn-chip" style="flex:1;">複製 CDN 網址</button>
+            <a class="btn-link btn-chip" href="${a.rawUrl || cdn}" download="${a.id}.png">⬇</a>
+          </div>`;
+        li.querySelector('button').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(cdn);
+            showStatus(`已複製 CDN 網址：${cdn}`, false);
+          } catch {
+            showError('瀏覽器阻擋自動複製，請手動複製網址。');
+          }
+        });
+        ul.appendChild(li);
+      });
+    }
+
+    $('btnGenerate').addEventListener('click', async () => {
+      const apiKey = $('geminiKey').value.trim();
+      try {
+        if (apiKey) sessionStorage.setItem('gcas_gemini_key', apiKey);
+      } catch {}
+
+      const promptBase = $('promptInput').value.trim();
+      if (!promptBase) return showError('請先輸入生成提示詞。');
+      const neg = $('negInput').value.trim();
+      const fullPrompt = neg ? `${promptBase}\n\nStrictly avoid: ${neg}.` : promptBase;
+
+      const slot = $('slotSelect').value;
+      const targetKey = ($('targetKeyInput').value.trim() || 'custom').replace(/[^A-Za-z0-9_-]+/g, '_');
+      const model = $('geminiModel').value;
+      const aspect = $('aspectSelect').value;
+      const isSprite = ['player', 'enemy', 'boss', 'prop'].includes(slot);
+      const { cols, rows } = getGridDims();
+
+      $('btnGenerate').disabled = true;
+      showStatus(`正在呼叫 Gemini（${model}）繪製 16-bit 像素美術...`, true);
+
+      try {
+        const res = await generateWithSmartFallback(model, apiKey, fullPrompt, aspect, refImageDataUrl, isSprite);
+        let finalUrl = res.dataUrl;
+
+        const usedNativeAlpha = res.endpoint === 'interactions' && res.modelUsed === 'gemini-nano-banana-3' && isSprite;
+        if (isSprite && $('autoKeyCheck').checked && !usedNativeAlpha) {
+          showStatus('正在自動執行外圍連通綠幕去背...', true);
+          finalUrl = await applyChromaKey(finalUrl, 'flood_fill', Number($('tolRange').value));
+        }
+
+        const asset = {
+          id: `asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          slot,
+          targetKey,
+          label: $('labelInput').value.trim() || `${targetKey} v${localVault.length + 1}`,
+          promptUsed: fullPrompt.slice(0, 4000),
+          provider: 'gemini',
+          modelUsed: res.modelUsed,
+          styleMode: cols > 1 ? 'spritesheet' : $('styleSelect').value,
+          gridCols: cols,
+          gridRows: rows,
+          dataUrl: finalUrl,
+          createdAt: new Date().toISOString(),
+        };
+
+        localVault.unshift(asset);
+        setPreview(asset);
+        renderLocalVault();
+        showStatus(
+          `✨ 生成成功！（模型：${res.modelUsed}${res.fallback ? '，已自動切換備援' : ''} · 通道：${res.endpoint}）已加入本次版本庫，不會覆蓋舊圖。`,
+          false
+        );
+      } catch (err) {
+        showError(`生成失敗：${err?.message || '請確認是否於 Gemini Canvas 中執行，或填入有效的 Gemini API Key'}`);
+      } finally {
+        $('btnGenerate').disabled = false;
+      }
+    });
+
+    async function rekeyDraft(mode) {
+      if (!activeDraft) return;
+      showStatus('正在執行去背並另存為獨立版本...', true);
+      try {
+        const keyed = await applyChromaKey(activeDraft.dataUrl, mode, Number($('tolRange').value));
+        const nextAsset = {
+          ...activeDraft,
+          id: `asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label: `${activeDraft.label} (${mode === 'global_green' ? '全域去背' : '外圍去背'})`,
+          dataUrl: keyed,
+          createdAt: new Date().toISOString(),
+        };
+        localVault.unshift(nextAsset);
+        setPreview(nextAsset);
+        renderLocalVault();
+        showStatus('✅ 去背完成！已另存為獨立新版本（保留原圖）。', false);
+      } catch (err) {
+        showError(err?.message || '去背失敗');
+      }
+    }
+
+    $('btnFloodKey').addEventListener('click', () => rekeyDraft('flood_fill'));
+    $('btnGlobalGreen').addEventListener('click', () => rekeyDraft('global_green'));
+
+    async function loadGitHubManifest() {
+      const { owner, repo, branch, token } = parseRepo();
+      try { if (token) sessionStorage.setItem('gcas_gh_token', token); } catch {}
+      updateManifestSnippet();
+
+      const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      $('ghStatus').textContent = `正在讀取 ${owner}/${repo} (${branch})...`;
+      let manifest = { version: 1, repo: `${owner}/${repo}`, branch, assets: [], activeSelection: {} };
+      let sha = null;
+
+      try {
+        const resp = await fetch(`${GH_API}/repos/${owner}/${repo}/contents/${MANIFEST_PATH}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+        if (resp.ok) {
+          const data = await resp.json();
+          sha = data.sha;
+          manifest = JSON.parse(decodeB64Utf8(data.content));
+        } else if (resp.status !== 404) {
+          const rawResp = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${MANIFEST_PATH}?t=${Date.now()}`);
+          if (rawResp.ok) manifest = await rawResp.json();
+        }
+      } catch {
+        const rawResp = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${MANIFEST_PATH}?t=${Date.now()}`).catch(() => null);
+        if (rawResp && rawResp.ok) manifest = await rawResp.json();
+      }
+
+      ghAssets = Array.isArray(manifest.assets) ? manifest.assets : [];
+      $('ghStatus').textContent = `✅ 已連線 ${owner}/${repo}（共 ${ghAssets.length} 筆跨平台共享素材）`;
+      renderGhList();
+      return { manifest, sha };
+    }
+
+    $('btnLoadGh').addEventListener('click', () => loadGitHubManifest().catch((e) => showError(e.message)));
+    $('ghSearch').addEventListener('input', renderGhList);
+    $('ghFilter').addEventListener('change', renderGhList);
+
+    $('btnCopyManifest').addEventListener('click', async () => {
+      try {
+        const { owner, repo, branch } = parseRepo();
+        const url = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${MANIFEST_PATH}`;
+        await navigator.clipboard.writeText(url);
+        showStatus(`已複製 Manifest 清單網址：${url}`, false);
+      } catch (e) {
+        showError(e.message || '複製失敗');
+      }
+    });
+
+    $('btnPublishGh').addEventListener('click', async () => {
+      if (!activeDraft) return;
+      let cfg;
+      try {
+        cfg = parseRepo();
+        if (!cfg.token) throw new Error('推送至 GitHub 需要在上方填入 GitHub Token (PAT)');
+        sessionStorage.setItem('gcas_gh_token', cfg.token);
+      } catch (e) {
+        return showError(e.message);
+      }
+
+      $('btnPublishGh').disabled = true;
+      showStatus(`正在上傳 PNG 並同步至 ${cfg.owner}/${cfg.repo}...`, true);
+
+      try {
+        const headers = {
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          Authorization: `Bearer ${cfg.token}`,
+          'Content-Type': 'application/json',
+        };
+        const repoPath = `assets/${activeDraft.slot}/${activeDraft.targetKey}/${activeDraft.id}.png`;
+        const b64 = activeDraft.dataUrl.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
+
+        const putImg = await fetch(`${GH_API}/repos/${cfg.owner}/${cfg.repo}/contents/${repoPath}`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `feat(asset): add ${activeDraft.label} (${activeDraft.slot}:${activeDraft.targetKey})`,
+            content: b64,
+            branch: cfg.branch,
+          }),
+        });
+        if (!putImg.ok) {
+          const t = await putImg.text().catch(() => '');
+          throw new Error(`圖片上傳失敗 (HTTP ${putImg.status})：${t.slice(0, 140)}`);
+        }
+
+        const rawUrl = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${repoPath}`;
+        const cdnUrl = `https://cdn.jsdelivr.net/gh/${cfg.owner}/${cfg.repo}@${cfg.branch}/${repoPath}`;
+        const entry = {
+          id: activeDraft.id,
+          slot: activeDraft.slot,
+          targetKey: activeDraft.targetKey,
+          label: activeDraft.label,
+          promptUsed: activeDraft.promptUsed,
+          provider: 'gemini',
+          modelUsed: activeDraft.modelUsed,
+          styleMode: activeDraft.styleMode,
+          gridCols: activeDraft.gridCols,
+          gridRows: activeDraft.gridRows,
+          repoPath,
+          rawUrl,
+          cdnUrl,
+          source: 'github',
+          dataUrl: '',
+          createdAt: activeDraft.createdAt,
+        };
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const { manifest, sha } = await loadGitHubManifest();
+          const nextManifest = {
+            version: 1,
+            repo: `${cfg.owner}/${cfg.repo}`,
+            branch: cfg.branch,
+            updatedAt: new Date().toISOString(),
+            assets: [entry, ...(manifest.assets || []).filter((x) => x.id !== entry.id)],
+            activeSelection: {
+              ...(manifest.activeSelection || {}),
+              [`${activeDraft.slot}:${activeDraft.targetKey}`]: rawUrl,
+            },
+          };
+          const putM = await fetch(`${GH_API}/repos/${cfg.owner}/${cfg.repo}/contents/${MANIFEST_PATH}`, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify({
+              message: `chore(manifest): register ${entry.label}`,
+              content: encodeB64Utf8(JSON.stringify(nextManifest, null, 2) + '\n'),
+              branch: cfg.branch,
+              ...(sha ? { sha } : {}),
+            }),
+          });
+          if (putM.ok) break;
+          if (putM.status === 409 && attempt === 0) continue;
+          const t = await putM.text().catch(() => '');
+          throw new Error(`清單更新失敗 (HTTP ${putM.status})：${t.slice(0, 140)}`);
+        }
+
+        await loadGitHubManifest();
+        showStatus(`🐙 發布成功！Studio 與各平台可直接透過 ${cdnUrl} 讀取。`, false);
+      } catch (err) {
+        showError(err?.message || '推送失敗');
+      } finally {
+        $('btnPublishGh').disabled = false;
+      }
+    });
+
+    // Best-effort initial read of public shared repository
+    loadGitHubManifest().catch(() => {});
+  })();
+  </script>
+</body>
+</html>
