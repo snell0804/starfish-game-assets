@@ -142,6 +142,7 @@
       <div class="row">
         <a class="btn-link" href="https://starfish-arcade-studio-hovizzhhga-el.a.run.app" target="_blank" rel="noopener">🎮 遊戲引擎 Studio</a>
         <a class="btn-link" id="ghRepoLink" href="https://github.com/snell0804/starfish-game-assets" target="_blank" rel="noopener">🐙 GitHub Repo</a>
+        <button type="button" id="btnDownloadHtml" class="btn-amber" title="下載完整單檔 HTML，可直接貼入 Google Gemini Canvas 或本機瀏覽器開啟">⬇ 下載 HTML</button>
       </div>
     </div>
   </header>
@@ -1545,6 +1546,83 @@
     }
     $('btnDlgFloodKey').addEventListener('click', () => dlgRekey('flood_fill'));
     $('btnDlgGlobalKey').addEventListener('click', () => dlgRekey('global_green'));
+
+    // Top-right "下載 HTML" — download clean self-contained HTML for Gemini Canvas / local use
+    function buildCleanSnapshotHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const q = (sel) => clone.querySelector(sel);
+      const styleListEl = q('#styleList');
+      if (styleListEl) {
+        styleListEl.innerHTML = '<div class="sub" style="grid-column:1/-1; text-align:center; padding:18px; border:1px dashed #334155; border-radius:10px;">尚未讀取風格資料夾，點擊右上「讀取風格」。</div>';
+      }
+      const tbodyEl = q('#assetTableBody');
+      if (tbodyEl) {
+        tbodyEl.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:26px; color:#64748b;">尚無圖片資料 — 點擊上方「同步風格與素材庫」或直接生成／匯入圖片。</td></tr>';
+      }
+      const tableCountEl = q('#tableCount');
+      if (tableCountEl) tableCountEl.textContent = '0';
+      const manifestEl = q('#manifestCode');
+      if (manifestEl) manifestEl.textContent = '';
+      const refPreviewEl = q('#refPreviewImg');
+      if (refPreviewEl) { refPreviewEl.removeAttribute('src'); refPreviewEl.classList.add('hidden'); }
+      const statusBoxEl = q('#statusBox');
+      if (statusBoxEl) statusBoxEl.classList.add('hidden');
+      const statusTextEl = q('#statusText');
+      if (statusTextEl) statusTextEl.textContent = '';
+      const errorBoxEl = q('#errorBox');
+      if (errorBoxEl) { errorBoxEl.classList.add('hidden'); errorBoxEl.textContent = ''; }
+      const connStatusEl = q('#connStatus');
+      if (connStatusEl) connStatusEl.textContent = '準備就緒：請點「同步風格與素材庫」載入 GitHub 現有風格圖與全部素材清單。';
+      const previewDlgEl = q('#previewDialog');
+      if (previewDlgEl) previewDlgEl.removeAttribute('open');
+      clone.querySelectorAll('input[type="password"]').forEach((el) => el.removeAttribute('value'));
+      return '<!doctype html>\n' + clone.outerHTML;
+    }
+
+    $('btnDownloadHtml').addEventListener('click', async () => {
+      const btn = $('btnDownloadHtml');
+      btn.disabled = true;
+      try {
+        let htmlText = '';
+        const isHttpHtml = (location.protocol === 'http:' || location.protocol === 'https:') && /\.html$/i.test(location.pathname);
+        const candidates = [];
+        if (isHttpHtml) candidates.push(location.href);
+        try {
+          const cfg = parseRepo();
+          candidates.push(rawUrlOf(cfg, 'gemini-canvas-asset-studio.html'));
+        } catch {
+          candidates.push('https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/gemini-canvas-asset-studio.html');
+        }
+        for (const url of candidates) {
+          try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (res.ok) {
+              const txt = await res.text();
+              if (/<!doctype html>/i.test(txt) && txt.includes('btnDownloadHtml')) {
+                htmlText = txt;
+                break;
+              }
+            }
+          } catch { /* try next source */ }
+        }
+        if (!htmlText) htmlText = buildCleanSnapshotHtml();
+
+        const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+        const dlUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = 'gemini-canvas-asset-studio.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+        showStatus('✅ 已開始下載 gemini-canvas-asset-studio.html（可直接匯入 Google Gemini Canvas 或本機開啟）', false);
+      } catch (err) {
+        showError('下載 HTML 失敗：' + (err?.message || '未知錯誤'));
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     // Auto-sync public GitHub styles & assets on load
     syncAll();
