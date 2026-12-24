@@ -140,6 +140,8 @@
     .preset-chip .chip-spec { font-size: 10px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .preset-chip.active { border-color: var(--amber); background: rgba(161, 98, 7, 0.28); color: #fef08a; }
     .preset-chip.active .chip-spec { color: #fde047; }
+    .prompt-pre { font-size: 11px; line-height: 1.4; max-height: 76px; overflow-y: auto; white-space: pre-wrap; background: #020617; border: 1px solid #334155; border-radius: 7px; padding: 6px 8px; color: #cbd5e1; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .placeholder-thumb { font-size: 10px; color: #fde047; border: 1.5px dashed #facc15 !important; background: rgba(120,53,15,.22) !important; flex-direction: column; line-height: 1.25; }
   </style>
 </head>
 <body>
@@ -250,7 +252,7 @@
       <section class="panel" aria-label="Gemini 6 模組像素素材生成器">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <h2>🚀 Gemini 像素美術生成器</h2>
-          <span class="badge badge-amber" id="presetCountBadge">7 大分類 · 79 種細分遊戲範本</span>
+          <span class="badge badge-amber" id="presetCountBadge">7 大分類 · 84 種細分遊戲範本</span>
         </div>
 
         <div class="preset-box" aria-label="遊戲物件與動作分類範本庫">
@@ -343,6 +345,51 @@
         <button type="button" id="btnGenerate" class="btn-ai" style="width:100%;">🚀 立即呼叫 Gemini 生成並加入下方表格</button>
       </section>
     </div>
+
+    <!-- 2.5 No-Generation Prompt Catalog (84 Basic Game Assets) -->
+    <section class="panel" id="promptCatalogPanel" aria-label="遊戲基本素材規格與提示詞總表（免生圖）">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2>📝 基本素材規格與提示詞總表（免生圖・<span id="catalogCount">84</span> 項）</h2>
+        <div class="row">
+          <button type="button" id="btnCopyCatalogMd" class="btn-sm">📋 複製篩選提示詞</button>
+          <button type="button" id="btnExportCatalogMd" class="btn-sm">⬇️ 匯出提示詞 (.md)</button>
+          <button type="button" id="btnExportCatalogJson" class="btn-sm">⬇️ 匯出 JSON</button>
+          <button type="button" id="btnStagePlaceholders" class="btn-amber btn-sm">➕ 批次加入下方待補圖表格</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <select id="catalogFilterCat" style="width:210px;" aria-label="依大分類篩選提示詞">
+          <option value="all">全部 7 大分類 (84)</option>
+          <option value="player">🥋 控制人物 (13)</option>
+          <option value="enemy">👾 敵人 (13)</option>
+          <option value="boss">👑 關卡頭目 (10)</option>
+          <option value="building">🏛️ 建築物 (14)</option>
+          <option value="background">🌆 背景圖層 (10)</option>
+          <option value="prop">🎁 道具與物件 (12)</option>
+          <option value="vfx_ui">✨ 特效與 UI (12)</option>
+        </select>
+        <input id="catalogSearch" type="search" class="grow" placeholder="搜尋名稱、Key、中文敘述或英文提示詞..." aria-label="搜尋基本素材提示詞" />
+      </div>
+      <p class="sub" style="margin-bottom:10px;">💡 免生圖也能直接複製完整正／負面提示詞給 Midjourney / GPT / Flux / Gemini 生成；外部生完圖後，點右側「📤 補圖」即可自動去背並對號入座！</p>
+
+      <div class="table-wrap" style="max-height:460px; overflow-y:auto;">
+        <table style="min-width:1080px;">
+          <thead>
+            <tr>
+              <th scope="col" style="width:128px;">分類 / Slot</th>
+              <th scope="col" style="width:168px;">名稱 / Key</th>
+              <th scope="col" style="width:210px;">中文敘述與用途</th>
+              <th scope="col" style="width:146px;">規格 (比例/網格/去背)</th>
+              <th scope="col">完整 AI 提示詞（正面 + 負面）</th>
+              <th scope="col" style="width:158px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody"></tbody>
+        </table>
+      </div>
+      <input id="externalFillInput" type="file" accept="image/*" class="hidden" />
+    </section>
 
     <!-- 3. Full Editable Asset Table (GitHub + Local Session) -->
     <section class="panel" id="assetTablePanel" aria-label="所有圖片條列式編輯表格">
@@ -510,115 +557,120 @@
       {
         id: 'player', label: '🥋 控制人物', slot: 'player', usesSubject: 'player',
         items: [
-          { id: 'stand_single', label: '單張立繪', keySuffix: '', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'dynamic fighting stance portrait, balanced guard posture, ready for combat' },
-          { id: 'idle', label: '待機 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'relaxed combat idle breathing loop, subtle knee bounce, swaying hair and clothes' },
-          { id: 'walk', label: '走路 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'smooth 8-frame side-view walk cycle: contact, down, passing, and high-point steps' },
-          { id: 'run', label: '跑步 (跑)', keySuffix: '_run', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'energetic 10-frame forward-leaning sprint cycle, arms pumping, hair and clothes streaming behind' },
-          { id: 'jump', label: '跳躍／空中踢', keySuffix: '_jump', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'crouch anticipation, upward leap, mid-air flying jump kick at apex, cushioned landing' },
-          { id: 'attack_light', label: '輕攻擊 (連拳)', keySuffix: '_attack_light', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'snappy 1-2-3 arcade jab-cross-elbow combo with crisp white punch motion smears' },
-          { id: 'attack_heavy', label: '重攻擊 (重擊)', keySuffix: '_attack_heavy', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'deep wind-up, heavy roundhouse kick or uppercut smash with dramatic impact arc and recovery' },
-          { id: 'guard', label: '防禦格擋', keySuffix: '_guard', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 8, actionDesc: 'raised crossed-arms defensive block stance bracing against incoming hits' },
-          { id: 'special', label: '特殊技 (SP)', keySuffix: '_special', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 14, actionDesc: 'spinning hurricane slash or whirlwind kick special move surrounded by bright golden-cyan energy trails' },
-          { id: 'ultimate', label: '必殺動作 (超必殺)', keySuffix: '_ultimate', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 14, actionDesc: 'dramatic charge-up crouch, blazing golden star aura burst, explosive full-power finisher strike' },
-          { id: 'hurt', label: '受傷硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'sudden backward recoil, flinching hitstun pose, brief stagger' },
-          { id: 'knockdown', label: '倒地／起身', keySuffix: '_knockdown', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'knocked backward through air, hitting floor flat with bounce, pushing up onto one knee to recover' },
-          { id: 'victory', label: '勝利慶祝', keySuffix: '_victory', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'triumphant arcade stage-clear fist pump and cheerful victory pose' },
+          { id: 'stand_single', label: '單張立繪', keySuffix: '', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, fps: 1, zhDesc: '主角標準戰鬥架勢單張立繪，用於角色選擇與圖鑑', actionDesc: 'dynamic fighting stance portrait, balanced guard posture, ready for combat' },
+          { id: 'idle', label: '待機 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, zhDesc: '戰鬥待機呼吸循環 8 格（微屈膝、頭髮與衣角輕晃）', actionDesc: 'relaxed combat idle breathing loop, subtle knee bounce, swaying hair and clothes' },
+          { id: 'walk', label: '走路 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '橫向卷軸平滑走動循環 8 格（踏地、下沉、跨步、抬膝）', actionDesc: 'smooth 8-frame side-view walk cycle: contact, down, passing, and high-point steps' },
+          { id: 'run', label: '跑步 (跑)', keySuffix: '_run', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, zhDesc: '前傾疾跑衝刺循環 10 格（雙臂擺動、馬尾與披風後飄）', actionDesc: 'energetic 10-frame forward-leaning sprint cycle, arms pumping, hair and clothes streaming behind' },
+          { id: 'jump', label: '跳躍／空中踢', keySuffix: '_jump', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '起跳蓄力 → 升空 → 最高點飛踢 → 緩衝落地 8 格', actionDesc: 'crouch anticipation, upward leap, mid-air flying jump kick at apex, cushioned landing' },
+          { id: 'attack_light', label: '輕攻擊 (連拳)', keySuffix: '_attack_light', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, zhDesc: '快速 1-2-3 刺拳／直拳／肘擊連段 8 格（帶白色拳風殘影）', actionDesc: 'snappy 1-2-3 arcade jab-cross-elbow combo with crisp white punch motion smears' },
+          { id: 'attack_heavy', label: '重攻擊 (重擊)', keySuffix: '_attack_heavy', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, zhDesc: '蓄力揮拳或迴旋重踢終結連段 8 格（具強大打擊弧線）', actionDesc: 'deep wind-up, heavy roundhouse kick or uppercut smash with dramatic impact arc and recovery' },
+          { id: 'guard', label: '防禦格擋', keySuffix: '_guard', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 8, zhDesc: '雙臂交叉舉起防禦格擋硬直姿態 4 格', actionDesc: 'raised crossed-arms defensive block stance bracing against incoming hits' },
+          { id: 'special', label: '特殊技 (SP)', keySuffix: '_special', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 14, zhDesc: '消耗能量發動旋風斬／迴旋腳 10 格（金青色氣勁拖尾）', actionDesc: 'spinning hurricane slash or whirlwind kick special move surrounded by bright golden-cyan energy trails' },
+          { id: 'ultimate', label: '必殺動作 (超必殺)', keySuffix: '_ultimate', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 14, zhDesc: '蹲身聚氣 → 金星光爆 → 全屏級終結打擊 10 格', actionDesc: 'dramatic charge-up crouch, blazing golden star aura burst, explosive full-power finisher strike' },
+          { id: 'hurt', label: '受傷硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, zhDesc: '遭到攻擊瞬間後仰與硬直僵直 4 格', actionDesc: 'sudden backward recoil, flinching hitstun pose, brief stagger' },
+          { id: 'knockdown', label: '倒地／起身', keySuffix: '_knockdown', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '被打飛騰空 → 摔落彈地 → 撐地單膝起身 8 格', actionDesc: 'knocked backward through air, hitting floor flat with bounce, pushing up onto one knee to recover' },
+          { id: 'victory', label: '勝利慶祝', keySuffix: '_victory', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '過關後振臂高呼的開心勝利慶祝動作 8 格', actionDesc: 'triumphant arcade stage-clear fist pump and cheerful victory pose' },
         ],
       },
       {
         id: 'enemy', label: '👾 敵人', slot: 'enemy', usesSubject: 'enemy',
         items: [
-          { id: 'e_single', label: '單張立繪', keySuffix: '', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'menacing arcade enemy combat stance, clear silhouette' },
-          { id: 'e_spawn', label: '登場現身 (入場)', keySuffix: '_spawn', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'jumping down from above or stepping out aggressively, landing in a crouch and rising into combat stance' },
-          { id: 'e_idle', label: '待機 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'alert enemy idle breathing loop, bobbing menacingly in place' },
-          { id: 'e_walk', label: '巡邏走路 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'smooth side-scrolling enemy walk cycle marching toward the player' },
-          { id: 'e_run', label: '衝刺追擊 (跑)', keySuffix: '_run', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'aggressive forward sprint/dash chasing the player with fierce leaning posture and dust puffs' },
-          { id: 'e_attack_light', label: '輕攻擊 (近戰)', keySuffix: '_attack_light', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'quick melee punch or claw strike with clear telegraph wind-up and crisp motion smear' },
-          { id: 'e_attack_heavy', label: '重攻擊 (蓄力/突進)', keySuffix: '_attack_heavy', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'heavy wind-up slam or lunging shoulder tackle with dramatic impact arc and recovery' },
-          { id: 'e_attack_ranged', label: '遠程攻擊 (發射)', keySuffix: '_attack_ranged', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'rearing back to gather charge and firing a projectile, ink ball, or energy shot forward' },
-          { id: 'e_guard', label: '防禦格擋', keySuffix: '_guard', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 8, actionDesc: 'raising arms, claws, or shield defensively to block incoming attacks while bracing back' },
-          { id: 'e_special', label: '特殊技 (敵人技能)', keySuffix: '_special', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'elite enemy signature move: spinning tackle, shockwave roar, or frenzy flurry with bright energy sparks' },
-          { id: 'e_hurt', label: '受傷硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'flinching backward hitstun recoil upon taking a punch' },
-          { id: 'e_knockdown', label: '擊飛倒地／起身', keySuffix: '_knockdown', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'launched airborne backward, hitting floor flat with bounce, pushing up onto knees to recover' },
-          { id: 'e_ko', label: '擊破敗退 (KO)', keySuffix: '_ko', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic defeat collapse slammed flat on the ground, blinking and fading out in KO sprawl' },
+          { id: 'e_single', label: '單張立繪', keySuffix: '', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, fps: 1, zhDesc: '敵人標準戰鬥立繪（輪廓鮮明、朝左站立）', actionDesc: 'menacing arcade enemy combat stance, clear silhouette' },
+          { id: 'e_spawn', label: '登場現身 (入場)', keySuffix: '_spawn', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '從高空躍下或跨步入場、著地蹲伏進入戒備 8 格', actionDesc: 'jumping down from above or stepping out aggressively, landing in a crouch and rising into combat stance' },
+          { id: 'e_idle', label: '待機 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, zhDesc: '敵人原地警戒呼吸循環 8 格', actionDesc: 'alert enemy idle breathing loop, bobbing menacingly in place' },
+          { id: 'e_walk', label: '巡邏走路 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '逼近玩家的橫向行進走路循環 8 格', actionDesc: 'smooth side-scrolling enemy walk cycle marching toward the player' },
+          { id: 'e_run', label: '衝刺追擊 (跑)', keySuffix: '_run', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, zhDesc: '前傾疾跑追擊玩家 10 格（腳邊揚塵）', actionDesc: 'aggressive forward sprint/dash chasing the player with fierce leaning posture and dust puffs' },
+          { id: 'e_attack_light', label: '輕攻擊 (近戰)', keySuffix: '_attack_light', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, zhDesc: '有明顯前搖提示的快速近戰揮拳／鉗擊 8 格', actionDesc: 'quick melee punch or claw strike with clear telegraph wind-up and crisp motion smear' },
+          { id: 'e_attack_heavy', label: '重攻擊 (蓄力/突進)', keySuffix: '_attack_heavy', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, zhDesc: '蓄力重砸或猛烈肩撞突進攻擊 8 格', actionDesc: 'heavy wind-up slam or lunging shoulder tackle with dramatic impact arc and recovery' },
+          { id: 'e_attack_ranged', label: '遠程攻擊 (發射)', keySuffix: '_attack_ranged', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '後仰蓄力向前發射墨汁／飛行道具 8 格', actionDesc: 'rearing back to gather charge and firing a projectile, ink ball, or energy shot forward' },
+          { id: 'e_guard', label: '防禦格擋', keySuffix: '_guard', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 8, zhDesc: '舉起雙手／蟹鉗／盾牌抵擋玩家攻擊 4 格', actionDesc: 'raising arms, claws, or shield defensively to block incoming attacks while bracing back' },
+          { id: 'e_special', label: '特殊技 (敵人技能)', keySuffix: '_special', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, zhDesc: '菁英敵人專屬迴旋撞擊／震吼／亂打連招 10 格', actionDesc: 'elite enemy signature move: spinning tackle, shockwave roar, or frenzy flurry with bright energy sparks' },
+          { id: 'e_hurt', label: '受傷硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, zhDesc: '受擊向後仰縮的打擊回饋硬直 4 格', actionDesc: 'flinching backward hitstun recoil upon taking a punch' },
+          { id: 'e_knockdown', label: '擊飛倒地／起身', keySuffix: '_knockdown', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '擊飛滯空 → 落地彈跳 → 爬起身再戰 8 格', actionDesc: 'launched airborne backward, hitting floor flat with bounce, pushing up onto knees to recover' },
+          { id: 'e_ko', label: '擊破敗退 (KO)', keySuffix: '_ko', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: 'HP 歸零時仰倒地面閃爍消失退場 8 格', actionDesc: 'dramatic defeat collapse slammed flat on the ground, blinking and fading out in KO sprawl' },
         ],
       },
       {
         id: 'boss', label: '👑 關卡頭目', slot: 'boss', usesSubject: 'boss',
         items: [
-          { id: 'b_single', label: '頭目立繪', keySuffix: '', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'imposing giant arcade final boss pose radiating overwhelming power' },
-          { id: 'b_intro', label: '霸氣登場', keySuffix: '_intro', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic arena entrance drop, ground-cracking slam, and intimidating boss roar' },
-          { id: 'b_idle', label: '待機威嚇 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'towering intimidating boss breathing loop with pulsing energy glow' },
-          { id: 'b_walk', label: '壓迫移動 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'heavy ground-shaking menacing stride advancing steadily toward the player' },
-          { id: 'b_charge', label: '衝鋒突進 (跑)', keySuffix: '_charge', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'unstoppable armored boss dash rush forward with surging aura and ground dust bursts' },
-          { id: 'b_attack', label: '重擊揮砍 (普攻)', keySuffix: '_attack', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic telegraph wind-up, sweeping heavy claw or slam shockwave attack' },
-          { id: 'b_ranged', label: '遠程彈幕', keySuffix: '_ranged', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'unleashing a spread volley of glowing toxic orbs or fiery energy projectiles across the arena' },
-          { id: 'b_super', label: '全屏必殺大招', keySuffix: '_super', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'boss roaring charge-up releasing a massive toxic or fiery super energy barrage' },
-          { id: 'b_hurt', label: '破防硬直 (受擊)', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'staggered armor-break recoil pose clutching chest in shock' },
-          { id: 'b_defeat', label: '擊破爆炸 (倒地 KO)', keySuffix: '_defeat', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic boss defeat sequence collapsing amid sparks and bright explosion bursts' },
+          { id: 'b_single', label: '頭目立繪', keySuffix: '', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, fps: 1, zhDesc: '巨大魄力頭目單張立繪，用於登場海報與警告畫面', actionDesc: 'imposing giant arcade final boss pose radiating overwhelming power' },
+          { id: 'b_intro', label: '霸氣登場', keySuffix: '_intro', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '震撼降落砸裂地面並怒吼示威的登場動畫 8 格', actionDesc: 'dramatic arena entrance drop, ground-cracking slam, and intimidating boss roar' },
+          { id: 'b_idle', label: '待機威嚇 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, zhDesc: '巨體頭目伴隨脈衝光芒威嚇呼吸循環 8 格', actionDesc: 'towering intimidating boss breathing loop with pulsing energy glow' },
+          { id: 'b_walk', label: '壓迫移動 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '沉重震地步步逼近玩家的壓迫行走 8 格', actionDesc: 'heavy ground-shaking menacing stride advancing steadily toward the player' },
+          { id: 'b_charge', label: '衝鋒突進 (跑)', keySuffix: '_charge', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, zhDesc: '霸體裝甲衝鋒突進伴隨氣浪塵暴 10 格', actionDesc: 'unstoppable armored boss dash rush forward with surging aura and ground dust bursts' },
+          { id: 'b_attack', label: '重擊揮砍 (普攻)', keySuffix: '_attack', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '大範圍揮爪／武器重砸震波攻擊 8 格', actionDesc: 'dramatic telegraph wind-up, sweeping heavy claw or slam shockwave attack' },
+          { id: 'b_ranged', label: '遠程彈幕', keySuffix: '_ranged', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '向前散射大量毒球或烈焰彈幕 8 格', actionDesc: 'unleashing a spread volley of glowing toxic orbs or fiery energy projectiles across the arena' },
+          { id: 'b_super', label: '全屏必殺大招', keySuffix: '_super', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, zhDesc: '怒吼聚能釋放全場毀滅性毒霧／能量轟炸 10 格', actionDesc: 'boss roaring charge-up releasing a massive toxic or fiery super energy barrage' },
+          { id: 'b_hurt', label: '破防硬直 (受擊)', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, zhDesc: '護甲擊破後掩胸後退的破防硬直 4 格', actionDesc: 'staggered armor-break recoil pose clutching chest in shock' },
+          { id: 'b_defeat', label: '擊破爆炸 (倒地 KO)', keySuffix: '_defeat', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, zhDesc: '連續火花爆炸中轟然倒下的擊破動畫 8 格', actionDesc: 'dramatic boss defeat sequence collapsing amid sparks and bright explosion bursts' },
         ],
       },
       {
         id: 'building', label: '🏛️ 建築物', slot: 'prop',
         items: [
-          { id: 'bldg_school_gate', label: '🏫 海星國小校門牌樓', key: 'bldg_school_gate', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Warm stone archway Taiwanese elementary school entrance gate with red brick pillars, ornate open dark wrought-iron gates, golden starfish crest emblem' },
-          { id: 'bldg_classroom', label: '🧱 紅磚教學大樓', key: 'bldg_classroom', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Classic two-story Taiwanese elementary school red-brick classroom building with arched windows, white trim balconies, green terracotta roof, clock tower accent' },
-          { id: 'bldg_temple', label: '⛩️ 台灣古廟／牌樓', key: 'bldg_temple', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Traditional ornate Taiwanese temple gatehouse with curved vermilion swallowtail roof ridges, dragon pillars, hanging red lanterns, gold decorative eaves' },
-          { id: 'bldg_breakfast_shop', label: '🍜 復古早餐店／麵攤', key: 'bldg_breakfast_shop', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Nostalgic Taiwanese retro breakfast diner and noodle stall storefront with striped fabric awning, warm glowing counter, steam pots, wooden stools' },
-          { id: 'bldg_convenience_store', label: '🏪 街角便利商店', key: 'bldg_convenience_store', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Classic retro Taiwanese corner convenience store building with bright orange-green-red stripe fascia, wide illuminated glass front windows, automatic sliding doors' },
-          { id: 'bldg_arcade_hall', label: '🎮 復古街機電玩城', key: 'bldg_arcade_hall', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: '90s retro arcade game center storefront inspired by Streets of Rage, glowing magenta and cyan neon signs, awning entrance, glowing cabinet silhouettes inside' },
-          { id: 'bldg_hospital', label: '🏥 懷舊醫院／保健室', key: 'bldg_hospital', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Clean retro Taiwanese clinic and school infirmary building with tiled cream facade, red cross emblem above entrance canopy, turquoise framed windows' },
-          { id: 'bldg_station', label: '🚉 復古火車站／公車亭', key: 'bldg_station', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Charming vintage Taiwanese wooden train station house with slate gable roof, hanging clock, blue steel platform shelter, ticket booth window' },
-          { id: 'bldg_dojo_fort', label: '🏯 古風城門／武館', key: 'bldg_dojo_fort', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Heroic East Asian martial arts dojo and fortified gatehouse inspired by Warriors of Fate, timber beams, curved tiled roof, hanging silk banners' },
-          { id: 'bldg_lighthouse', label: '🗼 港口燈塔／瞭望塔', key: 'bldg_lighthouse', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Crisp coastal white-and-red striped harbor lighthouse lookout tower with glowing golden beacon lantern room and iron balcony railing' },
-          { id: 'bldg_shophouse', label: '🏢 霓虹商店街騎樓', key: 'bldg_shophouse', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Classic two-story Taiwanese arcade-style shophouse row (qilou) with recessed covered walkway columns, mosaic tiles, glowing abstract neon box signs' },
-          { id: 'bldg_factory_base', label: '🏭 廢棄工廠／魔王基地', key: 'bldg_factory_base', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Ominous industrial villain hideout warehouse with rusted corrugated iron walls, twin smokestacks, hazard stripes, glowing green toxic vent lights' },
-          { id: 'bldg_pavilion', label: '🌳 校園涼亭／司令台', key: 'bldg_pavilion', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Sunny elementary school playground gazebo pavilion and flag podium with tiled pyramid roof, stone benches, potted plants' },
-          { id: 'bldg_castle_fortress', label: '🏰 奇幻城堡／終極要塞', key: 'bldg_castle_fortress', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Towering retro arcade fantasy boss fortress castle keep with dark stone turrets, glowing purple upper spire, massive iron portcullis gate' },
+          { id: 'bldg_school_gate', label: '🏫 海星國小校門牌樓', key: 'bldg_school_gate', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '獨立去背紅磚石拱門校門，配敞開鐵門與海星徽章', desc: 'Warm stone archway Taiwanese elementary school entrance gate with red brick pillars, ornate open dark wrought-iron gates, golden starfish crest emblem' },
+          { id: 'bldg_classroom', label: '🧱 紅磚教學大樓', key: 'bldg_classroom', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '兩層樓紅磚國小教室，含拱窗、白色陽台與綠瓦屋頂', desc: 'Classic two-story Taiwanese elementary school red-brick classroom building with arched windows, white trim balconies, green terracotta roof, clock tower accent' },
+          { id: 'bldg_temple', label: '⛩️ 台灣古廟／牌樓', key: 'bldg_temple', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '燕尾屋脊朱紅台灣廟宇牌樓，含龍柱與紅燈籠', desc: 'Traditional ornate Taiwanese temple gatehouse with curved vermilion swallowtail roof ridges, dragon pillars, hanging red lanterns, gold decorative eaves' },
+          { id: 'bldg_breakfast_shop', label: '🍜 復古早餐店／麵攤', key: 'bldg_breakfast_shop', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '條紋遮雨棚懷舊台灣早餐店，含暖光攤台與蒸汽鍋', desc: 'Nostalgic Taiwanese retro breakfast diner and noodle stall storefront with striped fabric awning, warm glowing counter, steam pots, wooden stools' },
+          { id: 'bldg_convenience_store', label: '🏪 街角便利商店', key: 'bldg_convenience_store', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '橘綠紅條紋看板的街角超商，含大片玻璃窗與自動門', desc: 'Classic retro Taiwanese corner convenience store building with bright orange-green-red stripe fascia, wide illuminated glass front windows, automatic sliding doors' },
+          { id: 'bldg_arcade_hall', label: '🎮 復古街機電玩城', key: 'bldg_arcade_hall', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '90 年代洋紅／青色霓虹街機廳外觀（怒之鐵拳風）', desc: '90s retro arcade game center storefront inspired by Streets of Rage, glowing magenta and cyan neon signs, awning entrance, glowing cabinet silhouettes inside' },
+          { id: 'bldg_hospital', label: '🏥 懷舊醫院／保健室', key: 'bldg_hospital', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '米白磁磚懷舊診所與紅十字雨棚入口建築', desc: 'Clean retro Taiwanese clinic and school infirmary building with tiled cream facade, red cross emblem above entrance canopy, turquoise framed windows' },
+          { id: 'bldg_station', label: '🚉 復古火車站／公車亭', key: 'bldg_station', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '木造山牆屋頂老火車站，附掛鐘與售票窗口', desc: 'Charming vintage Taiwanese wooden train station house with slate gable roof, hanging clock, blue steel platform shelter, ticket booth window' },
+          { id: 'bldg_dojo_fort', label: '🏯 古風城門／武館', key: 'bldg_dojo_fort', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '吞食天地風飛簷瓦頂武館／城門，配垂掛錦旗', desc: 'Heroic East Asian martial arts dojo and fortified gatehouse inspired by Warriors of Fate, timber beams, curved tiled roof, hanging silk banners' },
+          { id: 'bldg_lighthouse', label: '🗼 港口燈塔／瞭望塔', key: 'bldg_lighthouse', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '紅白條紋海港燈塔，含金色探照燈室與鐵欄杆', desc: 'Crisp coastal white-and-red striped harbor lighthouse lookout tower with glowing golden beacon lantern room and iron balcony railing' },
+          { id: 'bldg_shophouse', label: '🏢 霓虹商店街騎樓', key: 'bldg_shophouse', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '台灣二層樓騎樓街屋立面，含柱列與抽象霓虹招牌', desc: 'Classic two-story Taiwanese arcade-style shophouse row (qilou) with recessed covered walkway columns, mosaic tiles, glowing abstract neon box signs' },
+          { id: 'bldg_factory_base', label: '🏭 廢棄工廠／魔王基地', key: 'bldg_factory_base', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '生鏽鐵皮反派基地倉庫，含雙煙囪與螢光毒綠排風口', desc: 'Ominous industrial villain hideout warehouse with rusted corrugated iron walls, twin smokestacks, hazard stripes, glowing green toxic vent lights' },
+          { id: 'bldg_pavilion', label: '🌳 校園涼亭／司令台', key: 'bldg_pavilion', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '校園角落斜頂涼亭與升旗司令台（附石椅與盆栽）', desc: 'Sunny elementary school playground gazebo pavilion and flag podium with tiled pyramid roof, stone benches, potted plants' },
+          { id: 'bldg_castle_fortress', label: '🏰 奇幻城堡／終極要塞', key: 'bldg_castle_fortress', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, zhDesc: '最終頭目關卡用的暗石堡壘與紫色尖塔鐵閘門', desc: 'Towering retro arcade fantasy boss fortress castle keep with dark stone turrets, glowing purple upper spire, massive iron portcullis gate' },
         ],
       },
       {
         id: 'background', label: '🌆 背景圖層', slot: 'background',
         items: [
-          { id: 'stage_1', label: '完整場景：海星校門', key: 'stage_1', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, desc: 'Wide panoramic sunny Taiwanese elementary school entrance gate with warm stone archway, red brick pillars, ornate dark iron open gates, lush sunlit green trees, clean tiled sidewalk foreground' },
-          { id: 'stage_2', label: '完整場景：黃昏商店街', key: 'stage_2', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, desc: 'Warm golden sunset Taiwanese retro shopping street with breakfast shops, glowing red lanterns, convenience store awnings, lush street trees, asphalt road with sidewalk' },
-          { id: 'stage_3', label: '完整場景：決戰走廊', key: 'stage_3', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, desc: 'Dramatic retro hospital corridor with hanging overhead lamps casting bright warm light cones onto teal tiled floors, double doors with red cross emblem, atmospheric shadows' },
-          { id: 'bg_road', label: '🛣️ 道路／地面層', key: 'bg_road_tile', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Walkable 2.5D beat-em-up paved tiled sidewalk and asphalt street floor, oblique top-down perspective, crisp curb stones, painted crosswalk stripes, subtle fallen leaves' },
-          { id: 'bg_foreground', label: '🌿 近景遮罩 (樹叢/圍欄)', key: 'bg_foreground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, seamless: true, desc: 'Foreground parallax silhouettes of wrought-iron school fence, lush green bushes, wooden road signs and lamp base positioned along the lower edge' },
-          { id: 'bg_midground', label: '🏫 中景建築 (校舍/店鋪)', key: 'bg_midground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, seamless: true, desc: 'Taiwanese elementary school red-brick classrooms, retro shop awnings, utility poles and awnings, mid-distance side-scrolling parallax architecture strip' },
-          { id: 'bg_farground', label: '⛰️ 遠景山嵐／城市', key: 'bg_farground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Distant misty green Taiwanese mountain range and low-rise town skyline silhouette with warm atmospheric perspective, no foreground road' },
-          { id: 'bg_sky_day', label: '☁️ 天空（晨光晴空）', key: 'bg_sky_day', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Pure bright azure morning sky with fluffy retro 16-bit cumulus pixel clouds, warm gentle sunlight glow, empty sky backdrop only' },
-          { id: 'bg_sky_sunset', label: '🌅 天空（黃昏晚霞）', key: 'bg_sky_sunset', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Golden orange and warm magenta arcade sunset sky with dramatic layered pixel clouds, glowing low sun horizon, empty sky backdrop only' },
-          { id: 'bg_sky_night', label: '🌙 天空（深夜霓虹）', key: 'bg_sky_night', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Deep indigo starry night sky with glowing crescent moon and dark atmospheric pixel clouds, empty sky backdrop only' },
+          { id: 'stage_1', label: '完整場景：海星校門', key: 'stage_1', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, zhDesc: '第一關晴空海星國小校門完整橫向寬幅背景', desc: 'Wide panoramic sunny Taiwanese elementary school entrance gate with warm stone archway, red brick pillars, ornate dark iron open gates, lush sunlit green trees, clean tiled sidewalk foreground' },
+          { id: 'stage_2', label: '完整場景：黃昏商店街', key: 'stage_2', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, zhDesc: '第二關夕陽金黃商店街完整橫向背景（怒之鐵拳氛圍）', desc: 'Warm golden sunset Taiwanese retro shopping street with breakfast shops, glowing red lanterns, convenience store awnings, lush street trees, asphalt road with sidewalk' },
+          { id: 'stage_3', label: '完整場景：決戰走廊', key: 'stage_3', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, zhDesc: '最終頭目關懷舊醫院長廊戲劇化聚光背景', desc: 'Dramatic retro hospital corridor with hanging overhead lamps casting bright warm light cones onto teal tiled floors, double doors with red cross emblem, atmospheric shadows' },
+          { id: 'bg_road', label: '🛣️ 道路／地面層', key: 'bg_road_tile', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, zhDesc: '可左右無縫拼接的 2.5D 可行走人行道與柏油路面', desc: 'Walkable 2.5D beat-em-up paved tiled sidewalk and asphalt street floor, oblique top-down perspective, crisp curb stones, painted crosswalk stripes, subtle fallen leaves' },
+          { id: 'bg_foreground', label: '🌿 近景遮罩 (樹叢/圍欄)', key: 'bg_foreground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, seamless: true, zhDesc: '畫面最前景快速視差捲動用的樹叢與鐵圍欄（去背）', desc: 'Foreground parallax silhouettes of wrought-iron school fence, lush green bushes, wooden road signs and lamp base positioned along the lower edge' },
+          { id: 'bg_midground', label: '🏫 中景建築 (校舍/店鋪)', key: 'bg_midground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, seamless: true, zhDesc: '角色後方連續水平捲動的校舍與店鋪剪影層（去背）', desc: 'Taiwanese elementary school red-brick classrooms, retro shop awnings, utility poles and awnings, mid-distance side-scrolling parallax architecture strip' },
+          { id: 'bg_farground', label: '⛰️ 遠景山嵐／城市', key: 'bg_farground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, zhDesc: '緩慢視差捲動的遠處翠綠山巒與低矮城鎮天際線', desc: 'Distant misty green Taiwanese mountain range and low-rise town skyline silhouette with warm atmospheric perspective, no foreground road' },
+          { id: 'bg_sky_day', label: '☁️ 天空（晨光晴空）', key: 'bg_sky_day', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, zhDesc: '明亮蔚藍晨光天空與澎鬆 16-bit 積雲（無縫背景）', desc: 'Pure bright azure morning sky with fluffy retro 16-bit cumulus pixel clouds, warm gentle sunlight glow, empty sky backdrop only' },
+          { id: 'bg_sky_sunset', label: '🌅 天空（黃昏晚霞）', key: 'bg_sky_sunset', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, zhDesc: '金橙色與洋紅色層次晚霞雲層（無縫背景）', desc: 'Golden orange and warm magenta arcade sunset sky with dramatic layered pixel clouds, glowing low sun horizon, empty sky backdrop only' },
+          { id: 'bg_sky_night', label: '🌙 天空（深夜霓虹）', key: 'bg_sky_night', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, zhDesc: '深靛藍星空、彎月與夜間薄雲（無縫背景）', desc: 'Deep indigo starry night sky with glowing crescent moon and dark atmospheric pixel clouds, empty sky backdrop only' },
         ],
       },
       {
         id: 'prop', label: '🎁 道具與物件', slot: 'prop',
         items: [
-          { id: 'item_hp_meal', label: '🍗 回血：大雞腿／便當', key: 'item_hp_meal', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Mouthwatering classic arcade health recovery food: golden roasted chicken drumstick on a ceramic plate with glossy pixel highlights' },
-          { id: 'item_hp_drink', label: '🧋 回血：珍奶／蘋果', key: 'item_hp_drink', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Taiwanese iced pearl milk tea cup with dark tapioca pearls and cute straw, arcade health pickup icon with crisp sparkle' },
-          { id: 'item_energy_star', label: '⭐ 補氣：星光徽章', key: 'item_energy_star', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Radiant golden five-pointed starfish energy emblem pickup glowing with bright cyan-gold aura for special meter refill' },
-          { id: 'item_score_coin', label: '🪙 撿拾：金幣／寶石', key: 'item_score_coin', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Shiny retro arcade gold coin and faceted crimson ruby gem treasure cluster, crisp specular highlights' },
-          { id: 'item_key_quest', label: '🔑 撿拾：關卡鑰匙', key: 'item_key_quest', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Ornate golden elementary school gate master key with blue ribbon tag, collectible stage pickup' },
-          { id: 'item_weapon_bat', label: '🏏 撿拾武器：球棒／鐵管', key: 'item_weapon_bat', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Classic Streets of Rage pickup weapon: wrapped wooden baseball bat angled diagonally with crisp shine' },
-          { id: 'prop_barrel', label: '🛢️ 可破壞：街機木桶', key: 'prop_barrel', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Destructible wooden arcade barrel with dark iron bands and warm woodgrain shading' },
-          { id: 'prop_crate', label: '📦 可破壞：星光補給箱', key: 'prop_crate', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Sturdy wooden supply crate stamped with a golden star emblem, three-quarter arcade view' },
-          { id: 'prop_trashcan', label: '🗑️ 可破壞：街頭鐵桶', key: 'prop_trashcan', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Retro steel street oil drum trash can with red hazard stripe and dented lid' },
-          { id: 'prop_vending', label: '🥤 可破壞：復古販賣機', key: 'prop_vending', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Classic red and white retro Taiwanese drink vending machine with glowing display cans' },
-          { id: 'prop_chest', label: '💎 可破壞：黃金寶箱', key: 'prop_chest', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Ornate arcade treasure chest with gold trim inspired by Warriors of Fate' },
-          { id: 'prop_break_fx', label: '💥 物件破壞連幀', key: 'prop_barrel_break', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 12, desc: 'Wooden arcade barrel shattering into flying planks, iron bands, and dust puffs across 4 sequential destruction frames' },
+          { id: 'item_hp_meal', label: '🍗 回血：大雞腿／便當', key: 'item_hp_meal', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '經典街機大補血食物（磁盤上的金黃烤大雞腿）', desc: 'Mouthwatering classic arcade health recovery food: golden roasted chicken drumstick on a ceramic plate with glossy pixel highlights' },
+          { id: 'item_hp_drink', label: '🧋 回血：珍奶／蘋果', key: 'item_hp_drink', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '台味小補血道具（冰珍珠奶茶杯，帶光澤亮點）', desc: 'Taiwanese iced pearl milk tea cup with dark tapioca pearls and cute straw, arcade health pickup icon with crisp sparkle' },
+          { id: 'item_energy_star', label: '⭐ 補氣：星光徽章', key: 'item_energy_star', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '補滿特殊技／必殺氣槽的發光金色海星徽章', desc: 'Radiant golden five-pointed starfish energy emblem pickup glowing with bright cyan-gold aura for special meter refill' },
+          { id: 'item_score_coin', label: '🪙 撿拾：金幣／寶石', key: 'item_score_coin', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '提升分數用的閃亮金幣與紅寶石獎勵道具', desc: 'Shiny retro arcade gold coin and faceted crimson ruby gem treasure cluster, crisp specular highlights' },
+          { id: 'item_key_quest', label: '🔑 撿拾：關卡鑰匙', key: 'item_key_quest', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '開啟下一區門鎖或隱藏房的金色校門鑰匙', desc: 'Ornate golden elementary school gate master key with blue ribbon tag, collectible stage pickup' },
+          { id: 'item_weapon_bat', label: '🏏 撿拾武器：球棒／鐵管', key: 'item_weapon_bat', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '經典怒之鐵拳風地面可撿拾木製球棒武器', desc: 'Classic Streets of Rage pickup weapon: wrapped wooden baseball bat angled diagonally with crisp shine' },
+          { id: 'prop_barrel', label: '🛢️ 可破壞：街機木桶', key: 'prop_barrel', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '可擊破掉出補血道具的鐵箍木桶', desc: 'Destructible wooden arcade barrel with dark iron bands and warm woodgrain shading' },
+          { id: 'prop_crate', label: '📦 可破壞：星光補給箱', key: 'prop_crate', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '印有金色星星徽章、擊破掉能量的木箱', desc: 'Sturdy wooden supply crate stamped with a golden star emblem, three-quarter arcade view' },
+          { id: 'prop_trashcan', label: '🗑️ 可破壞：街頭鐵桶', key: 'prop_trashcan', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '附紅色警示條紋的街頭鋼製油桶，可掉武器', desc: 'Retro steel street oil drum trash can with red hazard stripe and dented lid' },
+          { id: 'prop_vending', label: '🥤 可破壞：復古販賣機', key: 'prop_vending', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '高血量台灣紅白飲料販賣機，打破必掉大補血', desc: 'Classic red and white retro Taiwanese drink vending machine with glowing display cans' },
+          { id: 'prop_chest', label: '💎 可破壞：黃金寶箱', key: 'prop_chest', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '吞食天地風金邊寶箱，擊破可獲得大量分數金幣', desc: 'Ornate arcade treasure chest with gold trim inspired by Warriors of Fate' },
+          { id: 'prop_break_fx', label: '💥 物件破壞連幀', key: 'prop_barrel_break', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 12, zhDesc: '木桶被擊碎飛散木片與鐵環塵土的 4 格連幀', desc: 'Wooden arcade barrel shattering into flying planks, iron bands, and dust puffs across 4 sequential destruction frames' },
         ],
       },
       {
         id: 'vfx_ui', label: '✨ 特效與 UI', slot: 'prop',
         items: [
-          { id: 'vfx_hit', label: '💥 打擊火花連幀', key: 'vfx_hit_spark', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 14, desc: 'Bright golden-white arcade beat-em-up punch impact star burst expanding and fading into sharp sparks' },
-          { id: 'vfx_slash', label: '🌪️ 斬擊／旋風特效', key: 'vfx_slash_wave', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 14, desc: 'Dynamic glowing cyan and gold crescent slash wave and spinning hurricane vortex trail effect' },
-          { id: 'vfx_explosion', label: '🔥 爆炸煙塵連幀', key: 'vfx_explosion', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, desc: 'Classic 16-bit fiery arcade explosion blossoming from bright white-yellow core into orange flames and gray smoke puffs' },
-          { id: 'vfx_heal', label: '💚 補血／升級光環', key: 'vfx_heal_aura', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, desc: 'Ascending emerald green healing crosses and sparkling golden level-up aura rings' },
-          { id: 'ui_portrait_hero', label: '🖼️ 主角頭像 (HUD)', key: 'ui_portrait_hero', slot: 'ui', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Retro 16-bit arcade HUD square character portrait close-up of cheerful Taiwanese elementary school girl heroine in green track uniform, confident smile, navy blue framed backdrop, no text' },
-          { id: 'ui_portrait_boss', label: '☠️ 頭目頭像 (HUD)', key: 'ui_portrait_boss', slot: 'ui', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Retro 16-bit arcade HUD square boss portrait close-up of toxic green and purple virus overlord with glowing red eyes, ominous dark purple backdrop, no text' },
-          { id: 'ui_go_arrow', label: '➡️ GO! 前進箭頭', key: 'ui_go_arrow', slot: 'ui', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, desc: 'Chunky bold red-and-gold retro arcade beat-em-up right-pointing flashing arrow icon with bold pure-black outline, clean graphic emblem, no extra background scenery' },
+          { id: 'vfx_hit', label: '💥 打擊火花連幀', key: 'vfx_hit_spark', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 14, zhDesc: '拳腳命中敵人瞬間爆開的金白色星形打擊火花 4 格', desc: 'Bright golden-white arcade beat-em-up punch impact star burst expanding and fading into sharp sparks' },
+          { id: 'vfx_slash', label: '🌪️ 斬擊／旋風特效', key: 'vfx_slash_wave', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 14, zhDesc: '青金色新月斬擊與旋風氣流拖尾連幀 8 格', desc: 'Dynamic glowing cyan and gold crescent slash wave and spinning hurricane vortex trail effect' },
+          { id: 'vfx_explosion', label: '🔥 爆炸煙塵連幀', key: 'vfx_explosion', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, zhDesc: '白黃核心膨脹為橙紅火焰與灰煙的街機爆炸 8 格', desc: 'Classic 16-bit fiery arcade explosion blossoming from bright white-yellow core into orange flames and gray smoke puffs' },
+          { id: 'vfx_heal', label: '💚 補血／升級光環', key: 'vfx_heal_aura', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, zhDesc: '吃到補血道具時上升的翠綠十字與金光環 4 格', desc: 'Ascending emerald green healing crosses and sparkling golden level-up aura rings' },
+          { id: 'vfx_dust', label: '💨 衝刺／落地煙塵', key: 'vfx_dust_puff', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 12, zhDesc: '角色起跑、急停或跳躍落地時腳邊揚起的 4 格像素煙塵', desc: 'Crisp 16-bit cartoon pixel dust cloud puffs kicking up from ground impact and dissipating across 4 sequential frames' },
+          { id: 'vfx_shield', label: '🛡️ 格擋防禦波紋', key: 'vfx_guard_ring', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 12, zhDesc: '防禦成功瞬間擴散的 4 格青白色能量護盾波紋', desc: 'Bright cyan-and-white hexagonal arcade guard barrier flash expanding outward with crisp energy sparks across 4 frames' },
+          { id: 'vfx_ko_flash', label: '⚡ 必殺全屏閃光', key: 'vfx_super_flash', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 14, zhDesc: '發動超必殺技或擊破頭目時的 4 格放射狀星芒閃光特效', desc: 'Dramatic golden-magenta radial super-move activation star burst and speedline flash across 4 high-impact frames' },
+          { id: 'ui_portrait_hero', label: '🖼️ 主角頭像 (HUD)', key: 'ui_portrait_hero', slot: 'ui', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: 'HUD 左上角主角血條旁顯示的方形特寫頭像', desc: 'Retro 16-bit arcade HUD square character portrait close-up of cheerful Taiwanese elementary school girl heroine in green track uniform, confident smile, navy blue framed backdrop, no text' },
+          { id: 'ui_portrait_boss', label: '☠️ 頭目頭像 (HUD)', key: 'ui_portrait_boss', slot: 'ui', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, zhDesc: '頭目戰血條旁顯示的邪惡頭目方形特寫頭像', desc: 'Retro 16-bit arcade HUD square boss portrait close-up of toxic green and purple virus overlord with glowing red eyes, ominous dark purple backdrop, no text' },
+          { id: 'ui_go_arrow', label: '➡️ GO! 前進箭頭', key: 'ui_go_arrow', slot: 'ui', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, zhDesc: '清空敵人波次時閃爍提示往前推進的街機箭頭（去背）', desc: 'Chunky bold red-and-gold retro arcade beat-em-up right-pointing flashing arrow icon with bold pure-black outline, clean graphic emblem, no extra background scenery' },
+          { id: 'ui_hp_bar', label: '❤️ 街機血條外框 (HUD)', key: 'ui_hp_frame', slot: 'ui', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, zhDesc: '復古 16-bit 橫向卷軸主角血量條與能量條金屬外框（含左側頭像槽，無文字）', desc: 'Classic 16-bit SNES arcade beat-em-up golden beveled metallic HUD health bar and special energy gauge frame with left square portrait socket, empty bar channels, no text' },
+          { id: 'ui_stage_clear', label: '🏆 過關獎章／星等', key: 'ui_rank_medal', slot: 'ui', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, chromaBg: true, zhDesc: '關卡結算畫面用的閃耀金色五角星勝利徽章（可去背疊加）', desc: 'Gleaming golden retro arcade stage-clear victory ribbon medal featuring a radiant five-pointed star emblem, crisp pixel highlights, no text' },
         ],
       },
     ];
@@ -1190,11 +1242,13 @@
       activeSubjectByCat[cat.id] = e.target.value;
       renderPresetSubjectRow();
       applyActivePreset(false);
+      if (typeof renderCatalogTable === 'function') renderCatalogTable();
     });
     $('presetCustomSubject').addEventListener('input', () => {
       const cat = getActiveCat();
       const sub = getActiveSubject(cat);
       if (cat.usesSubject && sub?.custom) applyActivePreset(true);
+      if (typeof renderCatalogTable === 'function') renderCatalogTable();
     });
     $('btnRebuildPrompt').addEventListener('click', () => {
       const cat = getActiveCat();
@@ -1447,26 +1501,34 @@
         const markDirty = () => { a.dirty = true; tr.classList.add('dirty'); updateBatchBtn(); };
         const srcUrl = a.dataUrl || a.rawUrl || a.cdnUrl || '';
 
-        // 1. Preview / Animated Thumbnail
+        // 1. Preview / Animated Thumbnail (or placeholder upload slot)
         const tdThumb = document.createElement('td');
         const tBtn = document.createElement('button');
-        tBtn.type = 'button'; tBtn.className = 'thumb-btn checker';
-        tBtn.title = '點擊檢視整圖網格或播放連幀動畫';
-        if (a.gridCols > 1 || a.gridRows > 1) {
-          const cv = document.createElement('canvas');
-          cv.width = 74; cv.height = 54; cv.className = 'pixel';
-          cv.dataset.animId = a.id;
-          tBtn.appendChild(cv);
-          const tag = document.createElement('span');
-          tag.className = 'thumb-tag';
-          tag.textContent = `${a.gridCols}×${a.gridRows}`;
-          tBtn.appendChild(tag);
+        tBtn.type = 'button';
+        if (!srcUrl) {
+          tBtn.className = 'thumb-btn placeholder-thumb';
+          tBtn.title = '此列為待補圖規格，點擊上傳外部 AI 生成的圖片';
+          tBtn.innerHTML = '<span>📤</span><span>待補圖</span>';
+          tBtn.addEventListener('click', () => triggerExternalFillForAsset(a));
         } else {
-          const img = document.createElement('img');
-          img.className = 'pixel'; img.crossOrigin = 'anonymous'; img.src = srcUrl; img.alt = a.label;
-          tBtn.appendChild(img);
+          tBtn.className = 'thumb-btn checker';
+          tBtn.title = '點擊檢視整圖網格或播放連幀動畫';
+          if (a.gridCols > 1 || a.gridRows > 1) {
+            const cv = document.createElement('canvas');
+            cv.width = 74; cv.height = 54; cv.className = 'pixel';
+            cv.dataset.animId = a.id;
+            tBtn.appendChild(cv);
+            const tag = document.createElement('span');
+            tag.className = 'thumb-tag';
+            tag.textContent = `${a.gridCols}×${a.gridRows}`;
+            tBtn.appendChild(tag);
+          } else {
+            const img = document.createElement('img');
+            img.className = 'pixel'; img.crossOrigin = 'anonymous'; img.src = srcUrl; img.alt = a.label;
+            tBtn.appendChild(img);
+          }
+          tBtn.addEventListener('click', () => openPreviewDialog(a));
         }
-        tBtn.addEventListener('click', () => openPreviewDialog(a));
         tdThumb.appendChild(tBtn);
 
         // 2. Slot
@@ -1521,7 +1583,7 @@
         const badges = document.createElement('div'); badges.className = 'row'; badges.style.gap = '4px';
         const srcBadge = document.createElement('span');
         srcBadge.className = a.source === 'github' ? 'badge badge-sky' : 'badge badge-amber';
-        srcBadge.textContent = a.source === 'github' ? 'GitHub' : '本次暫存';
+        srcBadge.textContent = !srcUrl ? '待補圖 (規格)' : (a.source === 'github' ? 'GitHub' : '本次暫存');
         badges.appendChild(srcBadge);
         if (a.dirty) { const db = document.createElement('span'); db.className = 'badge'; db.style.color = '#fde047'; db.textContent = '未儲存'; badges.appendChild(db); }
         const btnAct = document.createElement('button');
@@ -1538,20 +1600,35 @@
         // 7. Actions
         const tdAct = document.createElement('td');
         const actRow = document.createElement('div'); actRow.className = 'row'; actRow.style.gap = '5px';
-        const bView = document.createElement('button'); bView.type = 'button'; bView.className = 'btn-sm'; bView.textContent = '🎞️ 檢視'; bView.addEventListener('click', () => openPreviewDialog(a));
-        const bSave = document.createElement('button'); bSave.type = 'button'; bSave.className = a.source === 'github' ? 'btn-amber btn-sm' : 'btn-green btn-sm';
-        bSave.textContent = a.source === 'github' ? '💾 存檔' : '🐙 發布';
-        bSave.addEventListener('click', () => a.source === 'github' ? saveManifestChanges() : publishLocalAsset(a));
-        actRow.append(bView, bSave);
-        if (a.cdnUrl || a.rawUrl) {
-          const bCdn = document.createElement('button'); bCdn.type = 'button'; bCdn.className = 'btn-sky btn-sm'; bCdn.textContent = 'CDN';
-          bCdn.addEventListener('click', async () => { await navigator.clipboard.writeText(a.cdnUrl || a.rawUrl); showStatus(`已複製 CDN：${a.cdnUrl || a.rawUrl}`, false); });
-          actRow.appendChild(bCdn);
+        if (!srcUrl) {
+          const bFill = document.createElement('button'); bFill.type = 'button'; bFill.className = 'btn-sky btn-sm'; bFill.textContent = '📤 補圖';
+          bFill.addEventListener('click', () => triggerExternalFillForAsset(a));
+          actRow.appendChild(bFill);
+          const bCopyP = document.createElement('button'); bCopyP.type = 'button'; bCopyP.className = 'btn-sm'; bCopyP.textContent = '📋 提示詞';
+          bCopyP.addEventListener('click', async () => {
+            const neg = $('negInput').value.trim();
+            const txt = (a.promptUsed || '') + (neg ? `\n\nNegative Prompt: ${neg}` : '');
+            await navigator.clipboard.writeText(txt);
+            showStatus(`已複製「${a.label}」的 AI 提示詞！`, false);
+          });
+          actRow.appendChild(bCopyP);
+        } else {
+          const bView = document.createElement('button'); bView.type = 'button'; bView.className = 'btn-sm'; bView.textContent = '🎞️ 檢視'; bView.addEventListener('click', () => openPreviewDialog(a));
+          const bSave = document.createElement('button'); bSave.type = 'button'; bSave.className = a.source === 'github' ? 'btn-amber btn-sm' : 'btn-green btn-sm';
+          bSave.textContent = a.source === 'github' ? '💾 存檔' : '🐙 發布';
+          bSave.addEventListener('click', () => a.source === 'github' ? saveManifestChanges() : publishLocalAsset(a));
+          actRow.append(bView, bSave);
+          if (a.cdnUrl || a.rawUrl) {
+            const bCdn = document.createElement('button'); bCdn.type = 'button'; bCdn.className = 'btn-sky btn-sm'; bCdn.textContent = 'CDN';
+            bCdn.addEventListener('click', async () => { await navigator.clipboard.writeText(a.cdnUrl || a.rawUrl); showStatus(`已複製 CDN：${a.cdnUrl || a.rawUrl}`, false); });
+            actRow.appendChild(bCdn);
+          }
+          const aDl = document.createElement('a'); aDl.className = 'btn-link btn-sm'; aDl.href = srcUrl; aDl.download = `${a.id}.png`; aDl.textContent = '⬇';
+          actRow.appendChild(aDl);
         }
-        const aDl = document.createElement('a'); aDl.className = 'btn-link btn-sm'; aDl.href = srcUrl; aDl.download = `${a.id}.png`; aDl.textContent = '⬇';
         const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'btn-danger btn-sm'; bDel.textContent = '🗑';
         bDel.addEventListener('click', () => deleteAssetRow(a));
-        actRow.append(aDl, bDel);
+        actRow.appendChild(bDel);
         tdAct.appendChild(actRow);
 
         tr.append(tdThumb, tdSlot, tdLabel, tdKey, tdGrid, tdMeta, tdAct);
@@ -1631,6 +1708,9 @@
     }
 
     async function publishLocalAsset(a) {
+      if (!a.dataUrl && !a.rawUrl) {
+        return showError('此列尚為待補圖規格，請先點縮圖「補圖」或使用 Gemini 生成圖片後再發布至 GitHub。');
+      }
       let cfg;
       try {
         cfg = parseRepo();
@@ -1789,6 +1869,11 @@
     }
 
     function openPreviewDialog(asset) {
+      const src = asset.dataUrl || asset.rawUrl || asset.cdnUrl || '';
+      if (!src) {
+        showStatus('此列尚無圖片，請先點「📤 補圖」上傳外部 AI 生成圖或點「Gemini 生成」。', false);
+        return;
+      }
       dlgAsset = asset; dlgFrame = 0; dlgPlaying = true;
       $('dlgTitle').textContent = `🖼️ ${asset.label}`;
       $('dlgMeta').textContent = `${asset.slot}:${asset.targetKey} · ${asset.provider || 'ai'} / ${asset.modelUsed || ''}`;
@@ -1799,7 +1884,6 @@
       $('dlgZoomVal').textContent = `${$('dlgZoom').value}x`;
       $('dlgPrompt').textContent = asset.promptUsed || '（無提示詞紀錄）';
       $('btnAnimToggle').textContent = '⏸ 暫停';
-      const src = asset.dataUrl || asset.rawUrl || asset.cdnUrl || '';
       $('btnDlgDownload').href = src;
       $('btnDlgDownload').download = `${asset.targetKey}-${asset.id}.png`;
 
@@ -1858,6 +1942,328 @@
     $('btnDlgFloodKey').addEventListener('click', () => dlgRekey('flood_fill'));
     $('btnDlgGlobalKey').addEventListener('click', () => dlgRekey('global_green'));
 
+    // ---------- 2.5 No-Generation Prompt Catalog (84 Basic Game Assets) ----------
+    let pendingExternalTarget = null; // { type: 'asset', asset } | { type: 'catalog', row }
+
+    function buildCatalogRows() {
+      const hint = (activeStyle?.promptHint && $('autoHintCheck').checked) ? activeStyle.promptHint.trim() : '';
+      const neg = $('negInput').value.trim();
+      const rows = [];
+      PRESET_CATEGORIES.forEach((cat) => {
+        let subjectObj = null;
+        let isCustomSub = false;
+        let customText = '';
+        if (cat.usesSubject) {
+          const list = SUBJECTS[cat.usesSubject] || [];
+          const pickedId = activeSubjectByCat[cat.id];
+          subjectObj = list.find((s) => s.id === pickedId) || list[0] || null;
+          isCustomSub = Boolean(subjectObj?.custom);
+          customText = $('presetCustomSubject').value.trim();
+        }
+        cat.items.forEach((item) => {
+          const slot = item.slot || cat.slot;
+          const cols = Math.max(1, item.cols || 1);
+          const rowsCount = Math.max(1, item.rows || 1);
+          const mode = item.mode || (cols > 1 || rowsCount > 1 ? 'spritesheet' : '16bit');
+          const aspect = item.aspect || (cols > 1 || rowsCount > 1 ? '16:9' : '1:1');
+          const fps = item.fps || 8;
+          let targetKey = item.key || 'custom';
+          let labelText = item.label;
+          let subjectDesc = item.desc || '';
+          if (cat.usesSubject) {
+            const baseKey = isCustomSub ? 'custom_actor' : (subjectObj?.id || cat.usesSubject);
+            targetKey = `${baseKey}${item.keySuffix || ''}`;
+            const subName = isCustomSub ? (customText.slice(0, 12) || '自訂對象') : (subjectObj?.name.split('・')[0] || '');
+            labelText = `${subName}・${item.label}`;
+            const actorDesc = isCustomSub ? (customText || 'retro 16-bit arcade fighter character') : (subjectObj?.desc || '');
+            subjectDesc = `${actorDesc}, performing: ${item.actionDesc}`;
+          }
+          let prompt = buildSixModulePrompt(subjectDesc, {
+            slot, mode, cols, rows: rowsCount,
+            chromaBg: Boolean(item.chromaBg),
+            seamless: Boolean(item.seamless),
+            isBuilding: Boolean(item.isBuilding),
+          });
+          if (hint && !prompt.includes(hint)) prompt = `${hint}\n\n${prompt}`;
+          const needsChromaKey = ['player', 'enemy', 'boss', 'prop'].includes(slot) || Boolean(item.chromaBg) || Boolean(item.isBuilding);
+          rows.push({
+            catId: cat.id,
+            catLabel: cat.label,
+            itemId: item.id,
+            slot,
+            targetKey,
+            label: labelText,
+            zhDesc: item.zhDesc || labelText,
+            aspect,
+            mode,
+            cols,
+            rows: rowsCount,
+            fps,
+            needsChromaKey,
+            prompt,
+            negativePrompt: neg,
+          });
+        });
+      });
+      return rows;
+    }
+
+    function getFilteredCatalogRows() {
+      const catFilter = $('catalogFilterCat').value;
+      const q = $('catalogSearch').value.trim().toLowerCase();
+      return buildCatalogRows().filter((r) => {
+        if (catFilter !== 'all' && r.catId !== catFilter) return false;
+        if (q && !`${r.catLabel} ${r.slot} ${r.label} ${r.targetKey} ${r.zhDesc} ${r.prompt}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function formatCatalogAsMarkdown(rows) {
+      const lines = [
+        '# 遊戲基本素材規格與 AI 提示詞總表（免生圖版）',
+        '',
+        `> 共 **${rows.length}** 項遊戲基本素材；可直接複製各列 Positive + Negative Prompt 至 Midjourney / GPT Image / Flux / Gemini 等任意工具生成圖片。`,
+        '',
+      ];
+      let lastCat = '';
+      rows.forEach((r) => {
+        if (r.catId !== lastCat) {
+          lastCat = r.catId;
+          lines.push(`## ${r.catLabel}`, '');
+        }
+        const gridTxt = (r.cols > 1 || r.rows > 1) ? `${r.cols}×${r.rows} 連幀 (${r.fps} FPS)` : '單張靜圖';
+        const bgTxt = r.needsChromaKey ? '綠幕去背 (#00FF00)' : '實底滿版';
+        lines.push(`### ${r.label} (\`${r.slot}:${r.targetKey}\`)`);
+        lines.push(`- **中文用途**：${r.zhDesc}`);
+        lines.push(`- **規格**：比例 \`${r.aspect}\` ｜ 類型：${gridTxt} ｜ 背景：${bgTxt}`);
+        lines.push(`- **Positive Prompt**：`);
+        lines.push('```text', r.prompt, '```');
+        if (r.negativePrompt) {
+          lines.push(`- **Negative Prompt**：\`${r.negativePrompt}\``);
+        }
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    function downloadTextFile(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function triggerExternalFillForAsset(asset) {
+      pendingExternalTarget = { type: 'asset', asset };
+      $('externalFillInput').value = '';
+      $('externalFillInput').click();
+    }
+
+    function triggerExternalFillForCatalog(row) {
+      pendingExternalTarget = { type: 'catalog', row };
+      $('externalFillInput').value = '';
+      $('externalFillInput').click();
+    }
+
+    $('externalFillInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      const target = pendingExternalTarget;
+      pendingExternalTarget = null;
+      if (!file || !target) return;
+      showStatus(`正在載入外部圖片「${file.name}」...`, true);
+      try {
+        let dataUrl = await new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result || ''));
+          fr.onerror = reject;
+          fr.readAsDataURL(file);
+        });
+        const needsKey = target.type === 'catalog'
+          ? target.row.needsChromaKey
+          : (['player', 'enemy', 'boss', 'prop'].includes(target.asset.slot) || String(target.asset.promptUsed || '').includes('#00FF00'));
+        if (needsKey && $('autoKeyCheck').checked) {
+          showStatus('正在自動執行外圍綠幕去背...', true);
+          dataUrl = await applyChromaKey(dataUrl, 'flood_fill', Number($('tolRange').value));
+        }
+
+        if (target.type === 'asset') {
+          target.asset.dataUrl = dataUrl;
+          target.asset.placeholder = false;
+          target.asset.provider = 'external';
+          target.asset.modelUsed = file.name.slice(0, 24);
+          target.asset.dirty = true;
+          renderTable();
+          openPreviewDialog(target.asset);
+          showStatus(`✅ 已為「${target.asset.label}」補上圖片${needsKey && $('autoKeyCheck').checked ? '並自動去背' : ''}！`, false);
+        } else {
+          const r = target.row;
+          const cleanLabel = r.label.replace(/^[\p{Emoji}\uFE0F\u200D]+\s*/u, '');
+          const existingPlaceholder = assets.find((x) => !x.dataUrl && !x.rawUrl && x.slot === r.slot && x.targetKey === r.targetKey);
+          if (existingPlaceholder) {
+            existingPlaceholder.dataUrl = dataUrl;
+            existingPlaceholder.placeholder = false;
+            existingPlaceholder.provider = 'external';
+            existingPlaceholder.modelUsed = file.name.slice(0, 24);
+            existingPlaceholder.dirty = true;
+            renderTable();
+            openPreviewDialog(existingPlaceholder);
+            showStatus(`✅ 已補圖至既有待補列「${existingPlaceholder.label}」！`, false);
+          } else {
+            const newAsset = {
+              id: `asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              slot: r.slot,
+              targetKey: r.targetKey,
+              label: cleanLabel,
+              promptUsed: r.prompt.slice(0, 4000),
+              provider: 'external',
+              modelUsed: file.name.slice(0, 24),
+              styleMode: (r.cols > 1 || r.rows > 1) ? 'spritesheet' : r.mode,
+              gridCols: r.cols,
+              gridRows: r.rows,
+              fps: r.fps,
+              dataUrl,
+              source: 'local',
+              dirty: true,
+              createdAt: new Date().toISOString(),
+            };
+            assets.unshift(newAsset);
+            renderTable();
+            openPreviewDialog(newAsset);
+            showStatus(`✅ 已匯入外部圖片並對號加入表格：「${cleanLabel}」！`, false);
+          }
+        }
+      } catch (err) {
+        showError('補圖失敗：' + (err?.message || '未知錯誤'));
+      }
+    });
+
+    function renderCatalogTable() {
+      const rows = getFilteredCatalogRows();
+      $('catalogCount').textContent = String(rows.length);
+      const tbody = $('catalogTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:22px; color:#64748b;">沒有符合條件的基本素材規格。</td></tr>';
+        return;
+      }
+      rows.forEach((r) => {
+        const tr = document.createElement('tr');
+
+        const tdCat = document.createElement('td');
+        const cBadge = document.createElement('div'); cBadge.className = 'badge badge-sky'; cBadge.textContent = r.catLabel;
+        const sTxt = document.createElement('div'); sTxt.className = 'sub mono'; sTxt.style.marginTop = '4px'; sTxt.textContent = r.slot;
+        tdCat.append(cBadge, sTxt);
+
+        const tdName = document.createElement('td');
+        const nDiv = document.createElement('div'); nDiv.style.cssText = 'font-weight:700; color:#fef08a;'; nDiv.textContent = r.label;
+        const kDiv = document.createElement('div'); kDiv.className = 'sub mono'; kDiv.style.marginTop = '3px'; kDiv.textContent = r.targetKey;
+        tdName.append(nDiv, kDiv);
+
+        const tdDesc = document.createElement('td');
+        tdDesc.style.cssText = 'font-size:12px; color:#e2e8f0; line-height:1.45;';
+        tdDesc.textContent = r.zhDesc;
+
+        const tdSpec = document.createElement('td');
+        const spStack = document.createElement('div'); spStack.className = 'cell-stack';
+        const bAsp = document.createElement('span'); bAsp.className = 'badge mono'; bAsp.textContent = `比例 ${r.aspect}`;
+        const bGrid = document.createElement('span'); bGrid.className = 'badge mono'; bGrid.textContent = (r.cols > 1 || r.rows > 1) ? `${r.cols}×${r.rows} · ${r.fps} FPS` : '單圖 (1×1)';
+        const bBg = document.createElement('span'); bBg.className = r.needsChromaKey ? 'badge badge-green' : 'badge badge-amber'; bBg.textContent = r.needsChromaKey ? '綠幕去背 #00FF00' : '實底滿版';
+        spStack.append(bAsp, bGrid, bBg);
+        tdSpec.appendChild(spStack);
+
+        const tdPrompt = document.createElement('td');
+        const pre = document.createElement('pre'); pre.className = 'prompt-pre';
+        pre.textContent = r.prompt + (r.negativePrompt ? `\nNegative: ${r.negativePrompt}` : '');
+        tdPrompt.appendChild(pre);
+
+        const tdAct = document.createElement('td');
+        const aRow = document.createElement('div'); aRow.className = 'row'; aRow.style.gap = '4px';
+        const bCopy = document.createElement('button'); bCopy.type = 'button'; bCopy.className = 'btn-sm'; bCopy.textContent = '📋 複製';
+        bCopy.addEventListener('click', async () => {
+          const txt = r.prompt + (r.negativePrompt ? `\n\nNegative Prompt: ${r.negativePrompt}` : '');
+          await navigator.clipboard.writeText(txt);
+          showStatus(`已複製「${r.label}」提示詞（可直接貼給外部 AI 生圖）。`, false);
+        });
+        const bLoad = document.createElement('button'); bLoad.type = 'button'; bLoad.className = 'btn-sm'; bLoad.textContent = '🎯 帶入';
+        bLoad.title = '帶入上方生成器（不會自動生圖）';
+        bLoad.addEventListener('click', () => {
+          activeCatId = r.catId;
+          activePresetId = r.itemId;
+          renderPresetTabs();
+          renderPresetSubjectRow();
+          renderPresetChips();
+          applyActivePreset(false);
+          $('presetCatTabs').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        const bFill = document.createElement('button'); bFill.type = 'button'; bFill.className = 'btn-sky btn-sm'; bFill.textContent = '📤 補圖';
+        bFill.title = '上傳外部 AI 生成的圖片並對號入座';
+        bFill.addEventListener('click', () => triggerExternalFillForCatalog(r));
+        aRow.append(bCopy, bLoad, bFill);
+        tdAct.appendChild(aRow);
+
+        tr.append(tdCat, tdName, tdDesc, tdSpec, tdPrompt, tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    $('catalogFilterCat').addEventListener('change', renderCatalogTable);
+    $('catalogSearch').addEventListener('input', renderCatalogTable);
+    $('negInput').addEventListener('input', renderCatalogTable);
+    $('autoHintCheck').addEventListener('change', renderCatalogTable);
+
+    $('btnCopyCatalogMd').addEventListener('click', async () => {
+      const rows = getFilteredCatalogRows();
+      await navigator.clipboard.writeText(formatCatalogAsMarkdown(rows));
+      showStatus(`✅ 已複製目前篩選的 ${rows.length} 項素材提示詞（Markdown 格式）！`, false);
+    });
+    $('btnExportCatalogMd').addEventListener('click', () => {
+      const rows = getFilteredCatalogRows();
+      downloadTextFile('starfish-game-asset-prompts.md', formatCatalogAsMarkdown(rows), 'text/markdown;charset=utf-8');
+      showStatus(`⬇️ 已匯出 ${rows.length} 項提示詞至 starfish-game-asset-prompts.md`, false);
+    });
+    $('btnExportCatalogJson').addEventListener('click', () => {
+      const rows = getFilteredCatalogRows();
+      downloadTextFile('starfish-game-asset-prompts.json', JSON.stringify(rows, null, 2), 'application/json;charset=utf-8');
+      showStatus(`⬇️ 已匯出 ${rows.length} 項結構化規格至 starfish-game-asset-prompts.json`, false);
+    });
+    $('btnStagePlaceholders').addEventListener('click', () => {
+      const rows = getFilteredCatalogRows();
+      const existing = new Set(assets.map((a) => `${a.slot}:${a.targetKey}`));
+      let added = 0;
+      rows.slice().reverse().forEach((r) => {
+        const key = `${r.slot}:${r.targetKey}`;
+        if (existing.has(key)) return;
+        existing.add(key);
+        assets.unshift({
+          id: `spec_${r.targetKey}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+          slot: r.slot,
+          targetKey: r.targetKey,
+          label: r.label.replace(/^[\p{Emoji}\uFE0F\u200D]+\s*/u, ''),
+          promptUsed: r.prompt.slice(0, 4000),
+          provider: 'spec',
+          modelUsed: '待補圖規格',
+          styleMode: (r.cols > 1 || r.rows > 1) ? 'spritesheet' : r.mode,
+          gridCols: r.cols,
+          gridRows: r.rows,
+          fps: r.fps,
+          dataUrl: '',
+          source: 'local',
+          placeholder: true,
+          dirty: false,
+          createdAt: new Date().toISOString(),
+        });
+        added++;
+      });
+      renderTable();
+      showStatus(added > 0 ? `✅ 已批次新增 ${added} 列待補圖規格至下方表格，可逐列點「📤 補圖」上傳！` : '所有篩選項目皆已在下方表格中。', false);
+    });
+
     // Top-right "下載 HTML" — download clean self-contained HTML for Gemini Canvas / local use
     function buildCleanSnapshotHtml() {
       const clone = document.documentElement.cloneNode(true);
@@ -1866,6 +2272,8 @@
       if (presetTabsEl) presetTabsEl.innerHTML = '';
       const presetChipsEl = q('#presetChips');
       if (presetChipsEl) presetChipsEl.innerHTML = '';
+      const catalogTbodyEl = q('#catalogTableBody');
+      if (catalogTbodyEl) catalogTbodyEl.innerHTML = '';
       const styleListEl = q('#styleList');
       if (styleListEl) {
         styleListEl.innerHTML = '<div class="sub" style="grid-column:1/-1; text-align:center; padding:18px; border:1px dashed #334155; border-radius:10px;">尚未讀取風格資料夾，點擊右上「讀取風格」。</div>';
@@ -1939,11 +2347,12 @@
       }
     });
 
-    // Initialize categorized game asset preset picker
+    // Initialize categorized game asset preset picker & no-generation prompt catalog
     renderPresetTabs();
     renderPresetSubjectRow();
     renderPresetChips();
     applyActivePreset(true);
+    renderCatalogTable();
 
     // Auto-sync public GitHub styles & assets on load
     syncAll();
