@@ -250,7 +250,7 @@
       <section class="panel" aria-label="Gemini 6 模組像素素材生成器">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <h2>🚀 Gemini 像素美術生成器</h2>
-          <span class="badge badge-amber" id="presetCountBadge">6 大分類 · 54 種細分遊戲範本</span>
+          <span class="badge badge-amber" id="presetCountBadge">7 大分類 · 79 種細分遊戲範本</span>
         </div>
 
         <div class="preset-box" aria-label="遊戲物件與動作分類範本庫">
@@ -526,6 +526,58 @@
         ],
       },
       {
+        id: 'enemy', label: '👾 敵人', slot: 'enemy', usesSubject: 'enemy',
+        items: [
+          { id: 'e_single', label: '單張立繪', keySuffix: '', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'menacing arcade enemy combat stance, clear silhouette' },
+          { id: 'e_spawn', label: '登場現身 (入場)', keySuffix: '_spawn', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'jumping down from above or stepping out aggressively, landing in a crouch and rising into combat stance' },
+          { id: 'e_idle', label: '待機 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'alert enemy idle breathing loop, bobbing menacingly in place' },
+          { id: 'e_walk', label: '巡邏走路 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'smooth side-scrolling enemy walk cycle marching toward the player' },
+          { id: 'e_run', label: '衝刺追擊 (跑)', keySuffix: '_run', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'aggressive forward sprint/dash chasing the player with fierce leaning posture and dust puffs' },
+          { id: 'e_attack_light', label: '輕攻擊 (近戰)', keySuffix: '_attack_light', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'quick melee punch or claw strike with clear telegraph wind-up and crisp motion smear' },
+          { id: 'e_attack_heavy', label: '重攻擊 (蓄力/突進)', keySuffix: '_attack_heavy', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'heavy wind-up slam or lunging shoulder tackle with dramatic impact arc and recovery' },
+          { id: 'e_attack_ranged', label: '遠程攻擊 (發射)', keySuffix: '_attack_ranged', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'rearing back to gather charge and firing a projectile, ink ball, or energy shot forward' },
+          { id: 'e_guard', label: '防禦格擋', keySuffix: '_guard', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 8, actionDesc: 'raising arms, claws, or shield defensively to block incoming attacks while bracing back' },
+          { id: 'e_special', label: '特殊技 (敵人技能)', keySuffix: '_special', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'elite enemy signature move: spinning tackle, shockwave roar, or frenzy flurry with bright energy sparks' },
+          { id: 'e_hurt', label: '受傷硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'flinching backward hitstun recoil upon taking a punch' },
+          { id: 'e_knockdown', label: '擊飛倒地／起身', keySuffix: '_knockdown', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'launched airborne backward, hitting floor flat with bounce, pushing up onto knees to recover' },
+          { id: 'e_ko', label: '擊破敗退 (KO)', keySuffix: '_ko', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic defeat collapse slammed flat on the ground, blinking and fading out in KO sprawl' },
+        ],
+      },
+      {
+        id: 'boss', label: '👑 關卡頭目', slot: 'boss', usesSubject: 'boss',
+        items: [
+          { id: 'b_single', label: '頭目立繪', keySuffix: '', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'imposing giant arcade final boss pose radiating overwhelming power' },
+          { id: 'b_intro', label: '霸氣登場', keySuffix: '_intro', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic arena entrance drop, ground-cracking slam, and intimidating boss roar' },
+          { id: 'b_idle', label: '待機威嚇 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'towering intimidating boss breathing loop with pulsing energy glow' },
+          { id: 'b_walk', label: '壓迫移動 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'heavy ground-shaking menacing stride advancing steadily toward the player' },
+          { id: 'b_charge', label: '衝鋒突進 (跑)', keySuffix: '_charge', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'unstoppable armored boss dash rush forward with surging aura and ground dust bursts' },
+          { id: 'b_attack', label: '重擊揮砍 (普攻)', keySuffix: '_attack', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic telegraph wind-up, sweeping heavy claw or slam shockwave attack' },
+          { id: 'b_ranged', label: '遠程彈幕', keySuffix: '_ranged', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'unleashing a spread volley of glowing toxic orbs or fiery energy projectiles across the arena' },
+          { id: 'b_super', label: '全屏必殺大招', keySuffix: '_super', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'boss roaring charge-up releasing a massive toxic or fiery super energy barrage' },
+          { id: 'b_hurt', label: '破防硬直 (受擊)', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'staggered armor-break recoil pose clutching chest in shock' },
+          { id: 'b_defeat', label: '擊破爆炸 (倒地 KO)', keySuffix: '_defeat', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic boss defeat sequence collapsing amid sparks and bright explosion bursts' },
+        ],
+      },
+      {
+        id: 'building', label: '🏛️ 建築物', slot: 'prop',
+        items: [
+          { id: 'bldg_school_gate', label: '🏫 海星國小校門牌樓', key: 'bldg_school_gate', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Warm stone archway Taiwanese elementary school entrance gate with red brick pillars, ornate open dark wrought-iron gates, golden starfish crest emblem' },
+          { id: 'bldg_classroom', label: '🧱 紅磚教學大樓', key: 'bldg_classroom', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Classic two-story Taiwanese elementary school red-brick classroom building with arched windows, white trim balconies, green terracotta roof, clock tower accent' },
+          { id: 'bldg_temple', label: '⛩️ 台灣古廟／牌樓', key: 'bldg_temple', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Traditional ornate Taiwanese temple gatehouse with curved vermilion swallowtail roof ridges, dragon pillars, hanging red lanterns, gold decorative eaves' },
+          { id: 'bldg_breakfast_shop', label: '🍜 復古早餐店／麵攤', key: 'bldg_breakfast_shop', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Nostalgic Taiwanese retro breakfast diner and noodle stall storefront with striped fabric awning, warm glowing counter, steam pots, wooden stools' },
+          { id: 'bldg_convenience_store', label: '🏪 街角便利商店', key: 'bldg_convenience_store', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Classic retro Taiwanese corner convenience store building with bright orange-green-red stripe fascia, wide illuminated glass front windows, automatic sliding doors' },
+          { id: 'bldg_arcade_hall', label: '🎮 復古街機電玩城', key: 'bldg_arcade_hall', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: '90s retro arcade game center storefront inspired by Streets of Rage, glowing magenta and cyan neon signs, awning entrance, glowing cabinet silhouettes inside' },
+          { id: 'bldg_hospital', label: '🏥 懷舊醫院／保健室', key: 'bldg_hospital', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Clean retro Taiwanese clinic and school infirmary building with tiled cream facade, red cross emblem above entrance canopy, turquoise framed windows' },
+          { id: 'bldg_station', label: '🚉 復古火車站／公車亭', key: 'bldg_station', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Charming vintage Taiwanese wooden train station house with slate gable roof, hanging clock, blue steel platform shelter, ticket booth window' },
+          { id: 'bldg_dojo_fort', label: '🏯 古風城門／武館', key: 'bldg_dojo_fort', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Heroic East Asian martial arts dojo and fortified gatehouse inspired by Warriors of Fate, timber beams, curved tiled roof, hanging silk banners' },
+          { id: 'bldg_lighthouse', label: '🗼 港口燈塔／瞭望塔', key: 'bldg_lighthouse', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Crisp coastal white-and-red striped harbor lighthouse lookout tower with glowing golden beacon lantern room and iron balcony railing' },
+          { id: 'bldg_shophouse', label: '🏢 霓虹商店街騎樓', key: 'bldg_shophouse', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Classic two-story Taiwanese arcade-style shophouse row (qilou) with recessed covered walkway columns, mosaic tiles, glowing abstract neon box signs' },
+          { id: 'bldg_factory_base', label: '🏭 廢棄工廠／魔王基地', key: 'bldg_factory_base', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Ominous industrial villain hideout warehouse with rusted corrugated iron walls, twin smokestacks, hazard stripes, glowing green toxic vent lights' },
+          { id: 'bldg_pavilion', label: '🌳 校園涼亭／司令台', key: 'bldg_pavilion', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Sunny elementary school playground gazebo pavilion and flag podium with tiled pyramid roof, stone benches, potted plants' },
+          { id: 'bldg_castle_fortress', label: '🏰 奇幻城堡／終極要塞', key: 'bldg_castle_fortress', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, isBuilding: true, desc: 'Towering retro arcade fantasy boss fortress castle keep with dark stone turrets, glowing purple upper spire, massive iron portcullis gate' },
+        ],
+      },
+      {
         id: 'background', label: '🌆 背景圖層', slot: 'background',
         items: [
           { id: 'stage_1', label: '完整場景：海星校門', key: 'stage_1', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, desc: 'Wide panoramic sunny Taiwanese elementary school entrance gate with warm stone archway, red brick pillars, ornate dark iron open gates, lush sunlit green trees, clean tiled sidewalk foreground' },
@@ -555,28 +607,6 @@
           { id: 'prop_vending', label: '🥤 可破壞：復古販賣機', key: 'prop_vending', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Classic red and white retro Taiwanese drink vending machine with glowing display cans' },
           { id: 'prop_chest', label: '💎 可破壞：黃金寶箱', key: 'prop_chest', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Ornate arcade treasure chest with gold trim inspired by Warriors of Fate' },
           { id: 'prop_break_fx', label: '💥 物件破壞連幀', key: 'prop_barrel_break', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 12, desc: 'Wooden arcade barrel shattering into flying planks, iron bands, and dust puffs across 4 sequential destruction frames' },
-        ],
-      },
-      {
-        id: 'enemy', label: '👾 雜兵敵人', slot: 'enemy', usesSubject: 'enemy',
-        items: [
-          { id: 'e_single', label: '單張立繪', keySuffix: '', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'menacing arcade enemy combat stance, clear silhouette' },
-          { id: 'e_idle', label: '待機巡邏', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'alert enemy idle breathing loop, bobbing menacingly in place' },
-          { id: 'e_walk', label: '移動逼近', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'smooth side-scrolling enemy walk cycle marching toward the player' },
-          { id: 'e_attack', label: '普通攻擊', keySuffix: '_attack', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'clear telegraph wind-up, fast forward strike swing, and brief recovery' },
-          { id: 'e_hurt', label: '受擊硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'flinching backward hitstun pose upon taking a punch' },
-          { id: 'e_ko', label: '倒地敗退', keySuffix: '_ko', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'launched backward through air, slamming flat on floor and blinking defeated' },
-        ],
-      },
-      {
-        id: 'boss', label: '👑 關卡頭目', slot: 'boss', usesSubject: 'boss',
-        items: [
-          { id: 'b_single', label: '頭目立繪', keySuffix: '', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'imposing giant arcade final boss pose radiating overwhelming power' },
-          { id: 'b_idle', label: '待機威嚇', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'towering intimidating boss breathing loop with pulsing energy glow' },
-          { id: 'b_attack', label: '重擊揮砍', keySuffix: '_attack', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic telegraph wind-up, sweeping heavy claw or slam shockwave attack' },
-          { id: 'b_super', label: '全屏大招', keySuffix: '_super', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'boss roaring charge-up releasing a massive toxic or fiery super energy barrage' },
-          { id: 'b_hurt', label: '破防硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'staggered armor-break recoil pose clutching chest in shock' },
-          { id: 'b_defeat', label: '擊破爆炸', keySuffix: '_defeat', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic boss defeat sequence collapsing amid sparks and bright explosion bursts' },
         ],
       },
       {
@@ -1002,6 +1032,9 @@
       }
       const outline = 'bold uniform pure-black (#000000) outer silhouette outline (2% of character height), crisp hard edges, zero anti-aliasing halo';
       const greenBg = 'solid flat uniform bright neon chroma-key green screen (#00FF00) background, no shadows, no gradients, no grid lines, no text';
+      if (opts.isBuilding) {
+        return `${base}. Side-scrolling 2.5D arcade standalone game building / landmark: ${subject}. Clean front-elevation slight three-quarter arcade perspective, rich pixel architectural detail, flat bottom ground base ready for stage placement, ${outline}, ${greenBg}, no characters, no readable text.`;
+      }
       if (mode === 'spritesheet' || cols > 1 || rows > 1) {
         const facing = slot === 'player' ? 'right' : slot === 'prop' ? 'consistent angle' : 'left';
         return `${base}. 2D character/effect animation sprite sheet in lossless PNG quality, ${cols * rows} sequential frames in an exact equal-sized ${cols}x${rows} grid (left-to-right, top-to-bottom), consistent character scale, feature anchoring, and aligned foot baseline across every frame, at least 15% safety padding per cell, zero cross-cell clipping. Subject & action: ${subject}. All frames uniformly facing ${facing}, ${outline}, ${greenBg}.`;
@@ -1143,7 +1176,7 @@
       $('labelInput').value = `${labelText.replace(/^[\p{Emoji}\uFE0F\u200D]+\s*/u, '')} v${ver}`;
       $('promptInput').value = buildSixModulePrompt(subjectDesc, {
         slot, mode: $('styleModeSelect').value, cols, rows,
-        chromaBg: Boolean(item.chromaBg), seamless: Boolean(item.seamless),
+        chromaBg: Boolean(item.chromaBg), seamless: Boolean(item.seamless), isBuilding: Boolean(item.isBuilding),
       });
       if (!silent) {
         const gridInfo = (cols > 1 || rows > 1) ? `（${cols}×${rows} 連幀 · ${currentPresetFps} FPS）` : `（單圖 ${$('aspectSelect').value}）`;
