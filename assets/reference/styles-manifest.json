@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "folder": "assets/reference",
+  "updatedAt": "2026-12-24T00:05:37.000Z",
+  "styles": [
+    {
+      "id": "style_starfish_16bit",
+      "name": "海星國小 16-bit 晨光標準風",
+      "description": "溫暖陽光、紅磚校門、清晰 2% 黑框、SNES/GBA 商業級像素風",
+      "promptHint": "Match the exact 16-bit HD retro arcade pixel art aesthetic, warm sunlight palette, crisp dark outer outlines, and charming chibi proportions of this reference screenshot.",
+      "repoPath": "assets/reference/starfish-style-ref.png",
+      "rawUrl": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/reference/starfish-style-ref.png",
+      "cdnUrl": "https://cdn.jsdelivr.net/gh/snell0804/starfish-game-assets@main/assets/reference/starfish-style-ref.png",
+      "createdAt": "2026-12-24T00:05:37.000Z"
+    }
+  ]
+}
