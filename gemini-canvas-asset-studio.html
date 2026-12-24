@@ -130,6 +130,16 @@
     [role="tab"][aria-selected="true"]::after { content: ''; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--amber); }
     .stage-box { min-height: 300px; max-height: 440px; border-radius: 12px; border: 1px solid #475569; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 12px; }
     details pre { margin: 8px 0 0; padding: 10px; border-radius: 8px; background: #020617; border: 1px solid #1e293b; color: #6ee7b7; font-size: 11px; overflow-x: auto; }
+
+    /* Categorized Game Asset Preset Picker */
+    .preset-box { background: rgba(2,6,23,.68); border: 1px solid #334155; border-radius: 12px; padding: 10px; margin-bottom: 12px; display: grid; gap: 8px; }
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #334155; }
+    .cat-tab { padding: 6px 10px; font-size: 12px; }
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-chip { padding: 5px 9px; font-size: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .preset-chip .chip-spec { font-size: 10px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .preset-chip.active { border-color: var(--amber); background: rgba(161, 98, 7, 0.28); color: #fef08a; }
+    .preset-chip.active .chip-spec { color: #fde047; }
   </style>
 </head>
 <body>
@@ -240,12 +250,17 @@
       <section class="panel" aria-label="Gemini 6 模組像素素材生成器">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <h2>🚀 Gemini 像素美術生成器</h2>
-          <div class="row" style="gap:5px;">
-            <button type="button" class="btn-sm" data-preset="gate">海星校門</button>
-            <button type="button" class="btn-sm" data-preset="hero">海星女孩</button>
-            <button type="button" class="btn-sm" data-preset="boss">病毒魔王</button>
-            <button type="button" class="btn-sm" data-preset="sheet">5×2 跑步連幀</button>
+          <span class="badge badge-amber" id="presetCountBadge">6 大分類 · 54 種細分遊戲範本</span>
+        </div>
+
+        <div class="preset-box" aria-label="遊戲物件與動作分類範本庫">
+          <div class="cat-tabs" role="tablist" aria-label="遊戲素材大分類" id="presetCatTabs"></div>
+          <div class="row hidden" id="presetSubjectRow" style="gap:8px; align-items:center;">
+            <label for="presetSubjectSelect" style="margin:0; white-space:nowrap; color:#fde047;">主體對象</label>
+            <select id="presetSubjectSelect" style="width:auto; min-width:175px; padding:5px 8px;"></select>
+            <input id="presetCustomSubject" type="text" class="hidden grow" placeholder="輸入自訂角色／敵人英文或中文外觀描述..." style="padding:5px 8px;" />
           </div>
+          <div class="preset-chips" id="presetChips" role="tabpanel" aria-label="細分動作與物件範本"></div>
         </div>
 
         <div class="grid-3" style="margin-bottom:10px;">
@@ -469,12 +484,120 @@
     const MANIFEST_PATH = 'assets-manifest.json';
     const SLOTS = ['background', 'player', 'enemy', 'boss', 'prop', 'ui'];
     const SLOT_TEXT = { background:'背景', player:'角色', enemy:'敵人', boss:'頭目', prop:'物件', ui:'頭像' };
-    const PRESETS = {
-      gate: { slot:'background', key:'stage_1', aspect:'16:9', mode:'16bit', cols:1, rows:1, label:'海星國小校門', desc:'Wide panoramic sunny Taiwanese elementary school entrance gate with warm stone archway, red brick pillars, ornate dark iron open gates, lush sunlit green trees, clean tiled sidewalk foreground, no characters, no HUD text' },
-      hero: { slot:'player', key:'hero_starfish', aspect:'1:1', mode:'16bit', cols:1, rows:1, label:'海星女孩主角', desc:'Cheerful Taiwanese elementary school girl beat-em-up heroine with dark brown ponytail and light blue hair tie, green and white track uniform with stripes, dark backpack, white sneakers, fighting stance' },
-      boss: { slot:'boss', key:'boss_virus', aspect:'1:1', mode:'16bit', cols:1, rows:1, label:'病毒魔王頭目', desc:'Colossal toxic green and dark purple virus overlord monster with glowing red eyes, sharp fangs, dripping slime, swirling dark tendrils' },
-      sheet: { slot:'player', key:'hero_starfish_run', aspect:'16:9', mode:'spritesheet', cols:5, rows:2, label:'海星女孩跑步連幀', desc:'Cheerful elementary school girl in green and white track uniform running cycle, contact down passing up poses, dark backpack and ponytail' },
+    const SUBJECTS = {
+      player: [
+        { id: 'hero_starfish', name: '海星女孩・小星', desc: 'cheerful Taiwanese elementary school girl beat-em-up heroine with long dark brown ponytail and light blue hair tie, emerald green and white track uniform with white stripes, dark backpack, white sneakers' },
+        { id: 'hero_martial', name: '鐵拳學長・阿龍', desc: 'heroic martial artist youth inspired by Streets of Rage and Warriors of Fate, red headband, sleeveless blue denim jacket, fingerless combat gloves, dark trousers' },
+        { id: 'hero_doctor', name: '白袍醫師・林醫師', desc: 'heroic Taiwanese doctor in white lab coat over blue medical scrubs, round glasses, glowing cyan headlight band, holding sci-fi plasma syringe blaster' },
+        { id: 'custom', name: '✏️ 自訂主角...', desc: '', custom: true },
+      ],
+      enemy: [
+        { id: 'crab_punk', name: '暴走紅蟹兵', desc: 'angry red cartoon street-punk crab monster with boxing claws and bandana' },
+        { id: 'pencil_ninja', name: '疾風鉛筆忍', desc: 'mischievous anthropomorphic yellow pencil ninja wearing a dark scarf' },
+        { id: 'eraser_brute', name: '重裝橡皮擦', desc: 'buff rectangular white and blue school eraser brawler with fierce expression' },
+        { id: 'octopus_spitter', name: '噴墨章魚手', desc: 'grumpy blue octopus street thug ready to shoot dark ink balls' },
+        { id: 'ruler_knight', name: '三角鐵衛士', desc: 'armored cyan set-square ruler warrior with golden trim' },
+        { id: 'custom', name: '✏️ 自訂雜兵...', desc: '', custom: true },
+      ],
+      boss: [
+        { id: 'boss_virus', name: '深淵病毒魔王', desc: 'colossal toxic green and dark purple virus overlord monster with glowing red eyes, sharp fangs, dripping slime, swirling dark tendrils' },
+        { id: 'boss_bully_mech', name: '鋼鐵書包大將軍', desc: 'giant mechanical armored school-backpack samurai mech with golden shoulder pads and glowing visor' },
+        { id: 'custom', name: '✏️ 自訂頭目...', desc: '', custom: true },
+      ],
     };
+
+    const PRESET_CATEGORIES = [
+      {
+        id: 'player', label: '🥋 控制人物', slot: 'player', usesSubject: 'player',
+        items: [
+          { id: 'stand_single', label: '單張立繪', keySuffix: '', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'dynamic fighting stance portrait, balanced guard posture, ready for combat' },
+          { id: 'idle', label: '待機 (站)', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'relaxed combat idle breathing loop, subtle knee bounce, swaying hair and clothes' },
+          { id: 'walk', label: '走路 (走)', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'smooth 8-frame side-view walk cycle: contact, down, passing, and high-point steps' },
+          { id: 'run', label: '跑步 (跑)', keySuffix: '_run', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'energetic 10-frame forward-leaning sprint cycle, arms pumping, hair and clothes streaming behind' },
+          { id: 'jump', label: '跳躍／空中踢', keySuffix: '_jump', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'crouch anticipation, upward leap, mid-air flying jump kick at apex, cushioned landing' },
+          { id: 'attack_light', label: '輕攻擊 (連拳)', keySuffix: '_attack_light', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'snappy 1-2-3 arcade jab-cross-elbow combo with crisp white punch motion smears' },
+          { id: 'attack_heavy', label: '重攻擊 (重擊)', keySuffix: '_attack_heavy', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'deep wind-up, heavy roundhouse kick or uppercut smash with dramatic impact arc and recovery' },
+          { id: 'guard', label: '防禦格擋', keySuffix: '_guard', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 8, actionDesc: 'raised crossed-arms defensive block stance bracing against incoming hits' },
+          { id: 'special', label: '特殊技 (SP)', keySuffix: '_special', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 14, actionDesc: 'spinning hurricane slash or whirlwind kick special move surrounded by bright golden-cyan energy trails' },
+          { id: 'ultimate', label: '必殺動作 (超必殺)', keySuffix: '_ultimate', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 14, actionDesc: 'dramatic charge-up crouch, blazing golden star aura burst, explosive full-power finisher strike' },
+          { id: 'hurt', label: '受傷硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'sudden backward recoil, flinching hitstun pose, brief stagger' },
+          { id: 'knockdown', label: '倒地／起身', keySuffix: '_knockdown', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'knocked backward through air, hitting floor flat with bounce, pushing up onto one knee to recover' },
+          { id: 'victory', label: '勝利慶祝', keySuffix: '_victory', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'triumphant arcade stage-clear fist pump and cheerful victory pose' },
+        ],
+      },
+      {
+        id: 'background', label: '🌆 背景圖層', slot: 'background',
+        items: [
+          { id: 'stage_1', label: '完整場景：海星校門', key: 'stage_1', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, desc: 'Wide panoramic sunny Taiwanese elementary school entrance gate with warm stone archway, red brick pillars, ornate dark iron open gates, lush sunlit green trees, clean tiled sidewalk foreground' },
+          { id: 'stage_2', label: '完整場景：黃昏商店街', key: 'stage_2', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, desc: 'Warm golden sunset Taiwanese retro shopping street with breakfast shops, glowing red lanterns, convenience store awnings, lush street trees, asphalt road with sidewalk' },
+          { id: 'stage_3', label: '完整場景：決戰走廊', key: 'stage_3', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, desc: 'Dramatic retro hospital corridor with hanging overhead lamps casting bright warm light cones onto teal tiled floors, double doors with red cross emblem, atmospheric shadows' },
+          { id: 'bg_road', label: '🛣️ 道路／地面層', key: 'bg_road_tile', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Walkable 2.5D beat-em-up paved tiled sidewalk and asphalt street floor, oblique top-down perspective, crisp curb stones, painted crosswalk stripes, subtle fallen leaves' },
+          { id: 'bg_foreground', label: '🌿 近景遮罩 (樹叢/圍欄)', key: 'bg_foreground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, seamless: true, desc: 'Foreground parallax silhouettes of wrought-iron school fence, lush green bushes, wooden road signs and lamp base positioned along the lower edge' },
+          { id: 'bg_midground', label: '🏫 中景建築 (校舍/店鋪)', key: 'bg_midground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, seamless: true, desc: 'Taiwanese elementary school red-brick classrooms, retro shop awnings, utility poles and awnings, mid-distance side-scrolling parallax architecture strip' },
+          { id: 'bg_farground', label: '⛰️ 遠景山嵐／城市', key: 'bg_farground', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Distant misty green Taiwanese mountain range and low-rise town skyline silhouette with warm atmospheric perspective, no foreground road' },
+          { id: 'bg_sky_day', label: '☁️ 天空（晨光晴空）', key: 'bg_sky_day', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Pure bright azure morning sky with fluffy retro 16-bit cumulus pixel clouds, warm gentle sunlight glow, empty sky backdrop only' },
+          { id: 'bg_sky_sunset', label: '🌅 天空（黃昏晚霞）', key: 'bg_sky_sunset', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Golden orange and warm magenta arcade sunset sky with dramatic layered pixel clouds, glowing low sun horizon, empty sky backdrop only' },
+          { id: 'bg_sky_night', label: '🌙 天空（深夜霓虹）', key: 'bg_sky_night', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, seamless: true, desc: 'Deep indigo starry night sky with glowing crescent moon and dark atmospheric pixel clouds, empty sky backdrop only' },
+        ],
+      },
+      {
+        id: 'prop', label: '🎁 道具與物件', slot: 'prop',
+        items: [
+          { id: 'item_hp_meal', label: '🍗 回血：大雞腿／便當', key: 'item_hp_meal', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Mouthwatering classic arcade health recovery food: golden roasted chicken drumstick on a ceramic plate with glossy pixel highlights' },
+          { id: 'item_hp_drink', label: '🧋 回血：珍奶／蘋果', key: 'item_hp_drink', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Taiwanese iced pearl milk tea cup with dark tapioca pearls and cute straw, arcade health pickup icon with crisp sparkle' },
+          { id: 'item_energy_star', label: '⭐ 補氣：星光徽章', key: 'item_energy_star', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Radiant golden five-pointed starfish energy emblem pickup glowing with bright cyan-gold aura for special meter refill' },
+          { id: 'item_score_coin', label: '🪙 撿拾：金幣／寶石', key: 'item_score_coin', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Shiny retro arcade gold coin and faceted crimson ruby gem treasure cluster, crisp specular highlights' },
+          { id: 'item_key_quest', label: '🔑 撿拾：關卡鑰匙', key: 'item_key_quest', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Ornate golden elementary school gate master key with blue ribbon tag, collectible stage pickup' },
+          { id: 'item_weapon_bat', label: '🏏 撿拾武器：球棒／鐵管', key: 'item_weapon_bat', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Classic Streets of Rage pickup weapon: wrapped wooden baseball bat angled diagonally with crisp shine' },
+          { id: 'prop_barrel', label: '🛢️ 可破壞：街機木桶', key: 'prop_barrel', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Destructible wooden arcade barrel with dark iron bands and warm woodgrain shading' },
+          { id: 'prop_crate', label: '📦 可破壞：星光補給箱', key: 'prop_crate', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Sturdy wooden supply crate stamped with a golden star emblem, three-quarter arcade view' },
+          { id: 'prop_trashcan', label: '🗑️ 可破壞：街頭鐵桶', key: 'prop_trashcan', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Retro steel street oil drum trash can with red hazard stripe and dented lid' },
+          { id: 'prop_vending', label: '🥤 可破壞：復古販賣機', key: 'prop_vending', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Classic red and white retro Taiwanese drink vending machine with glowing display cans' },
+          { id: 'prop_chest', label: '💎 可破壞：黃金寶箱', key: 'prop_chest', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Ornate arcade treasure chest with gold trim inspired by Warriors of Fate' },
+          { id: 'prop_break_fx', label: '💥 物件破壞連幀', key: 'prop_barrel_break', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 12, desc: 'Wooden arcade barrel shattering into flying planks, iron bands, and dust puffs across 4 sequential destruction frames' },
+        ],
+      },
+      {
+        id: 'enemy', label: '👾 雜兵敵人', slot: 'enemy', usesSubject: 'enemy',
+        items: [
+          { id: 'e_single', label: '單張立繪', keySuffix: '', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'menacing arcade enemy combat stance, clear silhouette' },
+          { id: 'e_idle', label: '待機巡邏', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'alert enemy idle breathing loop, bobbing menacingly in place' },
+          { id: 'e_walk', label: '移動逼近', keySuffix: '_walk', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'smooth side-scrolling enemy walk cycle marching toward the player' },
+          { id: 'e_attack', label: '普通攻擊', keySuffix: '_attack', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, actionDesc: 'clear telegraph wind-up, fast forward strike swing, and brief recovery' },
+          { id: 'e_hurt', label: '受擊硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'flinching backward hitstun pose upon taking a punch' },
+          { id: 'e_ko', label: '倒地敗退', keySuffix: '_ko', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'launched backward through air, slamming flat on floor and blinking defeated' },
+        ],
+      },
+      {
+        id: 'boss', label: '👑 關卡頭目', slot: 'boss', usesSubject: 'boss',
+        items: [
+          { id: 'b_single', label: '頭目立繪', keySuffix: '', aspect: '4:3', mode: '16bit', cols: 1, rows: 1, fps: 1, actionDesc: 'imposing giant arcade final boss pose radiating overwhelming power' },
+          { id: 'b_idle', label: '待機威嚇', keySuffix: '_idle', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 8, actionDesc: 'towering intimidating boss breathing loop with pulsing energy glow' },
+          { id: 'b_attack', label: '重擊揮砍', keySuffix: '_attack', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic telegraph wind-up, sweeping heavy claw or slam shockwave attack' },
+          { id: 'b_super', label: '全屏大招', keySuffix: '_super', aspect: '16:9', mode: 'spritesheet', cols: 5, rows: 2, fps: 12, actionDesc: 'boss roaring charge-up releasing a massive toxic or fiery super energy barrage' },
+          { id: 'b_hurt', label: '破防硬直', keySuffix: '_hurt', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, actionDesc: 'staggered armor-break recoil pose clutching chest in shock' },
+          { id: 'b_defeat', label: '擊破爆炸', keySuffix: '_defeat', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 10, actionDesc: 'dramatic boss defeat sequence collapsing amid sparks and bright explosion bursts' },
+        ],
+      },
+      {
+        id: 'vfx_ui', label: '✨ 特效與 UI', slot: 'prop',
+        items: [
+          { id: 'vfx_hit', label: '💥 打擊火花連幀', key: 'vfx_hit_spark', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 14, desc: 'Bright golden-white arcade beat-em-up punch impact star burst expanding and fading into sharp sparks' },
+          { id: 'vfx_slash', label: '🌪️ 斬擊／旋風特效', key: 'vfx_slash_wave', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 14, desc: 'Dynamic glowing cyan and gold crescent slash wave and spinning hurricane vortex trail effect' },
+          { id: 'vfx_explosion', label: '🔥 爆炸煙塵連幀', key: 'vfx_explosion', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 2, fps: 12, desc: 'Classic 16-bit fiery arcade explosion blossoming from bright white-yellow core into orange flames and gray smoke puffs' },
+          { id: 'vfx_heal', label: '💚 補血／升級光環', key: 'vfx_heal_aura', slot: 'prop', aspect: '16:9', mode: 'spritesheet', cols: 4, rows: 1, fps: 10, desc: 'Ascending emerald green healing crosses and sparkling golden level-up aura rings' },
+          { id: 'ui_portrait_hero', label: '🖼️ 主角頭像 (HUD)', key: 'ui_portrait_hero', slot: 'ui', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Retro 16-bit arcade HUD square character portrait close-up of cheerful Taiwanese elementary school girl heroine in green track uniform, confident smile, navy blue framed backdrop, no text' },
+          { id: 'ui_portrait_boss', label: '☠️ 頭目頭像 (HUD)', key: 'ui_portrait_boss', slot: 'ui', aspect: '1:1', mode: '16bit', cols: 1, rows: 1, desc: 'Retro 16-bit arcade HUD square boss portrait close-up of toxic green and purple virus overlord with glowing red eyes, ominous dark purple backdrop, no text' },
+          { id: 'ui_go_arrow', label: '➡️ GO! 前進箭頭', key: 'ui_go_arrow', slot: 'ui', aspect: '16:9', mode: '16bit', cols: 1, rows: 1, chromaBg: true, desc: 'Chunky bold red-and-gold retro arcade beat-em-up right-pointing flashing arrow icon with bold pure-black outline, clean graphic emblem, no extra background scenery' },
+        ],
+      },
+    ];
+
+    // Preset Picker State
+    let activeCatId = 'player';
+    let activePresetId = 'run';
+    let activeSubjectByCat = { player: 'hero_starfish', enemy: 'crab_punk', boss: 'boss_virus' };
+    let currentPresetFps = 12;
 
     // App State
     let ghStyles = [];
@@ -857,44 +980,199 @@
     }
 
     // ---------- 2. Prompt Builder & Gemini Generation ----------
-    function buildSixModulePrompt(subject) {
-      const slot = $('slotSelect').value;
-      const mode = $('styleModeSelect').value;
-      const cols = Math.max(1, Math.min(10, Number($('genCols').value) || 1));
-      const rows = Math.max(1, Math.min(10, Number($('genRows').value) || 1));
+    function buildSixModulePrompt(subject, opts = {}) {
+      const slot = opts.slot || $('slotSelect').value;
+      const mode = opts.mode || $('styleModeSelect').value;
+      const cols = Math.max(1, Math.min(10, Number(opts.cols ?? $('genCols').value) || 1));
+      const rows = Math.max(1, Math.min(10, Number(opts.rows ?? $('genRows').value) || 1));
       const base = mode === '8bit'
         ? '8-bit pixel art retro NES video game art, chunky square pixels, strictly limited retro palette, no blur, no anti-aliasing'
         : '16-bit HD pixel art retro SNES/GBA arcade beat-em-up art, crisp square pixels, rich warm palette, no blur, no anti-aliasing';
       if (slot === 'background') {
+        if (opts.chromaBg) {
+          return `${base}. Side-scrolling 2.5D arcade parallax layer strip: ${subject}. Solid flat uniform bright neon chroma-key green screen (#00FF00) upper sky background for transparent parallax layering, horizontally seamless left-right edges, no characters, no HUD text.`;
+        }
+        if (opts.seamless) {
+          return `${base}. Side-scrolling 2.5D arcade background layer: ${subject}. Horizontally seamless tileable edges for side-scrolling parallax background, crisp retro composition, no characters, no HUD text.`;
+        }
         return `${base}. Side-scrolling 2.5D arcade background: ${subject}. Layered parallax scenery with walkable foreground ground, dynamic lighting, no characters, no HUD text.`;
+      }
+      if (slot === 'ui' && !opts.chromaBg) {
+        return `${base}. Crisp retro 16-bit arcade HUD portrait/emblem: ${subject}. Sharp silhouette, strong lighting contrast, clean framed composition, no watermark text.`;
       }
       const outline = 'bold uniform pure-black (#000000) outer silhouette outline (2% of character height), crisp hard edges, zero anti-aliasing halo';
       const greenBg = 'solid flat uniform bright neon chroma-key green screen (#00FF00) background, no shadows, no gradients, no grid lines, no text';
       if (mode === 'spritesheet' || cols > 1 || rows > 1) {
-        return `${base}. 2D character animation sprite sheet in lossless PNG quality, ${cols * rows} sequential frames in an exact equal-sized ${cols}x${rows} grid (left-to-right, top-to-bottom), at least 15% safety padding per cell, zero cross-cell clipping. Subject: ${subject}. All frames uniformly facing ${slot === 'player' ? 'right' : 'left'}, ${outline}, ${greenBg}.`;
+        const facing = slot === 'player' ? 'right' : slot === 'prop' ? 'consistent angle' : 'left';
+        return `${base}. 2D character/effect animation sprite sheet in lossless PNG quality, ${cols * rows} sequential frames in an exact equal-sized ${cols}x${rows} grid (left-to-right, top-to-bottom), consistent character scale, feature anchoring, and aligned foot baseline across every frame, at least 15% safety padding per cell, zero cross-cell clipping. Subject & action: ${subject}. All frames uniformly facing ${facing}, ${outline}, ${greenBg}.`;
       }
-      const facing = slot === 'player' ? 'facing right' : slot === 'prop' ? 'three-quarter view' : 'facing left';
+      const facing = slot === 'player' ? 'facing right' : slot === 'prop' ? 'three-quarter view' : slot === 'ui' ? 'front-facing emblem' : 'facing left';
       return `${base}. Single centered game sprite: ${subject}, ${facing}, ${outline}, ${greenBg}.`;
     }
 
-    document.querySelectorAll('[data-preset]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const p = PRESETS[b.dataset.preset]; if (!p) return;
-        $('slotSelect').value = p.slot;
-        $('targetKeyInput').value = p.key;
-        $('aspectSelect').value = p.aspect;
-        $('styleModeSelect').value = p.mode;
-        $('genCols').value = p.cols;
-        $('genRows').value = p.rows;
-        const ver = assets.filter((a) => a.slot === p.slot && a.targetKey === p.key).length + 1;
-        $('labelInput').value = `${p.label} v${ver}`;
-        $('promptInput').value = buildSixModulePrompt(p.desc);
-        showStatus(`已套用「${p.label}」範本。`, false);
+    function getActiveCat() {
+      return PRESET_CATEGORIES.find((c) => c.id === activeCatId) || PRESET_CATEGORIES[0];
+    }
+    function getActiveItem(cat = getActiveCat()) {
+      return cat.items.find((x) => x.id === activePresetId) || cat.items[0];
+    }
+    function getActiveSubject(cat = getActiveCat()) {
+      if (!cat.usesSubject) return null;
+      const list = SUBJECTS[cat.usesSubject] || [];
+      const pickedId = activeSubjectByCat[cat.id];
+      return list.find((s) => s.id === pickedId) || list[0] || null;
+    }
+
+    function renderPresetTabs() {
+      const box = $('presetCatTabs');
+      const badge = $('presetCountBadge');
+      const totalItems = PRESET_CATEGORIES.reduce((sum, c) => sum + c.items.length, 0);
+      if (badge) badge.textContent = `${PRESET_CATEGORIES.length} 大分類 · ${totalItems} 種細分範本`;
+      box.innerHTML = '';
+      PRESET_CATEGORIES.forEach((cat, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cat-tab';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(cat.id === activeCatId));
+        btn.setAttribute('tabindex', cat.id === activeCatId ? '0' : '-1');
+        btn.textContent = `${cat.label} (${cat.items.length})`;
+        btn.addEventListener('click', () => {
+          activeCatId = cat.id;
+          activePresetId = cat.items[0].id;
+          renderPresetTabs();
+          renderPresetSubjectRow();
+          renderPresetChips();
+          applyActivePreset(false);
+        });
+        btn.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + PRESET_CATEGORIES.length) % PRESET_CATEGORIES.length;
+          const nextCat = PRESET_CATEGORIES[nextIdx];
+          activeCatId = nextCat.id;
+          activePresetId = nextCat.items[0].id;
+          renderPresetTabs();
+          renderPresetSubjectRow();
+          renderPresetChips();
+          applyActivePreset(false);
+          box.querySelectorAll('[role="tab"]')[nextIdx]?.focus();
+        });
+        box.appendChild(btn);
       });
+    }
+
+    function renderPresetSubjectRow() {
+      const cat = getActiveCat();
+      const row = $('presetSubjectRow');
+      const sel = $('presetSubjectSelect');
+      const customInp = $('presetCustomSubject');
+      if (!cat.usesSubject) {
+        row.classList.add('hidden');
+        customInp.classList.add('hidden');
+        return;
+      }
+      row.classList.remove('hidden');
+      const list = SUBJECTS[cat.usesSubject] || [];
+      sel.innerHTML = '';
+      list.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.name;
+        sel.appendChild(opt);
+      });
+      const currentId = activeSubjectByCat[cat.id] || list[0]?.id || '';
+      sel.value = currentId;
+      const curObj = list.find((s) => s.id === currentId);
+      customInp.classList.toggle('hidden', !curObj?.custom);
+    }
+
+    function renderPresetChips() {
+      const cat = getActiveCat();
+      const box = $('presetChips');
+      box.innerHTML = '';
+      cat.items.forEach((item) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'preset-chip' + (item.id === activePresetId ? ' active' : '');
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = item.label;
+        const specSpan = document.createElement('span');
+        specSpan.className = 'chip-spec';
+        specSpan.textContent = (item.cols > 1 || item.rows > 1) ? `${item.cols}×${item.rows}` : item.aspect;
+        b.append(labelSpan, specSpan);
+        b.addEventListener('click', () => {
+          activePresetId = item.id;
+          renderPresetChips();
+          applyActivePreset(false);
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function applyActivePreset(silent = false) {
+      const cat = getActiveCat();
+      const item = getActiveItem(cat);
+      const slot = item.slot || cat.slot;
+      const cols = Math.max(1, item.cols || 1);
+      const rows = Math.max(1, item.rows || 1);
+      let targetKey = item.key || 'custom';
+      let labelText = item.label;
+      let subjectDesc = item.desc || '';
+
+      if (cat.usesSubject) {
+        const sub = getActiveSubject(cat);
+        const isCustom = Boolean(sub?.custom);
+        const customText = $('presetCustomSubject').value.trim();
+        const baseKey = isCustom ? 'custom_actor' : (sub?.id || cat.usesSubject);
+        targetKey = `${baseKey}${item.keySuffix || ''}`;
+        const subName = isCustom ? (customText.slice(0, 12) || '自訂對象') : (sub?.name.split('・')[0] || '');
+        labelText = `${subName}・${item.label}`;
+        const actorDesc = isCustom ? (customText || 'retro 16-bit arcade fighter character') : (sub?.desc || '');
+        subjectDesc = `${actorDesc}, performing: ${item.actionDesc}`;
+      }
+
+      $('slotSelect').value = slot;
+      $('targetKeyInput').value = targetKey;
+      $('aspectSelect').value = item.aspect || (cols > 1 || rows > 1 ? '16:9' : '1:1');
+      $('styleModeSelect').value = item.mode || (cols > 1 || rows > 1 ? 'spritesheet' : '16bit');
+      $('genCols').value = cols;
+      $('genRows').value = rows;
+      currentPresetFps = item.fps || 8;
+      const ver = assets.filter((a) => a.slot === slot && a.targetKey === targetKey).length + 1;
+      $('labelInput').value = `${labelText.replace(/^[\p{Emoji}\uFE0F\u200D]+\s*/u, '')} v${ver}`;
+      $('promptInput').value = buildSixModulePrompt(subjectDesc, {
+        slot, mode: $('styleModeSelect').value, cols, rows,
+        chromaBg: Boolean(item.chromaBg), seamless: Boolean(item.seamless),
+      });
+      if (!silent) {
+        const gridInfo = (cols > 1 || rows > 1) ? `（${cols}×${rows} 連幀 · ${currentPresetFps} FPS）` : `（單圖 ${$('aspectSelect').value}）`;
+        showStatus(`已套用「${cat.label} → ${labelText}」${gridInfo}。`, false);
+      }
+    }
+
+    $('presetSubjectSelect').addEventListener('change', (e) => {
+      const cat = getActiveCat();
+      if (!cat.usesSubject) return;
+      activeSubjectByCat[cat.id] = e.target.value;
+      renderPresetSubjectRow();
+      applyActivePreset(false);
+    });
+    $('presetCustomSubject').addEventListener('input', () => {
+      const cat = getActiveCat();
+      const sub = getActiveSubject(cat);
+      if (cat.usesSubject && sub?.custom) applyActivePreset(true);
     });
     $('btnRebuildPrompt').addEventListener('click', () => {
-      $('promptInput').value = buildSixModulePrompt($('targetKeyInput').value.trim() || 'sprite');
-      showStatus('已重組 6 模組像素提示詞。', false);
+      const cat = getActiveCat();
+      const item = getActiveItem(cat);
+      if (cat && item) {
+        applyActivePreset(true);
+        showStatus('已依目前分類、對象與網格重組 6 模組像素提示詞。', false);
+      } else {
+        $('promptInput').value = buildSixModulePrompt($('targetKeyInput').value.trim() || 'sprite');
+        showStatus('已重組 6 模組像素提示詞。', false);
+      }
     });
     $('tolRange').addEventListener('input', () => { $('tolVal').textContent = $('tolRange').value; });
 
@@ -996,7 +1274,7 @@
       const targetKey = ($('targetKeyInput').value.trim() || 'custom').replace(/[^A-Za-z0-9_-]+/g, '_');
       const cols = Math.max(1, Math.min(10, Number($('genCols').value) || 1));
       const rows = Math.max(1, Math.min(10, Number($('genRows').value) || 1));
-      const isSprite = ['player', 'enemy', 'boss', 'prop'].includes(slot);
+      const isSprite = ['player', 'enemy', 'boss', 'prop'].includes(slot) || prompt.includes('#00FF00');
 
       $('btnGenerate').disabled = true;
       showStatus(`正在呼叫 Gemini (${$('geminiModel').value}) 繪製素材...`, true);
@@ -1015,7 +1293,7 @@
           promptUsed: prompt.slice(0, 4000),
           provider: 'gemini', modelUsed: res.modelUsed,
           styleMode: (cols > 1 || rows > 1) ? 'spritesheet' : $('styleModeSelect').value,
-          gridCols: cols, gridRows: rows, fps: 8,
+          gridCols: cols, gridRows: rows, fps: (cols > 1 || rows > 1) ? currentPresetFps : 8,
           dataUrl: url, source: 'local', dirty: true,
           createdAt: new Date().toISOString(),
         };
@@ -1551,6 +1829,10 @@
     function buildCleanSnapshotHtml() {
       const clone = document.documentElement.cloneNode(true);
       const q = (sel) => clone.querySelector(sel);
+      const presetTabsEl = q('#presetCatTabs');
+      if (presetTabsEl) presetTabsEl.innerHTML = '';
+      const presetChipsEl = q('#presetChips');
+      if (presetChipsEl) presetChipsEl.innerHTML = '';
       const styleListEl = q('#styleList');
       if (styleListEl) {
         styleListEl.innerHTML = '<div class="sub" style="grid-column:1/-1; text-align:center; padding:18px; border:1px dashed #334155; border-radius:10px;">尚未讀取風格資料夾，點擊右上「讀取風格」。</div>';
@@ -1623,6 +1905,12 @@
         btn.disabled = false;
       }
     });
+
+    // Initialize categorized game asset preset picker
+    renderPresetTabs();
+    renderPresetSubjectRow();
+    renderPresetChips();
+    applyActivePreset(true);
 
     // Auto-sync public GitHub styles & assets on load
     syncAll();
