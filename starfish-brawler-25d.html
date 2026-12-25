@@ -1,0 +1,4632 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>海星國小 2.5D 橫向卷軸清版：星光鐵拳傳 (Starfish Brawler 2.5D)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23facc15'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%23090d16'%3E%E2%98%85%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d1a;
+      --panel: #111827;
+      --panel-2: #0b1220;
+      --border: #2c3b55;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #1b2845 0%, var(--bg) 68%);
+      color: var(--text);
+      font-family: 'Noto Sans TC', 'DotGothic16', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 6px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(11, 18, 32, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+      color: #090d16;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+      color: var(--gold);
+      font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+      letter-spacing: 0.5px;
+    }
+    .brand .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid #3b4d6d;
+      background: #17233a;
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: #223457; border-color: #60a5fa; }
+    .btn:active { transform: translateY(1px); }
+    .btn.active { background: #0f3a2e; border-color: #34d399; color: #a7f3d0; }
+    .btn.gold { background: linear-gradient(180deg, #facc15, #eab308); color: #0f172a; border-color: #fef08a; }
+    .btn.gold:hover { filter: brightness(1.06); }
+    .btn.rose { background: #4c1121; border-color: #fb7185; color: #ffe4e6; }
+
+    .arcade-frame {
+      position: relative;
+      width: min(100%, calc((100vh - 150px) * 1024 / 540));
+      margin: 0 auto;
+      aspect-ratio: 1024 / 540;
+      background: #050811;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      outline: none;
+      touch-action: none;
+    }
+    .scanlines {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .scanlines.on { opacity: 1; }
+
+    .controls-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .key-group { display: flex; flex-wrap: wrap; gap: 7px 9px; align-items: center; }
+    .key-item { display: inline-flex; align-items: center; gap: 3px; }
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #0b1220;
+      border: 1px solid #475569;
+      border-bottom-width: 2px;
+      color: var(--gold);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    /* Touch Controls Overlay */
+    .touch-layer {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .touch-layer.show { display: block; }
+    .touch-dpad {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 146px;
+      height: 146px;
+      pointer-events: auto;
+    }
+    .tbtn {
+      position: absolute;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(250, 204, 21, 0.5);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+    }
+    .tbtn.pressed { background: rgba(250, 204, 21, 0.55); color: #090d16; }
+    .d-up { left: 49px; top: 0; width: 48px; height: 48px; }
+    .d-down { left: 49px; bottom: 0; width: 48px; height: 48px; }
+    .d-left { left: 0; top: 49px; width: 48px; height: 48px; }
+    .d-right { right: 0; top: 49px; width: 48px; height: 48px; }
+
+    .touch-actions {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 210px;
+      height: 140px;
+      pointer-events: auto;
+    }
+    .act-btn {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+    }
+    .act-btn.pressed { transform: scale(0.94); filter: brightness(1.3); }
+    .a-atk { left: 10px; bottom: 10px; border-color: #facc15; background: rgba(234, 179, 8, 0.35); }
+    .a-hvy { left: 78px; bottom: 4px; border-color: #fb923c; background: rgba(249, 115, 22, 0.35); }
+    .a-jmp { right: 4px; bottom: 26px; border-color: #38bdf8; background: rgba(14, 165, 233, 0.35); }
+    .a-sp  { left: 44px; top: 4px; width: 52px; height: 52px; border-color: #c084fc; background: rgba(168, 85, 247, 0.38); font-size: 11px; }
+    .a-ult { right: 18px; top: 0px; width: 54px; height: 54px; border-color: #fb7185; background: rgba(244, 63, 94, 0.42); font-size: 11px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(860px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid #3b4d6d;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 12px;
+    }
+    .modal-hdr h2 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--gold);
+      font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+    }
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    .field { flex: 1; min-width: 200px; }
+    .field label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .slot-card {
+      background: #0b1220;
+      border: 1px solid #26344d;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .slot-card.loaded { border-color: #10b981; background: rgba(16, 185, 129, 0.08); }
+    .slot-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .slot-key { font-family: ui-monospace, monospace; font-size: 11px; color: #7dd3fc; word-break: break-all; }
+    .slot-preview {
+      height: 52px;
+      background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 14px 14px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .slot-preview img { max-height: 100%; max-width: 100%; image-rendering: pixelated; }
+    .status-box {
+      font-size: 12px;
+      background: #091120;
+      border: 1px solid #24344f;
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .moves-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .move-card {
+      background: #0b1220;
+      border: 1px solid #26344d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .move-card h3 { margin: 0 0 6px; font-size: 13px; color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">★</div>
+        <div>
+          <h1>海星國小 2.5D 橫向卷軸清版 · 星光鐵拳傳</h1>
+          <div class="sub">吞食天地 × 怒之鐵拳 街機手感 ｜ Z 軸景深・抓人投摔・撿棒吃雞腿・3 大關卡・素材庫即時連動</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="btnAudio" class="btn active" title="切換街機 BGM 與音效">🔊 音效開</button>
+        <button id="btnCRT" class="btn" title="切換復古掃描線濾鏡">📺 CRT</button>
+        <button id="btnTouch" class="btn" title="顯示虛擬觸控搖桿">📱 觸控</button>
+        <button id="btnAssets" class="btn" title="連動 starfish-game-assets 清單與自訂精靈圖">🎨 素材庫 (<span id="assetCount">0</span>)</button>
+        <button id="btnHelp" class="btn">📖 出招表</button>
+        <button id="btnFullscreen" class="btn gold">⛶ 全螢幕</button>
+      </div>
+    </header>
+
+    <div class="arcade-frame" id="arcadeFrame">
+      <canvas id="gameCanvas" width="1024" height="540" tabindex="0"></canvas>
+      <div class="scanlines" id="scanlines"></div>
+
+      <div class="touch-layer" id="touchLayer">
+        <div class="touch-dpad">
+          <div class="tbtn d-up" data-key="up">▲</div>
+          <div class="tbtn d-down" data-key="down">▼</div>
+          <div class="tbtn d-left" data-key="left">◀</div>
+          <div class="tbtn d-right" data-key="right">▶</div>
+        </div>
+        <div class="touch-actions">
+          <div class="act-btn a-sp" data-key="special">SP<br>旋風</div>
+          <div class="act-btn a-ult" data-key="ultimate">超必殺</div>
+          <div class="act-btn a-atk" data-key="light">拳/撿</div>
+          <div class="act-btn a-hvy" data-key="heavy">重/摔</div>
+          <div class="act-btn a-jmp" data-key="jump">跳躍</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-strip">
+      <div class="key-group">
+        <span class="key-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑↓←→</kbd> 2.5D移動</span>
+        <span class="key-item"><kbd>←←</kbd>/<kbd>→→</kbd> 衝刺</span>
+        <span class="key-item"><kbd>J</kbd>/<kbd>Z</kbd> 連拳・撿物・膝撞</span>
+        <span class="key-item"><kbd>K</kbd>/<kbd>X</kbd> 重擊・過肩摔</span>
+        <span class="key-item"><kbd>Space</kbd>/<kbd>L</kbd> 跳躍・飛踢</span>
+        <span class="key-item"><kbd>I</kbd>/<kbd>Shift</kbd> 格擋</span>
+        <span class="key-item"><kbd>U</kbd>/<kbd>V</kbd> SP旋風</span>
+        <span class="key-item"><kbd>O</kbd>/<kbd>B</kbd> 超必殺</span>
+        <span class="key-item"><kbd>P</kbd> 暫停</span>
+      </div>
+      <span class="pill" id="gamepadPill">🎮 支援藍牙手把</span>
+    </div>
+  </div>
+
+  <!-- Asset Hub Modal -->
+  <div class="modal-backdrop" id="assetModal">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h2>🎨 starfish-game-assets 跨平台素材庫連動中心</h2>
+        <button class="btn rose" id="closeAssetModal">✕ 關閉</button>
+      </div>
+      <div class="status-box" id="assetStatus">
+        內建 16-bit 高精細程式繪製像素風格（預設即可完美遊玩）。當你在 <b>starfish-game-assets</b> 發布素材到 <code>assets-manifest.json</code>，或下方手動匯入綠幕 PNG，本遊戲會即時無縫替換對應角色／敵人／背景／道具！
+      </div>
+      <div class="field-row">
+        <div class="field" style="flex:2;">
+          <label>Manifest JSON 網址（優先自動嘗試本地 ./assets-manifest.json 或 GitHub Raw）</label>
+          <input type="text" id="manifestUrlInput" value="https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets-manifest.json" />
+        </div>
+        <div class="field" style="flex:0.7; min-width:130px;">
+          <label>綠幕去背 (#00FF00)</label>
+          <select id="chromaToggle">
+            <option value="on" selected>自動去背（推薦）</option>
+            <option value="off">保持原圖透明</option>
+          </select>
+        </div>
+        <button class="btn gold" id="btnFetchManifest">🔄 同步 Manifest</button>
+        <button class="btn" id="btnClearAssets">🧹 恢復內建像素</button>
+      </div>
+      <div class="slot-grid" id="slotGrid"></div>
+    </div>
+  </div>
+
+  <!-- Move List Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h2>📖 街機出招表與系統說明（吞食天地 × 怒之鐵拳）</h2>
+        <button class="btn rose" id="closeHelpModal">✕ 關閉</button>
+      </div>
+      <div class="moves-grid">
+        <div class="move-card">
+          <h3>🥊 基礎連段 & 衝刺技</h3>
+          • <b>4 段輕連擊</b>：連按 <kbd>J</kbd>（或 <kbd>Z</kbd>）打出 刺拳 → 直拳 → 肘擊 → 終結擊飛<br/>
+          • <b>重擊破防</b>：按 <kbd>K</kbd>（或 <kbd>X</kbd>）蓄力重擊，可打破三角鐵衛士防禦並觸發撞牆彈飛<br/>
+          • <b>衝刺鐵山靠／飛膝</b>：連按兩次 <kbd>→→</kbd>（或 <kbd>←←</kbd>）進入疾跑後按 <kbd>J</kbd> 或 <kbd>K</kbd><br/>
+          • <b>跳躍飛踢</b>：<kbd>Space</kbd> 起跳後按 <kbd>J</kbd>；空中按 <kbd>↓ + J</kbd> 使出重壓落地踢
+        </div>
+        <div class="move-card">
+          <h3>🤼 經典抓人與投摔（保齡球撞飛！）</h3>
+          • <b>自動抓領口</b>：靠近站立中的敵人（同深度 Z 軸）即可自動抓住敵人<br/>
+          • <b>連環膝撞</b>：抓人中按 <kbd>J</kbd>（最多 2 下）<br/>
+          • <b>過肩摔／背橋摔</b>：抓人中按 <kbd>K</kbd> 或 <kbd>←/→ + J</kbd>，將敵人整隻砸飛並撞倒沿途所有敵人！<br/>
+          • <b>精準格擋</b>：按住 <kbd>I</kbd>（或 <kbd>Shift</kbd>）格擋，瞬間擋住可回復 SP 並彈開敵人
+        </div>
+        <div class="move-card">
+          <h3>⚡ SP 脫困技 & 超必殺技</h3>
+          • <b>SP 旋風脫困</b>：按 <kbd>U</kbd>（或 <kbd>V</kbd>），自帶無敵幀將包圍的敵人全部震飛！消耗 35 SP（SP 不足時可用 10 HP 緊急救命，完全還原街機經典）<br/>
+          • <b>星光超必殺</b>：SP 集滿 100 後按 <kbd>O</kbd>（或 <kbd>B</kbd>），全屏暗幕＋爆發無敵終結技！
+        </div>
+        <div class="move-card">
+          <h3>🍗 場景破壞、武器與補血</h3>
+          • 擊破木桶、補給箱、鐵桶、飲料販賣機與黃金寶箱，會掉出 <b>烤大雞腿 (+55 HP)</b>、<b>珍珠奶茶 (+25 HP/+15 SP)</b>、<b>星光徽章 (+50 SP)</b>、<b>金幣</b> 與 <b>街頭球棒／鐵管</b><br/>
+          • 靠近地面武器按 <kbd>J</kbd> 撿起裝備，揮擊距離與傷害大增；按 <kbd>K</kbd> 可直接把武器投擲出去！
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. CONSTANTS & GAME DATA (Aligned with starfish-game-assets 84-item spec)
+  // =========================================================================
+  const W = 1024;
+  const H = 540;
+  const Z_MIN = 328;
+  const Z_MAX = 502;
+  const GRAVITY = 1950;
+  const FIXED_DT = 1 / 60;
+
+  const HEROES = [
+    {
+      id: 'hero_starfish',
+      name: '海星女孩・小星',
+      title: '平衡速攻 · 星光旋風',
+      desc: '海星國小翠綠運動服主角，攻速快、連段流暢，必殺「金星光爆破」！',
+      maxHp: 130,
+      speedX: 255,
+      speedZ: 165,
+      runSpeed: 395,
+      power: 1.0,
+      spName: '星光旋風腳',
+      ultName: '金星光爆破',
+      palette: {
+        hair: '#3a2216', tie: '#67e8f9', skin: '#ffdbb8',
+        top: '#15803d', stripe: '#f8fafc', pants: '#166534',
+        bag: '#1e293b', shoe: '#f1f5f9', aura: '#facc15', aura2: '#38bdf8'
+      }
+    },
+    {
+      id: 'hero_martial',
+      name: '鐵拳學長・阿龍',
+      title: '剛猛重擊 · 鐵拳霸摔',
+      desc: '怒之鐵拳 × 吞食天地熱血武道家，重拳與過肩摔威力最強！',
+      maxHp: 150,
+      speedX: 230,
+      speedZ: 152,
+      runSpeed: 365,
+      power: 1.24,
+      spName: '烈焰龍捲腿',
+      ultName: '霸王升龍爆',
+      palette: {
+        hair: '#1f1614', tie: '#ef4444', skin: '#f5c79e',
+        top: '#2563eb', stripe: '#fbbf24', pants: '#1e293b',
+        bag: '#7f1d1d', shoe: '#dc2626', aura: '#fb923c', aura2: '#ef4444'
+      }
+    },
+    {
+      id: 'hero_doctor',
+      name: '白袍醫師・林醫師',
+      title: '電漿控場 · 治癒脈衝',
+      desc: '裝備電漿針筒槍的守護醫師，射程遠，發動 SP 技可順帶回復體力！',
+      maxHp: 125,
+      speedX: 245,
+      speedZ: 160,
+      runSpeed: 380,
+      power: 1.05,
+      spHeal: 12,
+      spName: '淨化脈衝波',
+      ultName: '極光抗體風暴',
+      palette: {
+        hair: '#1e293b', tie: '#38bdf8', skin: '#ffe0c2',
+        top: '#f8fafc', stripe: '#0ea5e9', pants: '#0369a1',
+        bag: '#0284c7', shoe: '#e2e8f0', aura: '#38bdf8', aura2: '#34d399'
+      }
+    }
+  ];
+
+  const ENEMY_TYPES = {
+    crab_punk: {
+      id: 'crab_punk', name: '暴走紅蟹兵', hp: 62, speed: 128, dmg: 9, score: 250,
+      w: 54, h: 66, kind: 'melee', color: '#dc2626', accent: '#facc15', canGrab: true
+    },
+    pencil_ninja: {
+      id: 'pencil_ninja', name: '疾風鉛筆忍', hp: 50, speed: 178, dmg: 8, score: 320,
+      w: 46, h: 72, kind: 'fast', color: '#eab308', accent: '#1e293b', canGrab: true
+    },
+    eraser_brute: {
+      id: 'eraser_brute', name: '重裝橡皮擦', hp: 112, speed: 96, dmg: 14, score: 450,
+      w: 68, h: 80, kind: 'heavy', color: '#e2e8f0', accent: '#2563eb', canGrab: true
+    },
+    octopus_spitter: {
+      id: 'octopus_spitter', name: '噴墨章魚手', hp: 66, speed: 116, dmg: 10, score: 380,
+      w: 56, h: 70, kind: 'ranged', color: '#2563eb', accent: '#a855f7', canGrab: true
+    },
+    ruler_knight: {
+      id: 'ruler_knight', name: '三角鐵衛士', hp: 92, speed: 118, dmg: 12, score: 420,
+      w: 58, h: 76, kind: 'guard', color: '#06b6d4', accent: '#facc15', canGrab: true
+    },
+    boss_bully_mech: {
+      id: 'boss_bully_mech', name: '鋼鐵書包大將軍', hp: 380, speed: 122, dmg: 16, score: 2500,
+      w: 96, h: 112, kind: 'boss_mech', isBoss: true, color: '#334155', accent: '#f59e0b', canGrab: false
+    },
+    boss_crimson_mech: {
+      id: 'boss_crimson_mech', name: '赤焰鐵拳大將軍・改', hp: 460, speed: 138, dmg: 18, score: 3200,
+      w: 100, h: 116, kind: 'boss_mech', isBoss: true, color: '#991b1b', accent: '#facc15', canGrab: false
+    },
+    boss_virus: {
+      id: 'boss_virus', name: '深淵病毒魔王', hp: 580, speed: 130, dmg: 20, score: 5000,
+      w: 116, h: 128, kind: 'boss_virus', isBoss: true, color: '#22c55e', accent: '#7e22ce', canGrab: false
+    }
+  };
+
+  const STAGES = [
+    {
+      id: 'stage_1',
+      num: '1-1',
+      name: '晨光海星國小校門',
+      subtitle: 'Stella Maris Elementary Gate',
+      length: 2700,
+      theme: 'school',
+      props: [
+        { type: 'prop_barrel', x: 520, z: 365, drop: 'item_hp_drink' },
+        { type: 'prop_crate', x: 860, z: 455, drop: 'item_weapon_bat' },
+        { type: 'prop_barrel', x: 1380, z: 360, drop: 'item_energy_star' },
+        { type: 'prop_vending', x: 1790, z: 345, drop: 'item_hp_meal' },
+        { type: 'prop_chest', x: 2220, z: 470, drop: 'item_score_coin' }
+      ],
+      zones: [
+        {
+          lockX: 380,
+          waves: [
+            [{ type: 'crab_punk', side: 1, z: 380 }, { type: 'crab_punk', side: 1, z: 455 }, { type: 'pencil_ninja', side: -1, z: 410 }]
+          ]
+        },
+        {
+          lockX: 1180,
+          waves: [
+            [{ type: 'crab_punk', side: 1, z: 365 }, { type: 'pencil_ninja', side: 1, z: 450 }, { type: 'eraser_brute', side: 1, z: 410 }],
+            [{ type: 'crab_punk', side: -1, z: 380 }, { type: 'pencil_ninja', side: 1, z: 440 }]
+          ]
+        },
+        {
+          lockX: 1680,
+          bossZone: true,
+          waves: [
+            [{ type: 'boss_bully_mech', side: 1, z: 415 }, { type: 'crab_punk', side: -1, z: 365 }, { type: 'pencil_ninja', side: 1, z: 465 }]
+          ]
+        }
+      ]
+    },
+    {
+      id: 'stage_2',
+      num: '2-1',
+      name: '黃昏霓虹商店街',
+      subtitle: 'Golden Sunset Arcade Street',
+      length: 2900,
+      theme: 'street',
+      props: [
+        { type: 'prop_trashcan', x: 510, z: 360, drop: 'item_weapon_bat' },
+        { type: 'prop_barrel', x: 960, z: 470, drop: 'item_hp_drink' },
+        { type: 'prop_vending', x: 1480, z: 342, drop: 'item_hp_meal' },
+        { type: 'prop_crate', x: 1960, z: 465, drop: 'item_energy_star' },
+        { type: 'prop_trashcan', x: 2380, z: 360, drop: 'item_weapon_pipe' }
+      ],
+      zones: [
+        {
+          lockX: 420,
+          waves: [
+            [{ type: 'crab_punk', side: 1, z: 375 }, { type: 'octopus_spitter', side: 1, z: 455 }, { type: 'ruler_knight', side: -1, z: 415 }]
+          ]
+        },
+        {
+          lockX: 1260,
+          waves: [
+            [{ type: 'ruler_knight', side: 1, z: 375 }, { type: 'eraser_brute', side: -1, z: 430 }, { type: 'octopus_spitter', side: 1, z: 465 }],
+            [{ type: 'pencil_ninja', side: -1, z: 360 }, { type: 'pencil_ninja', side: 1, z: 460 }, { type: 'crab_punk', side: 1, z: 410 }]
+          ]
+        },
+        {
+          lockX: 1876,
+          bossZone: true,
+          waves: [
+            [{ type: 'boss_crimson_mech', side: 1, z: 415 }, { type: 'octopus_spitter', side: 1, z: 355 }, { type: 'ruler_knight', side: -1, z: 470 }]
+          ]
+        }
+      ]
+    },
+    {
+      id: 'stage_3',
+      num: '3-1',
+      name: '決戰懷舊保健走廊',
+      subtitle: 'Final Boss Infirmary Corridor',
+      length: 2800,
+      theme: 'corridor',
+      props: [
+        { type: 'prop_crate', x: 540, z: 360, drop: 'item_hp_drink' },
+        { type: 'prop_chest', x: 980, z: 468, drop: 'item_weapon_pipe' },
+        { type: 'prop_vending', x: 1460, z: 342, drop: 'item_hp_meal' },
+        { type: 'prop_crate', x: 1980, z: 468, drop: 'item_energy_star' },
+        { type: 'prop_barrel', x: 2320, z: 358, drop: 'item_hp_meal' }
+      ],
+      zones: [
+        {
+          lockX: 430,
+          waves: [
+            [{ type: 'ruler_knight', side: 1, z: 370 }, { type: 'eraser_brute', side: 1, z: 445 }, { type: 'octopus_spitter', side: -1, z: 405 }]
+          ]
+        },
+        {
+          lockX: 1240,
+          waves: [
+            [{ type: 'pencil_ninja', side: -1, z: 365 }, { type: 'ruler_knight', side: 1, z: 420 }, { type: 'eraser_brute', side: 1, z: 465 }],
+            [{ type: 'octopus_spitter', side: -1, z: 375 }, { type: 'crab_punk', side: 1, z: 455 }, { type: 'ruler_knight', side: 1, z: 410 }]
+          ]
+        },
+        {
+          lockX: 1776,
+          bossZone: true,
+          waves: [
+            [{ type: 'boss_virus', side: 1, z: 415 }, { type: 'crab_punk', side: -1, z: 355 }, { type: 'octopus_spitter', side: 1, z: 475 }]
+          ]
+        }
+      ]
+    }
+  ];
+
+  // Key catalog entries supported by starfish-game-assets manifest loader
+  const ASSET_SLOTS = [
+    { key: 'background:stage_1', label: '關卡1：海星校門背景', cols: 1, rows: 1, chroma: false },
+    { key: 'background:stage_2', label: '關卡2：黃昏商店街背景', cols: 1, rows: 1, chroma: false },
+    { key: 'background:stage_3', label: '關卡3：決戰走廊背景', cols: 1, rows: 1, chroma: false },
+    { key: 'player:hero_starfish', label: '主角：小星立繪/靜圖', cols: 1, rows: 1, chroma: true },
+    { key: 'player:hero_starfish_idle', label: '主角：小星待機 (4×2)', cols: 4, rows: 2, chroma: true },
+    { key: 'player:hero_starfish_walk', label: '主角：小星走路 (4×2)', cols: 4, rows: 2, chroma: true },
+    { key: 'player:hero_starfish_attack_light', label: '主角：小星輕拳 (4×2)', cols: 4, rows: 2, chroma: true },
+    { key: 'player:hero_starfish_attack_heavy', label: '主角：小星重擊 (4×2)', cols: 4, rows: 2, chroma: true },
+    { key: 'player:hero_starfish_special', label: '主角：小星旋風 (5×2)', cols: 5, rows: 2, chroma: true },
+    { key: 'player:hero_martial', label: '主角：鐵拳學長阿龍', cols: 1, rows: 1, chroma: true },
+    { key: 'player:hero_doctor', label: '主角：白袍林醫師', cols: 1, rows: 1, chroma: true },
+    { key: 'enemy:crab_punk', label: '敵人：暴走紅蟹兵', cols: 1, rows: 1, chroma: true },
+    { key: 'enemy:pencil_ninja', label: '敵人：疾風鉛筆忍', cols: 1, rows: 1, chroma: true },
+    { key: 'enemy:eraser_brute', label: '敵人：重裝橡皮擦', cols: 1, rows: 1, chroma: true },
+    { key: 'enemy:octopus_spitter', label: '敵人：噴墨章魚手', cols: 1, rows: 1, chroma: true },
+    { key: 'enemy:ruler_knight', label: '敵人：三角鐵衛士', cols: 1, rows: 1, chroma: true },
+    { key: 'boss:boss_bully_mech', label: '頭目：鋼鐵書包大將軍', cols: 1, rows: 1, chroma: true },
+    { key: 'boss:boss_virus', label: '頭目：深淵病毒魔王', cols: 1, rows: 1, chroma: true },
+    { key: 'prop:item_hp_meal', label: '補血：烤大雞腿', cols: 1, rows: 1, chroma: true },
+    { key: 'prop:item_hp_drink', label: '補血：珍珠奶茶', cols: 1, rows: 1, chroma: true },
+    { key: 'prop:item_weapon_bat', label: '武器：街頭球棒', cols: 1, rows: 1, chroma: true },
+    { key: 'prop:prop_barrel', label: '破壞物：街機木桶', cols: 1, rows: 1, chroma: true },
+    { key: 'ui:ui_portrait_hero', label: 'HUD：主角頭像', cols: 1, rows: 1, chroma: false },
+    { key: 'ui:ui_go_arrow', label: 'HUD：GO 前進箭頭', cols: 1, rows: 1, chroma: true }
+  ];
+
+  // Dynamic 2.5D Scene Configs & Specialty Building Styles (synced from Engine Studio or Manifest)
+  const customStageScenes = {};
+  const customBuildingStyles = {
+    bldg_school_gate: { style: 'gate', name: '海星國小校門' },
+    bldg_classroom: { style: 'classroom', name: '紅磚教室大樓' },
+    bldg_temple: { style: 'temple', name: '傳統紅瓦古廟' },
+    bldg_breakfast_shop: { style: 'breakfast', name: '轉角早餐店' },
+    bldg_convenience_store: { style: 'mart', name: '24H 巷口超商' },
+    bldg_arcade_hall: { style: 'arcade', name: '霓虹電玩城' },
+    bldg_hospital: { style: 'hospital', name: '海星社區醫院' },
+    bldg_station: { style: 'station', name: '復古木造火車站' },
+    bldg_dojo_fort: { style: 'dojo', name: '傳統武道館' },
+    bldg_lighthouse: { style: 'lighthouse', name: '港口燈塔' },
+    bldg_shophouse: { style: 'shophouse', name: '霓虹騎樓商店街' },
+    bldg_factory_base: { style: 'factory', name: '鋼鐵工廠基地' },
+    bldg_pavilion: { style: 'pavilion', name: '公園八角涼亭' },
+    bldg_castle_fortress: { style: 'castle', name: '魔王奇幻城堡' }
+  };
+
+  // =========================================================================
+  // 2. RETRO 16-BIT SYNTH AUDIO ENGINE (Web Audio API)
+  // =========================================================================
+  class ArcadeAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.bgmTimer = null;
+      this.step = 0;
+      this.mode = 'title';
+    }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
+    toggle() {
+      this.enabled = !this.enabled;
+      if (!this.enabled) this.stopBgm();
+      else this.startBgm(this.mode);
+      return this.enabled;
+    }
+    tone(freq, dur, type = 'square', vol = 0.08, slideTo = null, delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.01);
+    }
+    noise(dur, vol = 0.12, cutoff = 1600, delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(cutoff, t0);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      src.connect(flt).connect(gain).connect(ctx.destination);
+      src.start(t0);
+    }
+    sfx(kind) {
+      if (!this.enabled) return;
+      switch (kind) {
+        case 'swing': this.noise(0.06, 0.06, 2200); this.tone(320, 0.06, 'triangle', 0.04, 140); break;
+        case 'hit': this.noise(0.08, 0.16, 1800); this.tone(180, 0.08, 'square', 0.10, 62); break;
+        case 'heavy': this.noise(0.14, 0.22, 1300); this.tone(150, 0.15, 'sawtooth', 0.13, 42); break;
+        case 'wall': this.noise(0.18, 0.24, 900); this.tone(110, 0.18, 'sawtooth', 0.14, 34); break;
+        case 'guard': this.tone(680, 0.07, 'square', 0.08, 980); this.tone(1040, 0.09, 'triangle', 0.06, 1320, 0.03); break;
+        case 'grab': this.tone(240, 0.05, 'triangle', 0.07, 360); break;
+        case 'throw': this.noise(0.12, 0.14, 1500); this.tone(340, 0.14, 'sawtooth', 0.09, 95); break;
+        case 'jump': this.tone(240, 0.11, 'square', 0.06, 520); break;
+        case 'sp':
+          this.noise(0.24, 0.18, 2400);
+          [320, 440, 580, 760].forEach((f, i) => this.tone(f, 0.08, 'sawtooth', 0.08, f * 1.25, i * 0.045));
+          break;
+        case 'ult':
+          this.noise(0.42, 0.24, 2800);
+          [220, 330, 440, 660, 880, 1174].forEach((f, i) => this.tone(f, 0.14, 'sawtooth', 0.1, f * 1.4, i * 0.055));
+          break;
+        case 'pickup':
+          this.tone(587, 0.07, 'square', 0.08, null, 0);
+          this.tone(880, 0.12, 'square', 0.08, null, 0.06);
+          break;
+        case 'heal':
+          [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.09, 'triangle', 0.09, null, i * 0.055));
+          break;
+        case 'break':
+          this.noise(0.16, 0.2, 1400);
+          this.tone(190, 0.1, 'square', 0.09, 65);
+          break;
+        case 'go':
+          this.tone(660, 0.09, 'square', 0.09, null, 0);
+          this.tone(880, 0.14, 'square', 0.09, null, 0.11);
+          break;
+        case 'warning':
+          [0, 0.22, 0.44].forEach(d => {
+            this.tone(440, 0.12, 'sawtooth', 0.11, 260, d);
+            this.tone(310, 0.10, 'square', 0.08, 200, d + 0.08);
+          });
+          break;
+        case 'ko':
+          this.noise(0.28, 0.22, 1100);
+          this.tone(240, 0.35, 'sawtooth', 0.11, 45);
+          break;
+        case 'select':
+          this.tone(520, 0.05, 'square', 0.07);
+          this.tone(780, 0.07, 'square', 0.07, null, 0.04);
+          break;
+        case 'clear':
+          [523, 659, 784, 1046, 987, 1046].forEach((f, i) => this.tone(f, 0.13, 'square', 0.08, null, i * 0.09));
+          break;
+      }
+    }
+    startBgm(mode) {
+      this.mode = mode;
+      this.stopBgm();
+      if (!this.enabled) return;
+      const bassStage = [110, 110, 146.8, 130.8, 110, 110, 164.8, 146.8];
+      const leadStage = [440, 0, 523.3, 587.3, 659.3, 587.3, 523.3, 392, 440, 0, 523.3, 659.3, 784, 659.3, 587.3, 523.3];
+      const bassBoss  = [92.5, 92.5, 110, 92.5, 123.5, 110, 98, 82.4];
+      const leadBoss  = [370, 392, 440, 370, 554.4, 493.9, 440, 392, 370, 330, 370, 440, 587.3, 554.4, 493.9, 440];
+      const intervalMs = mode === 'boss' ? 140 : 175;
+      this.bgmTimer = setInterval(() => {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        if (this.mode === 'title') return;
+        const bass = this.mode === 'boss' ? bassBoss : bassStage;
+        const lead = this.mode === 'boss' ? leadBoss : leadStage;
+        const b = bass[this.step % bass.length];
+        const l = lead[this.step % lead.length];
+        this.tone(b, 0.13, 'triangle', 0.055);
+        if (l > 0) this.tone(l, 0.11, 'square', 0.03);
+        if (this.step % 4 === 0) this.noise(0.04, 0.03, 900);
+        if (this.step % 4 === 2) this.noise(0.03, 0.025, 3200);
+        this.step++;
+      }, intervalMs);
+    }
+    stopBgm() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+    }
+  }
+  const audio = new ArcadeAudio();
+
+  // =========================================================================
+  // 3. STARFISH-GAME-ASSETS MANIFEST LOADER & CHROMA-KEY PROCESSOR
+  // =========================================================================
+  const assetStore = {
+    sprites: {}, // key -> { img, cols, rows, fps, url }
+    chromaKeyEnabled: true,
+
+    processImage(img, removeGreen) {
+      if (!removeGreen) return img;
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0);
+        const id = g.getImageData(0, 0, c.width, c.height);
+        const d = id.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], gr = d[i + 1], b = d[i + 2];
+          // Remove bright chroma-key green (#00FF00) and soft green fringe
+          if (gr > 160 && gr > r * 1.45 && gr > b * 1.45) {
+            d[i + 3] = 0;
+          }
+        }
+        g.putImageData(id, 0, 0);
+        return c;
+      } catch (e) {
+        return img;
+      }
+    },
+
+    loadImage(key, url, cols = 1, rows = 1, fps = 10, chroma = true) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const processed = this.processImage(img, chroma && this.chromaKeyEnabled);
+          this.sprites[key] = { img: processed, rawImg: img, cols: cols || 1, rows: rows || 1, fps: fps || 10, url };
+          updateAssetBadge();
+          renderSlotGrid();
+          resolve(this.sprites[key]);
+        };
+        img.onerror = () => reject(new Error('載入失敗: ' + url));
+        img.src = url;
+      });
+    },
+
+    async fetchManifest(url) {
+      const statusEl = document.getElementById('assetStatus');
+      statusEl.innerHTML = '⏳ 正在連線讀取 <code>' + escapeHtml(url) + '</code> ...';
+      let data = null;
+      const candidates = [url];
+      if (!url.startsWith('./') && location.protocol.startsWith('http')) {
+        candidates.unshift('./assets-manifest.json');
+      }
+      let usedUrl = url;
+      for (const u of candidates) {
+        try {
+          const res = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now());
+          if (res.ok) {
+            data = await res.json();
+            usedUrl = u;
+            break;
+          }
+        } catch (_) {}
+      }
+      if (!data) {
+        statusEl.innerHTML = '⚠️ 無法讀取遠端 Manifest（可能為離線或跨網域限制）。目前繼續使用內建 16-bit 像素引擎，你也可以直接於下方各欄位匯入本地 PNG 預覽！';
+        return 0;
+      }
+      const list = Array.isArray(data.assets) ? data.assets : [];
+      const active = data.activeSelection || {};
+      let count = 0;
+
+      // Load active selections first, then latest matching assets
+      const byKey = {};
+      for (const a of list) {
+        if (!a || !a.slot || !a.targetKey) continue;
+        const k = `${a.slot}:${a.targetKey}`;
+        byKey[k] = a;
+      }
+      for (const [k, urlVal] of Object.entries(active)) {
+        if (!urlVal) continue;
+        const meta = byKey[k] || {};
+        const slotSpec = ASSET_SLOTS.find(s => s.key === k);
+        const chroma = slotSpec ? slotSpec.chroma : !k.startsWith('background:');
+        try {
+          await this.loadImage(k, urlVal, meta.gridCols || (slotSpec ? slotSpec.cols : 1), meta.gridRows || (slotSpec ? slotSpec.rows : 1), meta.fps || 10, chroma);
+          count++;
+        } catch (_) {}
+      }
+      for (const [k, a] of Object.entries(byKey)) {
+        if (this.sprites[k]) continue;
+        const src = a.rawUrl || a.cdnUrl || a.repoPath;
+        if (!src) continue;
+        const slotSpec = ASSET_SLOTS.find(s => s.key === k);
+        const chroma = slotSpec ? slotSpec.chroma : !k.startsWith('background:');
+        try {
+          await this.loadImage(k, src, a.gridCols || (slotSpec ? slotSpec.cols : 1), a.gridRows || (slotSpec ? slotSpec.rows : 1), a.fps || 10, chroma);
+          count++;
+        } catch (_) {}
+      }
+
+      if (data.engineProject && Array.isArray(data.engineProject.objects)) {
+        for (const o of data.engineProject.objects) {
+          if (o.type === 'background' && o.sceneConfig) customStageScenes[o.id] = o.sceneConfig;
+          if (o.type === 'building') customBuildingStyles[o.id] = { style: o.bldgStyle || 'gate', name: o.name };
+        }
+      }
+
+      if (count === 0) {
+        statusEl.innerHTML = `✅ 已連線 <code>${escapeHtml(usedUrl)}</code>，目前清單中有 <b>0</b> 筆已發布素材（尚未生圖發布）。遊戲將自動使用內建 16-bit 像素畫引擎，隨時可於下方上傳本地 PNG 測試！`;
+      } else {
+        statusEl.innerHTML = `🎉 成功自 <code>${escapeHtml(usedUrl)}</code> 載入 <b>${count}</b> 項素材！遊戲畫面已即時套用。`;
+      }
+      updateAssetBadge();
+      renderSlotGrid();
+      return count;
+    },
+
+    get(key) {
+      return this.sprites[key] || null;
+    },
+
+    drawSprite(ctx, key, x, y, drawW, drawH, flipX = false, animTime = 0) {
+      const sp = this.sprites[key];
+      if (!sp || !sp.img) return false;
+      const total = Math.max(1, sp.cols * sp.rows);
+      const frame = total > 1 ? Math.floor(animTime * sp.fps) % total : 0;
+      const col = frame % sp.cols;
+      const row = Math.floor(frame / sp.cols);
+      const sw = (sp.img.width || sp.img.naturalWidth) / sp.cols;
+      const sh = (sp.img.height || sp.img.naturalHeight) / sp.rows;
+      ctx.save();
+      ctx.translate(x, y);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(sp.img, col * sw, row * sh, sw, sh, -drawW / 2, -drawH, drawW, drawH);
+      ctx.restore();
+      return true;
+    }
+  };
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function updateAssetBadge() {
+    document.getElementById('assetCount').textContent = Object.keys(assetStore.sprites).length;
+  }
+  function renderSlotGrid() {
+    const grid = document.getElementById('slotGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    for (const slot of ASSET_SLOTS) {
+      const loaded = assetStore.sprites[slot.key];
+      const card = document.createElement('div');
+      card.className = 'slot-card' + (loaded ? ' loaded' : '');
+      card.innerHTML = `
+        <div class="slot-top">
+          <strong>${escapeHtml(slot.label)}</strong>
+          <span style="font-size:10px;color:${loaded ? '#34d399' : '#64748b'}">${loaded ? '已套用' : '內建'}</span>
+        </div>
+        <div class="slot-key">${escapeHtml(slot.key)} (${slot.cols}×${slot.rows})</div>
+        <div class="slot-preview">${loaded ? `<img src="${escapeHtml(loaded.url)}" alt="" />` : '使用內建 16-bit 像素繪製'}</div>
+        <label class="btn" style="justify-content:center;font-size:11px;padding:4px 8px;">
+          📂 匯入本地 PNG
+          <input type="file" accept="image/png,image/webp,image/jpeg" style="display:none" />
+        </label>
+      `;
+      const input = card.querySelector('input');
+      input.addEventListener('change', (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          assetStore.loadImage(slot.key, reader.result, slot.cols, slot.rows, 10, slot.chroma);
+        };
+        reader.readAsDataURL(f);
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  // =========================================================================
+  // 4. INPUT SYSTEM (Keyboard + Double-Tap Dash + Buffer + Gamepad + Touch)
+  // =========================================================================
+  const input = {
+    held: { left: false, right: false, up: false, down: false, guard: false },
+    pressed: {},
+    buffer: [], // { action, ttl }
+    lastTapDir: 0,
+    lastTapTime: 0,
+    dashDir: 0,
+    gpPrev: {},
+
+    trigger(action) {
+      this.pressed[action] = true;
+      this.buffer.push({ action, ttl: 0.19 });
+    },
+    consume(action) {
+      const idx = this.buffer.findIndex(b => b.action === action);
+      if (idx >= 0) {
+        this.buffer.splice(idx, 1);
+        return true;
+      }
+      return false;
+    },
+    tick(dt) {
+      for (let i = this.buffer.length - 1; i >= 0; i--) {
+        this.buffer[i].ttl -= dt;
+        if (this.buffer[i].ttl <= 0) this.buffer.splice(i, 1);
+      }
+      this.pollGamepad();
+    },
+    clearFrame() {
+      this.pressed = {};
+    },
+    onDirDown(dir) {
+      const now = performance.now();
+      if (this.lastTapDir === dir && now - this.lastTapTime < 260) {
+        this.dashDir = dir;
+      }
+      this.lastTapDir = dir;
+      this.lastTapTime = now;
+    },
+    pollGamepad() {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      let pad = null;
+      for (const p of pads) { if (p && p.connected) { pad = p; break; } }
+      const pill = document.getElementById('gamepadPill');
+      if (!pad) {
+        if (pill && pill.dataset.state !== 'off') {
+          pill.textContent = '🎮 支援藍牙手把';
+          pill.dataset.state = 'off';
+        }
+        return;
+      }
+      if (pill && pill.dataset.state !== 'on') {
+        pill.textContent = '🎮 手把已連線';
+        pill.dataset.state = 'on';
+      }
+      const axX = pad.axes[0] || 0;
+      const axY = pad.axes[1] || 0;
+      const b = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed);
+      const l = axX < -0.45 || b(14);
+      const r = axX > 0.45 || b(15);
+      const u = axY < -0.45 || b(12);
+      const d = axY > 0.45 || b(13);
+      if (l && !this.gpPrev.l) this.onDirDown(-1);
+      if (r && !this.gpPrev.r) this.onDirDown(1);
+      this.held.left = l || this._kbLeft;
+      this.held.right = r || this._kbRight;
+      this.held.up = u || this._kbUp;
+      this.held.down = d || this._kbDown;
+      this.held.guard = b(4) || b(5) || this._kbGuard;
+
+      const edge = (name, val, act) => {
+        if (val && !this.gpPrev[name]) this.trigger(act);
+        this.gpPrev[name] = val;
+      };
+      edge('atk', b(2) || b(0), 'light');
+      edge('hvy', b(3), 'heavy');
+      edge('jmp', b(1), 'jump');
+      edge('sp', b(6), 'special');
+      edge('ult', b(7), 'ultimate');
+      edge('start', b(9), 'start');
+      this.gpPrev.l = l; this.gpPrev.r = r;
+    }
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (document.querySelector('.modal-backdrop.open')) {
+      if (e.code === 'Escape') closeAllModals();
+      return;
+    }
+    const code = e.code;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+      e.preventDefault();
+    }
+    audio.ensure();
+    if (e.repeat) return;
+    if (code === 'ArrowLeft' || code === 'KeyA') { input._kbLeft = true; input.held.left = true; input.onDirDown(-1); input.trigger('ui_left'); }
+    if (code === 'ArrowRight' || code === 'KeyD') { input._kbRight = true; input.held.right = true; input.onDirDown(1); input.trigger('ui_right'); }
+    if (code === 'ArrowUp' || code === 'KeyW') { input._kbUp = true; input.held.up = true; input.trigger('ui_up'); }
+    if (code === 'ArrowDown' || code === 'KeyS') { input._kbDown = true; input.held.down = true; input.trigger('ui_down'); }
+    if (code === 'KeyJ' || code === 'KeyZ') input.trigger('light');
+    if (code === 'KeyK' || code === 'KeyX') input.trigger('heavy');
+    if (code === 'Space' || code === 'KeyL' || code === 'KeyC') input.trigger('jump');
+    if (code === 'KeyU' || code === 'KeyV') input.trigger('special');
+    if (code === 'KeyO' || code === 'KeyB') input.trigger('ultimate');
+    if (code === 'KeyI' || code === 'ShiftLeft' || code === 'ShiftRight') { input._kbGuard = true; input.held.guard = true; input.trigger('guard'); }
+    if (code === 'Enter') input.trigger('start');
+    if (code === 'KeyP' || code === 'Escape') input.trigger('pause');
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const code = e.code;
+    if (code === 'ArrowLeft' || code === 'KeyA') { input._kbLeft = false; input.held.left = false; if (input.dashDir === -1) input.dashDir = 0; }
+    if (code === 'ArrowRight' || code === 'KeyD') { input._kbRight = false; input.held.right = false; if (input.dashDir === 1) input.dashDir = 0; }
+    if (code === 'ArrowUp' || code === 'KeyW') { input._kbUp = false; input.held.up = false; }
+    if (code === 'ArrowDown' || code === 'KeyS') { input._kbDown = false; input.held.down = false; }
+    if (code === 'KeyI' || code === 'ShiftLeft' || code === 'ShiftRight') { input._kbGuard = false; input.held.guard = false; }
+  });
+
+  // =========================================================================
+  // 5. CORE GAME STATE & ENTITY LOGIC
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const game = {
+    screen: 'title', // title | select | playing | paused | stageclear | victory | gameover
+    selectedHeroIdx: 0,
+    stageIdx: 0,
+    time: 0,
+    stageTimer: 99,
+    timerAcc: 0,
+    score: 0,
+    highScore: Number(localStorage.getItem('starfish25d_hi') || 12000),
+    camX: 0,
+    lockMinX: 0,
+    lockMaxX: 2700,
+    activeZoneIdx: -1,
+    zoneWaveIdx: 0,
+    zoneClearedFlags: [],
+    goArrowTimer: 0,
+    warningTimer: 0,
+    bannerText: '',
+    bannerSub: '',
+    bannerTimer: 0,
+    hitstop: 0,
+    shakeTime: 0,
+    shakeMag: 0,
+    superFlash: 0,
+    superName: '',
+    lastEnemyHit: null,
+    lastEnemyTimer: 0,
+    comboCount: 0,
+    comboTimer: 0,
+    maxCombo: 0,
+    koTotal: 0,
+    player: null,
+    enemies: [],
+    props: [],
+    pickups: [],
+    projectiles: [],
+    particles: [],
+    popups: []
+  };
+
+  function createPlayer(heroDef) {
+    return {
+      hero: heroDef,
+      x: 190,
+      z: 420,
+      y: 0,
+      vx: 0,
+      vz: 0,
+      vy: 0,
+      facing: 1,
+      hp: heroDef.maxHp,
+      trailHp: heroDef.maxHp,
+      maxHp: heroDef.maxHp,
+      sp: 45,
+      maxSp: 100,
+      lives: 3,
+      state: 'idle', // idle, walk, run, jump, attack, grapple, hurt, knockdown, guard, sp, ult, victory
+      stateTimer: 0,
+      animTime: 0,
+      comboStep: 0,
+      comboResetTimer: 0,
+      attackData: null,
+      hitIds: new Set(),
+      grabTarget: null,
+      grabKnees: 0,
+      weapon: null, // { type: 'bat' | 'pipe', uses: 6 }
+      invuln: 0,
+      guardStartTime: 0,
+      flashTimer: 0
+    };
+  }
+
+  function startNewGame(heroIdx) {
+    game.selectedHeroIdx = heroIdx;
+    game.stageIdx = 0;
+    game.score = 0;
+    game.koTotal = 0;
+    game.maxCombo = 0;
+    game.player = createPlayer(HEROES[heroIdx]);
+    loadStage(0);
+    game.screen = 'playing';
+    audio.startBgm('stage');
+    audio.sfx('select');
+  }
+
+  function loadStage(idx) {
+    const st = STAGES[idx];
+    game.stageIdx = idx;
+    game.stageTimer = 99;
+    game.timerAcc = 0;
+    game.camX = 0;
+    game.lockMinX = 0;
+    game.lockMaxX = st.length;
+    game.activeZoneIdx = -1;
+    game.zoneWaveIdx = 0;
+    game.zoneClearedFlags = st.zones.map(() => false);
+    game.goArrowTimer = 0;
+    game.warningTimer = 0;
+    game.enemies = [];
+    game.pickups = [];
+    game.projectiles = [];
+    game.particles = [];
+    game.popups = [];
+    game.lastEnemyHit = null;
+    game.comboCount = 0;
+    game.comboTimer = 0;
+
+    // Reset player position, keep lives & slight HP recovery between stages
+    const p = game.player;
+    p.x = 170;
+    p.z = 420;
+    p.y = 0;
+    p.vx = p.vz = p.vy = 0;
+    p.facing = 1;
+    p.state = 'idle';
+    p.grabTarget = null;
+    p.invuln = 1.0;
+    if (idx > 0) {
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.45));
+      p.trailHp = p.hp;
+      p.sp = Math.min(p.maxSp, p.sp + 25);
+    }
+
+    // Spawn destructible props
+    game.props = st.props.map((pr, i) => ({
+      id: 'prop_' + idx + '_' + i,
+      type: pr.type,
+      x: pr.x,
+      z: pr.z,
+      hp: pr.type === 'prop_vending' ? 45 : pr.type === 'prop_chest' ? 36 : 24,
+      maxHp: pr.type === 'prop_vending' ? 45 : pr.type === 'prop_chest' ? 36 : 24,
+      drop: pr.drop,
+      shake: 0,
+      broken: false
+    }));
+
+    showBanner(`STAGE ${st.num}  ${st.name}`, st.subtitle, 2.4);
+    audio.startBgm('stage');
+  }
+
+  function showBanner(title, sub, dur = 2.0) {
+    game.bannerText = title;
+    game.bannerSub = sub || '';
+    game.bannerTimer = dur;
+  }
+
+  function addScore(pts, x, z, y) {
+    game.score += pts;
+    if (game.score > game.highScore) {
+      game.highScore = game.score;
+      localStorage.setItem('starfish25d_hi', String(game.highScore));
+    }
+    if (x !== undefined) spawnPopup('+' + pts, x, z - (y || 0) - 54, '#facc15', 14);
+  }
+
+  function spawnPopup(text, x, y, color = '#fff', size = 16) {
+    game.popups.push({ text, x, y, vy: -52, life: 0.78, maxLife: 0.78, color, size });
+  }
+
+  function spawnParticles(x, z, y, color, count = 10, speed = 220) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = speed * (0.35 + Math.random() * 0.75);
+      game.particles.push({
+        x, z, y: y + Math.random() * 24,
+        vx: Math.cos(ang) * spd,
+        vz: Math.sin(ang) * spd * 0.25,
+        vy: 140 + Math.random() * 220,
+        size: 3 + Math.random() * 5,
+        color,
+        life: 0.28 + Math.random() * 0.28,
+        maxLife: 0.56
+      });
+    }
+  }
+
+  function spawnHitSpark(x, z, y, heavy = false) {
+    game.particles.push({
+      kind: 'spark',
+      x, z, y,
+      vx: 0, vz: 0, vy: 0,
+      size: heavy ? 44 : 28,
+      color: heavy ? '#fb923c' : '#fef08a',
+      life: heavy ? 0.2 : 0.14,
+      maxLife: heavy ? 0.2 : 0.14
+    });
+    spawnParticles(x, z, y, heavy ? '#fb923c' : '#fde047', heavy ? 14 : 8, heavy ? 300 : 210);
+  }
+
+  function triggerShake(mag, dur) {
+    game.shakeMag = Math.max(game.shakeMag, mag);
+    game.shakeTime = Math.max(game.shakeTime, dur);
+  }
+
+  function spawnWave(entries, zoneLockX) {
+    const baseId = Math.floor(Math.random() * 1e6);
+    entries.forEach((entry, idx) => {
+      const def = ENEMY_TYPES[entry.type];
+      if (!def) return;
+      const spawnX = entry.side >= 0
+        ? Math.min(STAGES[game.stageIdx].length - 40, zoneLockX + W + 45 + idx * 42)
+        : Math.max(30, zoneLockX - 45 - idx * 42);
+      game.enemies.push({
+        uid: 'e_' + baseId + '_' + idx,
+        def,
+        type: entry.type,
+        x: spawnX,
+        z: clamp(entry.z, Z_MIN + 10, Z_MAX - 10),
+        y: def.isBoss ? 220 : (entry.type === 'pencil_ninja' ? 160 : 0),
+        vx: 0, vz: 0, vy: 0,
+        facing: entry.side >= 0 ? -1 : 1,
+        hp: def.hp,
+        trailHp: def.hp,
+        maxHp: def.hp,
+        state: 'spawn',
+        stateTimer: def.isBoss ? 0.9 : 0.45,
+        animTime: Math.random() * 5,
+        aiCooldown: 0.6 + Math.random() * 0.9,
+        attackWindup: 0,
+        attackPhase: 0,
+        attackKind: 'melee',
+        hasDealtHit: false,
+        flashTimer: 0,
+        guardTimer: 0,
+        bowling: false,
+        dead: false,
+        koTimer: 0,
+        bossPhase: 1
+      });
+    });
+  }
+
+  function spawnPickup(type, x, z) {
+    game.pickups.push({
+      type,
+      x,
+      z: clamp(z, Z_MIN + 14, Z_MAX - 10),
+      y: 36,
+      vy: 230,
+      vx: (Math.random() - 0.5) * 90,
+      life: 24,
+      bob: Math.random() * 6
+    });
+  }
+
+  // =========================================================================
+  // 6. COMBAT ACTIONS (Combo, Heavy, Dash, Jump Kick, Grapple/Throw, SP, Ult)
+  // =========================================================================
+  function startPlayerAttack(kind) {
+    const p = game.player;
+    const h = p.hero;
+    const hasWep = !!p.weapon;
+
+    if (kind === 'light') {
+      // Check weapon pickup first if on ground & standing
+      if (p.y === 0 && !p.weapon && tryPickupWeapon()) return;
+
+      if (p.y > 0) {
+        p.state = 'attack';
+        const downDive = input.held.down;
+        p.attackData = {
+          name: downDive ? 'air_dive' : 'air_kick',
+          dur: 0.32, activeStart: 0.04, activeEnd: 0.28,
+          rangeX: 74, rangeZ: 30,
+          dmg: Math.round((downDive ? 22 : 16) * h.power),
+          knockX: downDive ? 240 : 180, knockY: downDive ? 260 : 160,
+          knockdown: downDive, heavy: downDive, hitstop: 0.055
+        };
+        if (downDive) p.vy = -520;
+        p.stateTimer = 0.32;
+        p.hitIds.clear();
+        audio.sfx('swing');
+        return;
+      }
+
+      if (p.state === 'run') {
+        p.state = 'attack';
+        p.vx = p.facing * 390;
+        p.attackData = {
+          name: 'dash_strike',
+          dur: 0.34, activeStart: 0.05, activeEnd: 0.25,
+          rangeX: 88, rangeZ: 32,
+          dmg: Math.round(24 * h.power),
+          knockX: 340, knockY: 250,
+          knockdown: true, wallSlam: true, heavy: true, hitstop: 0.075
+        };
+        p.stateTimer = 0.34;
+        p.hitIds.clear();
+        audio.sfx('swing');
+        spawnParticles(p.x - p.facing * 20, p.z, 6, '#e2e8f0', 6, 120);
+        return;
+      }
+
+      if (hasWep) {
+        p.state = 'attack';
+        p.attackData = {
+          name: 'weapon_swing',
+          dur: 0.30, activeStart: 0.07, activeEnd: 0.20,
+          rangeX: 108, rangeZ: 34,
+          dmg: Math.round((p.weapon.type === 'pipe' ? 30 : 25) * h.power),
+          knockX: 290, knockY: 220,
+          knockdown: true, wallSlam: true, heavy: true, hitstop: 0.07, usesWeapon: true
+        };
+        p.stateTimer = 0.30;
+        p.hitIds.clear();
+        audio.sfx('swing');
+        return;
+      }
+
+      // 4-Hit Arcade Combo!
+      p.comboStep = p.comboResetTimer > 0 ? ((p.comboStep % 4) + 1) : 1;
+      p.comboResetTimer = 0.62;
+      const isFinisher = p.comboStep === 4;
+      const dur = isFinisher ? 0.34 : (p.comboStep === 3 ? 0.24 : 0.19);
+      p.state = 'attack';
+      p.vx = p.facing * (isFinisher ? 130 : 45);
+      p.attackData = {
+        name: 'combo_' + p.comboStep,
+        dur,
+        activeStart: isFinisher ? 0.08 : 0.04,
+        activeEnd: isFinisher ? 0.23 : dur - 0.04,
+        rangeX: isFinisher ? 88 : (p.hero.id === 'hero_doctor' ? 84 : 74),
+        rangeZ: 28,
+        dmg: Math.round(([0, 11, 13, 16, 26][p.comboStep]) * h.power),
+        knockX: isFinisher ? 330 : 70,
+        knockY: isFinisher ? 260 : 0,
+        knockdown: isFinisher,
+        wallSlam: isFinisher,
+        heavy: isFinisher,
+        hitstop: isFinisher ? 0.08 : 0.042
+      };
+      p.stateTimer = dur;
+      p.hitIds.clear();
+      audio.sfx('swing');
+      return;
+    }
+
+    if (kind === 'heavy') {
+      // Throw weapon if holding one!
+      if (hasWep && p.y === 0) {
+        const wType = p.weapon.type;
+        p.weapon = null;
+        p.state = 'attack';
+        p.stateTimer = 0.24;
+        p.attackData = { name: 'throw_wep', dur: 0.24, activeStart: 9, activeEnd: 9 };
+        game.projectiles.push({
+          owner: 'player',
+          kind: wType,
+          x: p.x + p.facing * 26,
+          z: p.z,
+          y: 44,
+          vx: p.facing * 560,
+          dmg: Math.round(34 * h.power),
+          life: 1.3,
+          spin: 0
+        });
+        audio.sfx('throw');
+        return;
+      }
+
+      p.state = 'attack';
+      p.vx = p.facing * 155;
+      p.attackData = {
+        name: 'heavy_smash',
+        dur: 0.40, activeStart: 0.11, activeEnd: 0.26,
+        rangeX: 94, rangeZ: 34,
+        dmg: Math.round(28 * h.power),
+        knockX: 360, knockY: 270,
+        knockdown: true, wallSlam: true, guardBreak: true, heavy: true, hitstop: 0.085
+      };
+      p.stateTimer = 0.40;
+      p.hitIds.clear();
+      audio.sfx('swing');
+      return;
+    }
+
+    if (kind === 'special') {
+      // Streets of Rage / Warriors of Fate desperation cyclone!
+      if (p.sp >= 35) {
+        p.sp -= 35;
+      } else if (p.hp > 14) {
+        p.hp -= 10;
+        spawnPopup('-10 HP 脫困!', p.x, p.z - 86, '#fb7185', 13);
+      } else {
+        spawnPopup('SP 不足!', p.x, p.z - 86, '#94a3b8', 13);
+        return;
+      }
+      if (p.grabTarget) releaseGrab();
+      p.state = 'sp';
+      p.invuln = 0.62;
+      p.vx = p.facing * 110;
+      p.attackData = {
+        name: 'special_cyclone',
+        dur: 0.56, activeStart: 0.04, activeEnd: 0.48,
+        rangeX: 118, rangeZ: 56, omni: true,
+        dmg: Math.round(30 * h.power),
+        knockX: 340, knockY: 280,
+        knockdown: true, guardBreak: true, heavy: true, hitstop: 0.07
+      };
+      p.stateTimer = 0.56;
+      p.hitIds.clear();
+      if (h.spHeal) {
+        p.hp = Math.min(p.maxHp, p.hp + h.spHeal);
+        spawnPopup(`+${h.spHeal} HP`, p.x, p.z - 94, '#34d399', 15);
+      }
+      triggerShake(7, 0.25);
+      audio.sfx('sp');
+      spawnParticles(p.x, p.z, 35, h.palette.aura, 22, 290);
+      spawnPopup(h.spName + '!', p.x, p.z - 106, h.palette.aura, 17);
+      return;
+    }
+
+    if (kind === 'ultimate') {
+      if (p.sp < p.maxSp) {
+        spawnPopup('SP 需集滿 100%!', p.x, p.z - 86, '#94a3b8', 13);
+        return;
+      }
+      if (p.grabTarget) releaseGrab();
+      p.sp = 0;
+      p.state = 'ult';
+      p.stateTimer = 0.88;
+      p.invuln = 1.15;
+      p.vx = 0;
+      game.superFlash = 0.85;
+      game.superName = h.ultName;
+      triggerShake(12, 0.55);
+      audio.sfx('ult');
+
+      // Screen-wide devastating finisher!
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        if (Math.abs(e.x - p.x) < 620) {
+          const dir = e.x >= p.x ? 1 : -1;
+          damageEnemy(e, Math.round(78 * h.power), dir * 420, 340, true, true, true);
+        }
+      }
+      for (const pr of game.props) {
+        if (!pr.broken && Math.abs(pr.x - p.x) < 520) damageProp(pr, 99);
+      }
+      spawnParticles(p.x, p.z, 50, h.palette.aura, 45, 420);
+      spawnParticles(p.x, p.z, 50, h.palette.aura2, 30, 360);
+    }
+  }
+
+  function tryPickupWeapon() {
+    const p = game.player;
+    for (let i = game.pickups.length - 1; i >= 0; i--) {
+      const it = game.pickups[i];
+      if ((it.type === 'item_weapon_bat' || it.type === 'item_weapon_pipe') && it.y <= 4) {
+        if (Math.abs(it.x - p.x) < 52 && Math.abs(it.z - p.z) < 32) {
+          p.weapon = { type: it.type === 'item_weapon_pipe' ? 'pipe' : 'bat', uses: 6 };
+          game.pickups.splice(i, 1);
+          audio.sfx('pickup');
+          spawnPopup(p.weapon.type === 'pipe' ? '裝備 鐵管!' : '裝備 球棒!', p.x, p.z - 86, '#38bdf8', 15);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function releaseGrab() {
+    const p = game.player;
+    if (p.grabTarget && !p.grabTarget.dead && p.grabTarget.state === 'grabbed') {
+      p.grabTarget.state = 'idle';
+      p.grabTarget.stateTimer = 0.25;
+    }
+    p.grabTarget = null;
+    p.grabKnees = 0;
+  }
+
+  function performThrow(throwDir) {
+    const p = game.player;
+    const e = p.grabTarget;
+    if (!e) return;
+    p.grabTarget = null;
+    p.grabKnees = 0;
+    p.facing = throwDir;
+    p.state = 'attack';
+    p.stateTimer = 0.34;
+    p.invuln = 0.34;
+    p.attackData = { name: 'throw_end', dur: 0.34, activeStart: 9, activeEnd: 9 };
+
+    e.x = p.x + throwDir * 24;
+    e.y = 32;
+    e.bowling = true;
+    const dmg = Math.round(30 * p.hero.power);
+    damageEnemy(e, dmg, throwDir * 440, 290, true, true, true);
+    audio.sfx('throw');
+    triggerShake(6, 0.18);
+    spawnPopup('過肩摔!!', p.x, p.z - 94, '#fb923c', 18);
+  }
+
+  function damageEnemy(e, dmg, knockX, knockY, knockdown, wallSlam = false, guardBreak = false) {
+    if (e.dead) return;
+    const p = game.player;
+
+    // Check enemy guard (Triangle Ruler Knight)
+    if (e.state === 'guard' && !guardBreak) {
+      e.vx = Math.sign(knockX || 1) * 90;
+      audio.sfx('guard');
+      spawnPopup('格擋!', e.x, e.z - e.y - 76, '#38bdf8', 14);
+      spawnParticles(e.x, e.z, e.y + 42, '#38bdf8', 8, 160);
+      return;
+    }
+
+    // Boss super armor during charge/super
+    const armored = e.def.isBoss && (e.state === 'boss_charge' || e.state === 'boss_super');
+    const finalDmg = armored ? Math.round(dmg * 0.65) : dmg;
+
+    e.hp = Math.max(0, e.hp - finalDmg);
+    e.flashTimer = 0.14;
+    game.lastEnemyHit = e;
+    game.lastEnemyTimer = 3.5;
+
+    // Combo & SP gain
+    game.comboCount++;
+    game.comboTimer = 2.0;
+    if (game.comboCount > game.maxCombo) game.maxCombo = game.comboCount;
+    p.sp = Math.min(p.maxSp, p.sp + (knockdown ? 9 : 6));
+
+    spawnHitSpark(e.x, e.z, e.y + 44, knockdown);
+    spawnPopup(String(finalDmg), e.x + (Math.random() - 0.5) * 20, e.z - e.y - 68, knockdown ? '#fb923c' : '#fff', knockdown ? 19 : 15);
+    audio.sfx(knockdown ? 'heavy' : 'hit');
+    triggerShake(knockdown ? 6 : 3, knockdown ? 0.16 : 0.08);
+    game.hitstop = Math.max(game.hitstop, knockdown ? 0.065 : 0.038);
+
+    if (e.hp <= 0) {
+      e.dead = true;
+      e.state = 'ko';
+      e.koTimer = e.def.isBoss ? 1.8 : 0.95;
+      e.vx = (knockX || (p.facing * 260));
+      e.vy = Math.max(260, knockY || 260);
+      e.bowling = true;
+      game.koTotal++;
+      addScore(e.def.score + game.comboCount * 20, e.x, e.z, e.y);
+      audio.sfx('ko');
+      if (e.def.isBoss) {
+        triggerShake(14, 0.7);
+        game.hitstop = 0.14;
+        spawnParticles(e.x, e.z, 50, '#facc15', 36, 360);
+      }
+      return;
+    }
+
+    if (!armored) {
+      if (knockdown || e.y > 0) {
+        e.state = 'knockdown';
+        e.stateTimer = 0.9;
+        e.vx = knockX;
+        e.vy = Math.max(210, knockY);
+        e.wallSlamReady = wallSlam;
+      } else {
+        e.state = 'hurt';
+        e.stateTimer = 0.34;
+        e.vx = knockX * 0.6;
+      }
+      e.facing = knockX >= 0 ? -1 : 1;
+    }
+  }
+
+  function damageProp(pr, dmg) {
+    if (pr.broken) return;
+    pr.hp -= dmg;
+    pr.shake = 0.18;
+    audio.sfx('hit');
+    spawnHitSpark(pr.x, pr.z, 34, false);
+    if (pr.hp <= 0) {
+      pr.broken = true;
+      audio.sfx('break');
+      triggerShake(5, 0.14);
+      spawnParticles(pr.x, pr.z, 26, '#d97706', 16, 240);
+      addScore(150, pr.x, pr.z, 20);
+      if (pr.drop) spawnPickup(pr.drop, pr.x, pr.z);
+    }
+  }
+
+  function damagePlayer(dmg, fromX, knockdown = false) {
+    const p = game.player;
+    if (p.invuln > 0 || p.state === 'ko') return;
+
+    // Guard / Just-Guard check
+    if (p.state === 'guard') {
+      const justGuard = (game.time - p.guardStartTime) < 0.24;
+      audio.sfx('guard');
+      spawnParticles(p.x + p.facing * 20, p.z, 44, '#38bdf8', 12, 200);
+      if (justGuard) {
+        p.sp = Math.min(p.maxSp, p.sp + 18);
+        spawnPopup('完美格擋! +18 SP', p.x, p.z - 88, '#38bdf8', 15);
+        game.hitstop = 0.06;
+        return;
+      } else {
+        const chip = Math.max(1, Math.round(dmg * 0.2));
+        p.hp = Math.max(1, p.hp - chip);
+        p.vx = (p.x >= fromX ? 1 : -1) * 140;
+        spawnPopup(`格擋 -${chip}`, p.x, p.z - 84, '#7dd3fc', 13);
+        return;
+      }
+    }
+
+    if (p.grabTarget) releaseGrab();
+    p.hp = Math.max(0, p.hp - dmg);
+    p.flashTimer = 0.18;
+    game.comboCount = 0;
+    const dir = p.x >= fromX ? 1 : -1;
+    spawnHitSpark(p.x, p.z, p.y + 42, knockdown);
+    spawnPopup('-' + dmg, p.x, p.z - p.y - 78, '#fb7185', 16);
+    audio.sfx(knockdown ? 'heavy' : 'hit');
+    triggerShake(knockdown ? 7 : 4, 0.18);
+
+    if (p.hp <= 0) {
+      p.lives--;
+      p.state = 'knockdown';
+      p.vx = dir * 240;
+      p.vy = 300;
+      p.invuln = 2.6;
+      if (p.lives <= 0) {
+        game.screen = 'gameover';
+        audio.stopBgm();
+        audio.sfx('ko');
+      } else {
+        // Respawn with invuln flash & full HP!
+        setTimeout(() => {
+          if (game.screen === 'playing' && p.lives > 0) {
+            p.hp = p.maxHp;
+            p.trailHp = p.maxHp;
+            p.sp = Math.max(p.sp, 50);
+            p.invuln = 2.4;
+            spawnPopup('復活無敵!', p.x, p.z - 94, '#facc15', 17);
+            // Push nearby enemies back
+            for (const e of game.enemies) {
+              if (!e.dead && Math.hypot(e.x - p.x, e.z - p.z) < 130) {
+                e.vx = (e.x >= p.x ? 1 : -1) * 260;
+                e.vy = 200;
+                e.state = 'knockdown';
+              }
+            }
+          }
+        }, 650);
+      }
+      return;
+    }
+
+    if (knockdown || p.y > 0) {
+      p.state = 'knockdown';
+      p.stateTimer = 0.72;
+      p.vx = dir * 230;
+      p.vy = 250;
+      p.invuln = 1.25;
+    } else {
+      p.state = 'hurt';
+      p.stateTimer = 0.28;
+      p.vx = dir * 110;
+      p.invuln = 0.35;
+    }
+  }
+
+  // =========================================================================
+  // 7. UPDATE LOOP (Fixed Timestep)
+  // =========================================================================
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function update(dt) {
+    game.time += dt;
+    input.tick(dt);
+
+    if (game.screen === 'title') {
+      if (input.consume('start') || input.consume('light') || input.consume('jump')) {
+        game.screen = 'select';
+        audio.sfx('select');
+      }
+      input.clearFrame();
+      return;
+    }
+
+    if (game.screen === 'select') {
+      if (input.consume('ui_left')) { game.selectedHeroIdx = (game.selectedHeroIdx + HEROES.length - 1) % HEROES.length; audio.sfx('select'); }
+      if (input.consume('ui_right')) { game.selectedHeroIdx = (game.selectedHeroIdx + 1) % HEROES.length; audio.sfx('select'); }
+      if (input.consume('start') || input.consume('light') || input.consume('jump')) {
+        startNewGame(game.selectedHeroIdx);
+      }
+      input.clearFrame();
+      return;
+    }
+
+    if (game.screen === 'paused') {
+      if (input.consume('pause') || input.consume('start')) game.screen = 'playing';
+      input.clearFrame();
+      return;
+    }
+
+    if (game.screen === 'stageclear') {
+      game.bannerTimer -= dt;
+      if (game.bannerTimer <= 0 || input.consume('start') || input.consume('light')) {
+        if (game.stageIdx + 1 < STAGES.length) {
+          loadStage(game.stageIdx + 1);
+          game.screen = 'playing';
+        } else {
+          game.screen = 'victory';
+          audio.sfx('clear');
+        }
+      }
+      input.clearFrame();
+      return;
+    }
+
+    if (game.screen === 'victory' || game.screen === 'gameover') {
+      if (input.consume('start') || input.consume('light')) {
+        game.screen = 'select';
+        audio.sfx('select');
+      }
+      input.clearFrame();
+      return;
+    }
+
+    // Playing state
+    if (input.consume('pause')) {
+      game.screen = 'paused';
+      input.clearFrame();
+      return;
+    }
+
+    if (game.hitstop > 0) {
+      game.hitstop -= dt;
+      input.clearFrame();
+      return;
+    }
+
+    if (game.shakeTime > 0) game.shakeTime = Math.max(0, game.shakeTime - dt);
+    if (game.superFlash > 0) game.superFlash = Math.max(0, game.superFlash - dt);
+    if (game.bannerTimer > 0) game.bannerTimer = Math.max(0, game.bannerTimer - dt);
+    if (game.warningTimer > 0) game.warningTimer = Math.max(0, game.warningTimer - dt);
+    if (game.goArrowTimer > 0) game.goArrowTimer = Math.max(0, game.goArrowTimer - dt);
+    if (game.lastEnemyTimer > 0) game.lastEnemyTimer = Math.max(0, game.lastEnemyTimer - dt);
+    if (game.comboTimer > 0) {
+      game.comboTimer -= dt;
+      if (game.comboTimer <= 0) game.comboCount = 0;
+    }
+
+    // Stage countdown timer
+    game.timerAcc += dt;
+    if (game.timerAcc >= 1.2) {
+      game.timerAcc = 0;
+      if (game.stageTimer > 0) game.stageTimer--;
+    }
+
+    updatePlayer(dt);
+    updateEnemies(dt);
+    updateProps(dt);
+    updatePickups(dt);
+    updateProjectiles(dt);
+    updateParticlesAndPopups(dt);
+    updateCameraAndZones();
+
+    input.clearFrame();
+  }
+
+  function updatePlayer(dt) {
+    const p = game.player;
+    const h = p.hero;
+    p.animTime += dt;
+    if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+    if (p.flashTimer > 0) p.flashTimer = Math.max(0, p.flashTimer - dt);
+    if (p.comboResetTimer > 0) p.comboResetTimer = Math.max(0, p.comboResetTimer - dt);
+    p.trailHp += (p.hp - p.trailHp) * Math.min(1, dt * 6);
+    p.sp = Math.min(p.maxSp, p.sp + dt * 1.4); // passive slow regen
+
+    // Emergency SP / Ult can cancel almost any standing/hurt/grapple state!
+    if (p.state !== 'knockdown' && p.state !== 'ult') {
+      if (input.consume('ultimate')) { startPlayerAttack('ultimate'); return; }
+      if (input.consume('special')) { startPlayerAttack('special'); return; }
+    }
+
+    // Grapple State!
+    if (p.state === 'grapple') {
+      p.stateTimer -= dt;
+      const e = p.grabTarget;
+      if (!e || e.dead || p.stateTimer <= 0) {
+        releaseGrab();
+        p.state = 'idle';
+        return;
+      }
+      e.x = p.x + p.facing * 36;
+      e.z = p.z + 1;
+      e.facing = -p.facing;
+
+      if (input.consume('heavy')) {
+        const dir = input.held.left ? -1 : (input.held.right ? 1 : -p.facing);
+        performThrow(dir);
+        return;
+      }
+      if (input.consume('light')) {
+        if ((input.held.left && p.facing === 1) || (input.held.right && p.facing === -1)) {
+          performThrow(-p.facing);
+          return;
+        }
+        p.grabKnees++;
+        const kneeDmg = Math.round(14 * h.power);
+        e.hp = Math.max(0, e.hp - kneeDmg);
+        e.flashTimer = 0.12;
+        game.comboCount++;
+        game.comboTimer = 2.0;
+        p.sp = Math.min(p.maxSp, p.sp + 7);
+        spawnHitSpark(e.x, e.z, 36, false);
+        spawnPopup(String(kneeDmg), e.x, e.z - 70, '#facc15', 16);
+        audio.sfx('hit');
+        triggerShake(3, 0.08);
+        game.hitstop = 0.045;
+        if (e.hp <= 0 || p.grabKnees >= 2) {
+          performThrow(p.facing);
+        }
+        return;
+      }
+      if (input.consume('jump')) {
+        releaseGrab();
+        p.state = 'jump';
+        p.vy = 620;
+        audio.sfx('jump');
+      }
+      return;
+    }
+
+    // Hurt / Knockdown / Ult
+    if (p.state === 'hurt' || p.state === 'knockdown' || p.state === 'ult') {
+      p.stateTimer -= dt;
+      p.x += p.vx * dt;
+      p.vx *= Math.pow(0.06, dt);
+      if (p.y > 0 || p.vy !== 0) {
+        p.vy -= GRAVITY * dt;
+        p.y += p.vy * dt;
+        if (p.y <= 0) {
+          p.y = 0;
+          if (p.state === 'knockdown' && Math.abs(p.vy) > 200) {
+            p.vy = -p.vy * 0.34;
+            audio.sfx('wall');
+            spawnParticles(p.x, p.z, 4, '#cbd5e1', 7, 130);
+          } else {
+            p.vy = 0;
+          }
+        }
+      }
+      if (p.stateTimer <= 0 && p.y === 0) {
+        p.state = 'idle';
+        p.vx = 0;
+      }
+      clampPlayerBounds();
+      return;
+    }
+
+    // Active Attack / SP
+    if (p.state === 'attack' || p.state === 'sp') {
+      p.stateTimer -= dt;
+      const atk = p.attackData;
+      const elapsed = atk.dur - p.stateTimer;
+      p.x += p.vx * dt;
+      p.vx *= Math.pow(0.04, dt);
+
+      if (p.y > 0 || p.vy !== 0) {
+        p.vy -= GRAVITY * dt;
+        p.y += p.vy * dt;
+        if (p.y <= 0) {
+          p.y = 0;
+          p.vy = 0;
+          if (atk.name === 'air_kick' || atk.name === 'air_dive') {
+            p.state = 'idle';
+            p.attackData = null;
+            spawnParticles(p.x, p.z, 4, '#e2e8f0', 6, 120);
+            clampPlayerBounds();
+            return;
+          }
+        }
+      }
+
+      // Hitbox check during active frames
+      if (elapsed >= atk.activeStart && elapsed <= atk.activeEnd) {
+        checkPlayerHitbox(atk);
+      }
+
+      // Cancel window into next light combo on hit!
+      if (p.state === 'attack' && atk.name.startsWith('combo_') && p.comboStep < 4 && elapsed > atk.activeEnd * 0.72) {
+        if (input.consume('light')) {
+          startPlayerAttack('light');
+          return;
+        }
+        if (input.consume('heavy')) {
+          startPlayerAttack('heavy');
+          return;
+        }
+      }
+
+      if (p.stateTimer <= 0) {
+        p.state = p.y > 0 ? 'jump' : 'idle';
+        p.attackData = null;
+      }
+      clampPlayerBounds();
+      return;
+    }
+
+    // Guarding
+    if (input.held.guard && p.y === 0) {
+      if (p.state !== 'guard') {
+        p.state = 'guard';
+        p.guardStartTime = game.time;
+        p.vx = 0;
+      }
+      return;
+    } else if (p.state === 'guard') {
+      p.state = 'idle';
+    }
+
+    // Free movement / Jump / Attack triggers
+    if (input.consume('light')) { startPlayerAttack('light'); return; }
+    if (input.consume('heavy')) { startPlayerAttack('heavy'); return; }
+    if (input.consume('jump') && p.y === 0) {
+      p.state = 'jump';
+      p.vy = 640;
+      audio.sfx('jump');
+      spawnParticles(p.x, p.z, 2, '#e2e8f0', 6, 110);
+    }
+
+    const mx = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0);
+    const mz = (input.held.down ? 1 : 0) - (input.held.up ? 1 : 0);
+    if (mx !== 0) p.facing = mx;
+    const isRunning = mx !== 0 && input.dashDir === mx && p.y === 0;
+    const spdX = isRunning ? h.runSpeed : h.speedX;
+    p.vx = mx * spdX;
+    p.vz = mz * h.speedZ;
+    p.x += p.vx * dt;
+    p.z += p.vz * dt;
+
+    if (p.y > 0 || p.vy !== 0) {
+      p.vy -= GRAVITY * dt;
+      p.y += p.vy * dt;
+      if (p.y <= 0) {
+        p.y = 0;
+        p.vy = 0;
+        p.state = 'idle';
+        spawnParticles(p.x, p.z, 2, '#cbd5e1', 5, 100);
+      }
+    } else {
+      p.state = isRunning ? 'run' : (mx !== 0 || mz !== 0 ? 'walk' : 'idle');
+      if (isRunning && Math.random() < 0.25) {
+        spawnParticles(p.x - p.facing * 18, p.z, 2, '#e2e8f0', 1, 70);
+      }
+      // Auto-Grapple check when walking directly into a standing enemy!
+      if (mx !== 0 && !p.weapon) {
+        for (const e of game.enemies) {
+          if (e.dead || !e.def.canGrab) continue;
+          if (e.state === 'idle' || e.state === 'walk' || e.state === 'hurt') {
+            if (Math.abs(e.x - p.x) < 34 && Math.abs(e.z - p.z) < 20 && e.y === 0) {
+              p.state = 'grapple';
+              p.stateTimer = 2.2;
+              p.grabTarget = e;
+              p.grabKnees = 0;
+              e.state = 'grabbed';
+              p.facing = e.x >= p.x ? 1 : -1;
+              audio.sfx('grab');
+              spawnPopup('抓住! J膝撞 / K摔!', p.x, p.z - 94, '#38bdf8', 13);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    clampPlayerBounds();
+  }
+
+  function checkPlayerHitbox(atk) {
+    const p = game.player;
+    let usedWepHit = false;
+    for (const e of game.enemies) {
+      if (e.dead || p.hitIds.has(e.uid)) continue;
+      if (e.state === 'knockdown' && e.y < 8) continue;
+      const dx = e.x - p.x;
+      const inX = atk.omni ? Math.abs(dx) <= atk.rangeX : (dx * p.facing >= -14 && dx * p.facing <= atk.rangeX);
+      const inZ = Math.abs(e.z - p.z) <= atk.rangeZ;
+      if (inX && inZ) {
+        p.hitIds.add(e.uid);
+        const dir = atk.omni ? (dx >= 0 ? 1 : -1) : p.facing;
+        damageEnemy(e, atk.dmg, dir * atk.knockX, atk.knockY, atk.knockdown, atk.wallSlam, atk.guardBreak);
+        usedWepHit = true;
+      }
+    }
+    for (const pr of game.props) {
+      if (pr.broken || p.hitIds.has(pr.id)) continue;
+      const dx = pr.x - p.x;
+      const inX = atk.omni ? Math.abs(dx) <= atk.rangeX : (dx * p.facing >= -16 && dx * p.facing <= atk.rangeX);
+      const inZ = Math.abs(pr.z - p.z) <= atk.rangeZ + 12;
+      if (inX && inZ) {
+        p.hitIds.add(pr.id);
+        damageProp(pr, atk.dmg);
+        usedWepHit = true;
+      }
+    }
+    if (usedWepHit && atk.usesWeapon && p.weapon) {
+      p.weapon.uses--;
+      if (p.weapon.uses <= 0) {
+        p.weapon = null;
+        spawnPopup('武器損壞!', p.x, p.z - 88, '#94a3b8', 13);
+      }
+    }
+  }
+
+  function clampPlayerBounds() {
+    const p = game.player;
+    const minX = game.camX + 26;
+    const maxX = Math.min(game.lockMaxX - 26, game.camX + W - 26);
+    p.x = clamp(p.x, minX, maxX);
+    p.z = clamp(p.z, Z_MIN, Z_MAX);
+  }
+
+  function updateEnemies(dt) {
+    const p = game.player;
+    let activeAttackers = game.enemies.filter(e => !e.dead && (e.state === 'attack' || e.state === 'boss_charge' || e.state === 'boss_super')).length;
+
+    for (let i = game.enemies.length - 1; i >= 0; i--) {
+      const e = game.enemies[i];
+      e.animTime += dt;
+      if (e.flashTimer > 0) e.flashTimer = Math.max(0, e.flashTimer - dt);
+      e.trailHp += (e.hp - e.trailHp) * Math.min(1, dt * 6);
+
+      if (e.state === 'grabbed') continue;
+
+      // KO fade-out & tumble
+      if (e.dead) {
+        e.koTimer -= dt;
+        e.x += e.vx * dt;
+        e.vx *= Math.pow(0.18, dt);
+        if (e.y > 0 || e.vy !== 0) {
+          e.vy -= GRAVITY * dt;
+          e.y += e.vy * dt;
+          if (e.y <= 0) {
+            e.y = 0;
+            if (Math.abs(e.vy) > 170) {
+              e.vy = -e.vy * 0.35;
+              spawnParticles(e.x, e.z, 3, '#cbd5e1', 6, 120);
+            } else {
+              e.vy = 0;
+              e.bowling = false;
+            }
+          }
+        }
+        checkBowlingCollision(e);
+        if (e.koTimer <= 0) {
+          // Chance to drop bonus coin or drink on enemy KO
+          if (!e.def.isBoss && Math.random() < 0.16) {
+            spawnPickup(Math.random() < 0.35 ? 'item_hp_drink' : 'item_score_coin', e.x, e.z);
+          }
+          game.enemies.splice(i, 1);
+        }
+        continue;
+      }
+
+      // Spawn drop-in
+      if (e.state === 'spawn') {
+        e.stateTimer -= dt;
+        if (e.y > 0) {
+          e.vy -= GRAVITY * dt;
+          e.y += e.vy * dt;
+          if (e.y <= 0) {
+            e.y = 0;
+            e.vy = 0;
+            spawnParticles(e.x, e.z, 4, '#e2e8f0', 10, 170);
+            if (e.def.isBoss) {
+              triggerShake(10, 0.35);
+              audio.sfx('wall');
+            }
+          }
+        } else {
+          const targetX = clamp(e.x, game.camX + 70, game.camX + W - 70);
+          e.x += Math.sign(targetX - e.x) * Math.min(Math.abs(targetX - e.x), e.def.speed * 1.4 * dt);
+        }
+        if (e.stateTimer <= 0 && e.y === 0) e.state = 'idle';
+        continue;
+      }
+
+      // Hurt / Knockdown / Wall-Slam!
+      if (e.state === 'hurt' || e.state === 'knockdown') {
+        e.stateTimer -= dt;
+        e.x += e.vx * dt;
+        e.vx *= Math.pow(e.y > 0 ? 0.45 : 0.05, dt);
+
+        // Wall-slam bounce off screen edges!
+        if (e.state === 'knockdown' && e.wallSlamReady && (e.x < game.camX + 28 || e.x > game.camX + W - 28)) {
+          e.wallSlamReady = false;
+          e.x = clamp(e.x, game.camX + 28, game.camX + W - 28);
+          e.vx = -e.vx * 0.55;
+          e.vy = Math.max(e.vy, 230);
+          e.hp = Math.max(1, e.hp - 10);
+          audio.sfx('wall');
+          triggerShake(7, 0.18);
+          spawnPopup('撞牆彈飛! -10', e.x, e.z - e.y - 72, '#fb923c', 15);
+          spawnParticles(e.x, e.z, e.y + 38, '#facc15', 12, 240);
+        }
+
+        if (e.y > 0 || e.vy !== 0) {
+          e.vy -= GRAVITY * dt;
+          e.y += e.vy * dt;
+          if (e.y <= 0) {
+            e.y = 0;
+            if (Math.abs(e.vy) > 190) {
+              e.vy = -e.vy * 0.35;
+              audio.sfx('wall');
+              spawnParticles(e.x, e.z, 3, '#cbd5e1', 7, 130);
+            } else {
+              e.vy = 0;
+              e.bowling = false;
+            }
+          }
+        }
+        checkBowlingCollision(e);
+        if (e.stateTimer <= 0 && e.y === 0) {
+          e.state = 'idle';
+          e.vx = 0;
+          e.bowling = false;
+          e.aiCooldown = 0.45 + Math.random() * 0.45;
+        }
+        e.x = clamp(e.x, game.camX + 20, game.camX + W - 20);
+        continue;
+      }
+
+      // Guarding
+      if (e.state === 'guard') {
+        e.guardTimer -= dt;
+        e.vx *= Math.pow(0.05, dt);
+        e.x += e.vx * dt;
+        if (e.guardTimer <= 0) e.state = 'idle';
+        continue;
+      }
+
+      // Boss Charge Attack
+      if (e.state === 'boss_charge') {
+        e.stateTimer -= dt;
+        if (e.attackWindup > 0) {
+          e.attackWindup -= dt;
+        } else {
+          e.x += e.facing * (e.def.speed * 3.1) * dt;
+          if (Math.random() < 0.4) spawnParticles(e.x - e.facing * 32, e.z, 6, e.def.accent, 2, 110);
+          if (!e.hasDealtHit && Math.abs(p.x - e.x) < 74 && Math.abs(p.z - e.z) < 34 && p.y < 52) {
+            e.hasDealtHit = true;
+            damagePlayer(e.def.dmg + 4, e.x, true);
+          }
+        }
+        if (e.stateTimer <= 0 || e.x < game.camX + 46 || e.x > game.camX + W - 46) {
+          e.state = 'idle';
+          e.aiCooldown = 1.1;
+        }
+        continue;
+      }
+
+      // Boss Super Barrage
+      if (e.state === 'boss_super') {
+        e.stateTimer -= dt;
+        if (e.attackWindup > 0) {
+          e.attackWindup -= dt;
+          if (e.attackWindup <= 0) {
+            audio.sfx('sp');
+            triggerShake(9, 0.35);
+            const count = e.def.id === 'boss_virus' ? 5 : 3;
+            for (let k = 0; k < count; k++) {
+              const dz = (k - (count - 1) / 2) * 34;
+              game.projectiles.push({
+                owner: 'enemy',
+                kind: e.def.id === 'boss_virus' ? 'toxic_orb' : 'shock_orb',
+                x: e.x + e.facing * 42,
+                z: clamp(e.z + dz, Z_MIN + 8, Z_MAX - 8),
+                y: 44,
+                vx: e.facing * 330,
+                dmg: e.def.dmg,
+                life: 2.2,
+                spin: 0
+              });
+            }
+          }
+        }
+        if (e.stateTimer <= 0) {
+          e.state = 'idle';
+          e.aiCooldown = 1.3;
+        }
+        continue;
+      }
+
+      // Standard Melee / Ranged Attack
+      if (e.state === 'attack') {
+        e.stateTimer -= dt;
+        if (e.attackWindup > 0) {
+          e.attackWindup -= dt;
+          if (e.attackWindup <= 0) {
+            if (e.attackKind === 'ranged') {
+              audio.sfx('swing');
+              game.projectiles.push({
+                owner: 'enemy',
+                kind: 'ink_ball',
+                x: e.x + e.facing * 30,
+                z: e.z,
+                y: 40,
+                vx: e.facing * 310,
+                dmg: e.def.dmg,
+                life: 2.0,
+                spin: 0
+              });
+              e.hasDealtHit = true;
+            } else {
+              audio.sfx('swing');
+              const reach = e.def.isBoss ? 92 : (e.def.kind === 'heavy' ? 76 : 64);
+              const dx = p.x - e.x;
+              if (!e.hasDealtHit && dx * e.facing >= -12 && dx * e.facing <= reach && Math.abs(p.z - e.z) <= 28 && p.y < 48) {
+                e.hasDealtHit = true;
+                damagePlayer(e.def.dmg, e.x, e.def.kind === 'heavy' || e.def.isBoss);
+              }
+            }
+          }
+        }
+        if (e.stateTimer <= 0) {
+          e.state = 'idle';
+          e.aiCooldown = (e.def.isBoss ? 0.72 : 0.95) + Math.random() * 0.55;
+        }
+        continue;
+      }
+
+      // AI Movement & Decision
+      e.aiCooldown = Math.max(0, e.aiCooldown - dt);
+      const dx = p.x - e.x;
+      const dz = p.z - e.z;
+      e.facing = dx >= 0 ? 1 : -1;
+
+      if (e.def.isBoss && e.hp < e.maxHp * 0.5 && e.bossPhase === 1) {
+        e.bossPhase = 2;
+        spawnPopup('頭目狂暴化!!', e.x, e.z - 126, '#f43f5e', 18);
+        audio.sfx('warning');
+        spawnParticles(e.x, e.z, 55, '#f43f5e', 24, 280);
+      }
+
+      const desiredDist = e.def.kind === 'ranged' ? 235 : (e.def.isBoss ? 78 : 54);
+      const slotOffset = ((i % 2 === 0) ? 1 : -1) * desiredDist;
+      const targetX = clamp(p.x + slotOffset, game.camX + 44, game.camX + W - 44);
+      const targetZ = p.z + ((i % 3) - 1) * 10;
+
+      const moveDx = targetX - e.x;
+      const moveDz = targetZ - e.z;
+      const spd = e.def.speed * (e.bossPhase === 2 ? 1.2 : 1.0);
+
+      if (Math.abs(moveDx) > 14 || Math.abs(moveDz) > 10) {
+        e.state = 'walk';
+        const len = Math.hypot(moveDx, moveDz) || 1;
+        e.x += (moveDx / len) * spd * dt;
+        e.z += (moveDz / len) * spd * 0.72 * dt;
+      } else {
+        e.state = 'idle';
+      }
+      e.z = clamp(e.z, Z_MIN, Z_MAX);
+      e.x = clamp(e.x, game.camX + 24, game.camX + W - 24);
+
+      // Triangle Ruler Knight defensive guard chance
+      if (e.def.kind === 'guard' && p.state === 'attack' && Math.abs(dx) < 110 && Math.abs(dz) < 34 && Math.random() < 0.045) {
+        e.state = 'guard';
+        e.guardTimer = 0.75;
+        continue;
+      }
+
+      // Attack Decision (Fair token cap = max 2 simultaneous attackers)
+      if (e.aiCooldown <= 0 && activeAttackers < 2) {
+        if (e.def.isBoss) {
+          const r = Math.random();
+          if (Math.abs(dz) < 36 && Math.abs(dx) > 135 && r < 0.48) {
+            e.state = 'boss_charge';
+            e.attackWindup = 0.44;
+            e.stateTimer = 1.15;
+            e.hasDealtHit = false;
+            spawnPopup('! 霸體衝鋒', e.x, e.z - 122, '#facc15', 14);
+            activeAttackers++;
+            continue;
+          } else if (r < 0.76 && Math.abs(dx) > 95) {
+            e.state = 'boss_super';
+            e.attackWindup = 0.48;
+            e.stateTimer = 0.92;
+            spawnPopup('! 能量彈幕', e.x, e.z - 122, '#c084fc', 14);
+            activeAttackers++;
+            continue;
+          }
+        }
+        if (e.def.kind === 'ranged' && Math.abs(dx) < 330 && Math.abs(dx) > 110 && Math.abs(dz) < 28) {
+          e.state = 'attack';
+          e.attackKind = 'ranged';
+          e.attackWindup = 0.36;
+          e.stateTimer = 0.68;
+          e.hasDealtHit = false;
+          activeAttackers++;
+        } else if (Math.abs(dx) < (e.def.isBoss ? 92 : 70) && Math.abs(dz) < 26) {
+          e.state = 'attack';
+          e.attackKind = 'melee';
+          e.attackWindup = e.def.kind === 'fast' ? 0.22 : (e.def.isBoss ? 0.34 : 0.30);
+          e.stateTimer = 0.62;
+          e.hasDealtHit = false;
+          activeAttackers++;
+        }
+      }
+    }
+  }
+
+  function checkBowlingCollision(thrown) {
+    if (!thrown.bowling || Math.abs(thrown.vx) < 160) return;
+    for (const other of game.enemies) {
+      if (other === thrown || other.dead || other.state === 'knockdown') continue;
+      if (Math.abs(other.x - thrown.x) < 46 && Math.abs(other.z - thrown.z) < 28) {
+        damageEnemy(other, 18, Math.sign(thrown.vx) * 260, 220, true, false, true);
+      }
+    }
+  }
+
+  function updateProps(dt) {
+    for (const pr of game.props) {
+      if (pr.shake > 0) pr.shake = Math.max(0, pr.shake - dt);
+    }
+  }
+
+  function updatePickups(dt) {
+    const p = game.player;
+    for (let i = game.pickups.length - 1; i >= 0; i--) {
+      const it = game.pickups[i];
+      it.life -= dt;
+      it.bob += dt * 4;
+      if (it.y > 0 || it.vy !== 0) {
+        it.vy -= GRAVITY * dt;
+        it.y += it.vy * dt;
+        it.x += it.vx * dt;
+        if (it.y <= 0) {
+          it.y = 0;
+          it.vy = Math.abs(it.vy) > 120 ? -it.vy * 0.3 : 0;
+          it.vx *= 0.5;
+        }
+      }
+      // Auto collect food / stars / coins on walkover
+      const isWeapon = it.type === 'item_weapon_bat' || it.type === 'item_weapon_pipe';
+      if (!isWeapon && it.y <= 6 && Math.abs(it.x - p.x) < 42 && Math.abs(it.z - p.z) < 28) {
+        if (it.type === 'item_hp_meal') {
+          p.hp = Math.min(p.maxHp, p.hp + 55);
+          audio.sfx('heal');
+          spawnPopup('+55 HP 烤大雞腿!', p.x, p.z - 86, '#4ade80', 16);
+          spawnParticles(p.x, p.z, 34, '#4ade80', 14, 180);
+        } else if (it.type === 'item_hp_drink') {
+          p.hp = Math.min(p.maxHp, p.hp + 25);
+          p.sp = Math.min(p.maxSp, p.sp + 15);
+          audio.sfx('heal');
+          spawnPopup('+25 HP 珍珠奶茶!', p.x, p.z - 86, '#67e8f9', 15);
+        } else if (it.type === 'item_energy_star') {
+          p.sp = Math.min(p.maxSp, p.sp + 50);
+          audio.sfx('pickup');
+          spawnPopup('+50 SP 星光徽章!', p.x, p.z - 86, '#facc15', 16);
+        } else {
+          addScore(500, p.x, p.z, 30);
+          audio.sfx('pickup');
+        }
+        game.pickups.splice(i, 1);
+        continue;
+      }
+      if (it.life <= 0) game.pickups.splice(i, 1);
+    }
+  }
+
+  function updateProjectiles(dt) {
+    const p = game.player;
+    for (let i = game.projectiles.length - 1; i >= 0; i--) {
+      const pr = game.projectiles[i];
+      pr.life -= dt;
+      pr.x += pr.vx * dt;
+      pr.spin += dt * 16;
+
+      if (pr.owner === 'player') {
+        let hit = false;
+        for (const e of game.enemies) {
+          if (e.dead) continue;
+          if (Math.abs(e.x - pr.x) < 42 && Math.abs(e.z - pr.z) < 28) {
+            damageEnemy(e, pr.dmg, Math.sign(pr.vx) * 320, 230, true, true, true);
+            hit = true;
+            break;
+          }
+        }
+        if (hit) { game.projectiles.splice(i, 1); continue; }
+      } else {
+        if (Math.abs(p.x - pr.x) < 34 && Math.abs(p.z - pr.z) < 26 && p.y < 52) {
+          damagePlayer(pr.dmg, pr.x, pr.kind !== 'ink_ball');
+          game.projectiles.splice(i, 1);
+          continue;
+        }
+      }
+
+      if (pr.life <= 0 || pr.x < game.camX - 80 || pr.x > game.camX + W + 80) {
+        game.projectiles.splice(i, 1);
+      }
+    }
+  }
+
+  function updateParticlesAndPopups(dt) {
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const pt = game.particles[i];
+      pt.life -= dt;
+      if (pt.kind !== 'spark') {
+        pt.vy -= GRAVITY * 0.65 * dt;
+        pt.x += pt.vx * dt;
+        pt.z += pt.vz * dt;
+        pt.y = Math.max(0, pt.y + pt.vy * dt);
+      }
+      if (pt.life <= 0) game.particles.splice(i, 1);
+    }
+    for (let i = game.popups.length - 1; i >= 0; i--) {
+      const pp = game.popups[i];
+      pp.life -= dt;
+      pp.y += pp.vy * dt;
+      pp.vy *= 0.94;
+      if (pp.life <= 0) game.popups.splice(i, 1);
+    }
+  }
+
+  function updateCameraAndZones() {
+    const st = STAGES[game.stageIdx];
+    const p = game.player;
+
+    if (game.activeZoneIdx === -1) {
+      // Follow player smoothly forward (classic beat-em-up right-scroll)
+      const desiredCam = clamp(p.x - W * 0.36, game.camX, st.length - W);
+      game.camX += (desiredCam - game.camX) * 0.14;
+
+      // Trigger next uncleared encounter zone
+      for (let zi = 0; zi < st.zones.length; zi++) {
+        if (game.zoneClearedFlags[zi]) continue;
+        const z = st.zones[zi];
+        if (game.camX >= z.lockX - 8) {
+          game.camX = z.lockX;
+          game.lockMinX = z.lockX;
+          game.lockMaxX = z.lockX + W;
+          game.activeZoneIdx = zi;
+          game.zoneWaveIdx = 0;
+          if (z.bossZone) {
+            game.warningTimer = 2.4;
+            audio.sfx('warning');
+            audio.startBgm('boss');
+          }
+          spawnWave(z.waves[0], z.lockX);
+          break;
+        }
+      }
+    } else {
+      // Combat Zone active: check if all enemies defeated
+      const alive = game.enemies.some(e => !e.dead);
+      if (!alive && game.enemies.length === 0) {
+        const z = st.zones[game.activeZoneIdx];
+        if (game.zoneWaveIdx + 1 < z.waves.length) {
+          game.zoneWaveIdx++;
+          spawnWave(z.waves[game.zoneWaveIdx], z.lockX);
+        } else {
+          // Zone cleared!
+          game.zoneClearedFlags[game.activeZoneIdx] = true;
+          const wasBoss = !!z.bossZone;
+          game.activeZoneIdx = -1;
+          game.lockMaxX = st.length;
+          if (wasBoss) {
+            // Stage clear!
+            const timeBonus = game.stageTimer * 50;
+            addScore(1500 + timeBonus);
+            game.screen = 'stageclear';
+            game.bannerTimer = 4.2;
+            audio.stopBgm();
+            audio.sfx('clear');
+          } else {
+            game.goArrowTimer = 3.2;
+            audio.sfx('go');
+          }
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 8. 16-BIT HD ARCADE RENDERER (Stages, Characters, Enemies, Bosses, HUD)
+  // =========================================================================
+  function render() {
+    ctx.save();
+    if (game.shakeTime > 0) {
+      const sx = (Math.random() - 0.5) * game.shakeMag * 2;
+      const sy = (Math.random() - 0.5) * game.shakeMag * 2;
+      ctx.translate(sx, sy);
+    }
+
+    if (game.screen === 'title') {
+      drawTitleScreen();
+      ctx.restore();
+      return;
+    }
+    if (game.screen === 'select') {
+      drawHeroSelectScreen();
+      ctx.restore();
+      return;
+    }
+
+    // 1. Background & 2.5D Parallax Scenery
+    drawStageBackground(STAGES[game.stageIdx], game.camX);
+
+    // Super move dark dramatic tint
+    if (game.superFlash > 0) {
+      ctx.fillStyle = `rgba(6, 10, 26, ${Math.min(0.75, game.superFlash * 0.9)})`;
+      ctx.fillRect(0, 0, W, H);
+      drawSuperRays();
+    }
+
+    // 2. Depth-Sorted World Entities (Painter's Algorithm by Z!)
+    const drawList = [];
+    for (const pr of game.props) {
+      if (!pr.broken) drawList.push({ z: pr.z, draw: () => drawProp(pr) });
+    }
+    for (const it of game.pickups) {
+      drawList.push({ z: it.z, draw: () => drawPickup(it) });
+    }
+    for (const e of game.enemies) {
+      drawList.push({ z: e.z, draw: () => drawEnemy(e) });
+    }
+    if (game.player) {
+      drawList.push({ z: game.player.z, draw: () => drawPlayer(game.player) });
+    }
+    for (const pj of game.projectiles) {
+      drawList.push({ z: pj.z, draw: () => drawProjectile(pj) });
+    }
+    for (const pt of game.particles) {
+      drawList.push({ z: pt.z + 2, draw: () => drawParticle(pt) });
+    }
+    drawList.sort((a, b) => a.z - b.z);
+    for (const item of drawList) item.draw();
+
+    // 3. Foreground fast-parallax subtle silhouettes
+    drawForegroundParallax(STAGES[game.stageIdx], game.camX);
+
+    // 4. Floating damage popups
+    for (const pp of game.popups) {
+      const sx = pp.x - game.camX;
+      ctx.save();
+      ctx.globalAlpha = clamp(pp.life / pp.maxLife, 0, 1);
+      ctx.font = `900 ${pp.size}px "DotGothic16", "Noto Sans TC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#000';
+      ctx.strokeText(pp.text, sx, pp.y);
+      ctx.fillStyle = pp.color;
+      ctx.fillText(pp.text, sx, pp.y);
+      ctx.restore();
+    }
+
+    // 5. Arcade HUD
+    drawHUD();
+
+    // 6. Overlays (Paused / Stage Clear / Victory / Game Over)
+    if (game.screen === 'paused') drawCenterOverlay('暫停 PAUSED', '按 P 或 Enter 繼續戰鬥');
+    if (game.screen === 'stageclear') drawStageClearOverlay();
+    if (game.screen === 'victory') drawEndOverlay(true);
+    if (game.screen === 'gameover') drawEndOverlay(false);
+
+    ctx.restore();
+  }
+
+  // --- Parallax Stage Art (Honoring starfish-style-ref.png, 6-Layer 2.5D & Specialty Buildings) ---
+  function drawSeamlessBgLayer(img, camX, parallax, drawY, drawH, alpha = 1) {
+    if (!img || !img.width || !img.height) return;
+    const drawW = Math.max(W, Math.round(drawH * (img.width / img.height)));
+    let off = -((camX * parallax) % drawW);
+    if (off > 0) off -= drawW;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (let x = off; x < W + drawW; x += drawW) {
+      ctx.drawImage(img, x, drawY, drawW, drawH);
+    }
+    ctx.restore();
+  }
+
+  function drawSpecialtyBuildingInGame(style, x, groundY, scale = 1, label = '') {
+    ctx.save();
+    ctx.translate(x, groundY);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 2.5;
+    if (style === 'gate') {
+      ctx.fillStyle = '#c2410c';
+      ctx.fillRect(-108, -110, 30, 110); ctx.strokeRect(-108, -110, 30, 110);
+      ctx.fillRect(78, -110, 30, 110); ctx.strokeRect(78, -110, 30, 110);
+      ctx.fillStyle = '#f5f0e1';
+      ctx.beginPath(); ctx.moveTo(-116, -108); ctx.lineTo(-116, -134); ctx.quadraticCurveTo(0, -160, 116, -134); ctx.lineTo(116, -108); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(0, -128, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', 0, -123);
+    } else if (style === 'classroom') {
+      ctx.fillStyle = '#9a3412'; ctx.fillRect(-98, -124, 196, 124); ctx.strokeRect(-98, -124, 196, 124);
+      ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.moveTo(-108, -122); ctx.lineTo(0, -150); ctx.lineTo(108, -122); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(-96, -68, 192, 9);
+      ctx.fillStyle = '#7dd3fc';
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { ctx.fillRect(-80 + c * 44, -108 + r * 52, 26, 30); ctx.strokeRect(-80 + c * 44, -108 + r * 52, 26, 30); }
+    } else if (style === 'temple') {
+      ctx.fillStyle = '#b91c1c'; ctx.fillRect(-84, -96, 168, 96); ctx.strokeRect(-84, -96, 168, 96);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.moveTo(-114, -96); ctx.quadraticCurveTo(-80, -108, -68, -130); ctx.lineTo(68, -130); ctx.quadraticCurveTo(80, -108, 114, -96); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-58, -136, 116, 8); ctx.strokeRect(-58, -136, 116, 8);
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(-26, -66, 52, 66);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-62, -78, 9, 0, Math.PI * 2); ctx.arc(62, -78, 9, 0, Math.PI * 2); ctx.fill();
+    } else if (style === 'breakfast' || style === 'mart' || style === 'shophouse') {
+      ctx.fillStyle = style === 'mart' ? '#e2e8f0' : (style === 'shophouse' ? '#312e81' : '#fef3c7');
+      ctx.fillRect(-88, -112, 176, 112); ctx.strokeRect(-88, -112, 176, 112);
+      if (style === 'mart') {
+        ctx.fillStyle = '#f97316'; ctx.fillRect(-88, -112, 176, 12);
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(-88, -100, 176, 10);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(-88, -90, 176, 8);
+      } else {
+        for (let s = 0; s < 8; s++) { ctx.fillStyle = s % 2 === 0 ? '#ef4444' : '#f8fafc'; ctx.fillRect(-88 + s * 22, -88, 22, 18); }
+      }
+      ctx.fillStyle = style === 'shophouse' ? '#0ea5e9' : '#bae6fd';
+      ctx.fillRect(-72, -62, 92, 48); ctx.strokeRect(-72, -62, 92, 48);
+      ctx.fillStyle = '#334155'; ctx.fillRect(30, -62, 42, 62); ctx.strokeRect(30, -62, 42, 62);
+    } else if (style === 'arcade') {
+      ctx.fillStyle = '#1e1b4b'; ctx.fillRect(-94, -126, 188, 126); ctx.strokeRect(-94, -126, 188, 126);
+      ctx.fillStyle = '#db2777'; ctx.fillRect(-78, -114, 156, 30); ctx.strokeRect(-78, -114, 156, 30);
+      ctx.fillStyle = '#38bdf8'; ctx.font = '900 14px monospace'; ctx.textAlign = 'center'; ctx.fillText('ARCADE 24H', 0, -94);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-68, -70, 136, 70); ctx.strokeRect(-68, -70, 136, 70);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-52, -46, 22, 34); ctx.fillStyle = '#22d3ee'; ctx.fillRect(-10, -46, 22, 34); ctx.fillStyle = '#f43f5e'; ctx.fillRect(32, -46, 22, 34);
+    } else if (style === 'hospital') {
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(-96, -122, 192, 122); ctx.strokeRect(-96, -122, 192, 122);
+      ctx.fillStyle = '#0d9488'; ctx.fillRect(-96, -122, 192, 18);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(-8, -98, 16, 36); ctx.fillRect(-18, -88, 36, 16);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-34, -52, 68, 52); ctx.strokeRect(-34, -52, 68, 52);
+    } else if (style === 'station') {
+      ctx.fillStyle = '#78350f'; ctx.fillRect(-96, -92, 192, 92); ctx.strokeRect(-96, -92, 192, 92);
+      ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.moveTo(-108, -92); ctx.lineTo(0, -134); ctx.lineTo(108, -92); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(0, -108, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(-76, -54, 152, 10);
+    } else if (style === 'dojo') {
+      ctx.fillStyle = '#451a03'; ctx.fillRect(-94, -106, 188, 106); ctx.strokeRect(-94, -106, 188, 106);
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(-116, -104); ctx.lineTo(-82, -138); ctx.lineTo(82, -138); ctx.lineTo(116, -104); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(-66, -96, 16, 48); ctx.fillRect(50, -96, 16, 48);
+      ctx.fillStyle = '#fef3c7'; ctx.fillRect(-26, -68, 52, 68); ctx.strokeRect(-26, -68, 52, 68);
+    } else if (style === 'lighthouse') {
+      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-22, -148); ctx.lineTo(22, -148); ctx.lineTo(34, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(-28, -44, 56, 22); ctx.fillRect(-24, -100, 48, 22);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-18, -168, 36, 20); ctx.strokeRect(-18, -168, 36, 20);
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(-24, -168); ctx.lineTo(0, -186); ctx.lineTo(24, -168); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (style === 'factory') {
+      ctx.fillStyle = '#475569'; ctx.fillRect(-98, -110, 196, 110); ctx.strokeRect(-98, -110, 196, 110);
+      ctx.fillStyle = '#334155'; ctx.fillRect(-74, -158, 22, 48); ctx.strokeRect(-74, -158, 22, 48); ctx.fillRect(-38, -150, 22, 40); ctx.strokeRect(-38, -150, 22, 40);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(26, -86, 44, 24); ctx.strokeRect(26, -86, 44, 24);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-88, -24, 176, 10);
+    } else if (style === 'pavilion') {
+      ctx.fillStyle = '#78350f'; ctx.fillRect(-58, -76, 12, 76); ctx.fillRect(46, -76, 12, 76);
+      ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.moveTo(-82, -74); ctx.lineTo(0, -118); ctx.lineTo(82, -74); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-44, -22, 88, 12); ctx.strokeRect(-44, -22, 88, 12);
+    } else {
+      ctx.fillStyle = '#312e81'; ctx.fillRect(-96, -124, 192, 124); ctx.strokeRect(-96, -124, 192, 124);
+      ctx.fillStyle = '#4c1d95'; ctx.fillRect(-108, -152, 34, 152); ctx.strokeRect(-108, -152, 34, 152); ctx.fillRect(74, -152, 34, 152); ctx.strokeRect(74, -152, 34, 152);
+      ctx.fillStyle = '#a855f7';
+      ctx.beginPath(); ctx.moveTo(-114, -152); ctx.lineTo(-91, -184); ctx.lineTo(-68, -152); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(68, -152); ctx.lineTo(91, -184); ctx.lineTo(114, -152); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#090d16'; ctx.fillRect(-30, -64, 60, 64);
+    }
+    if (label) {
+      ctx.fillStyle = 'rgba(11,14,20,0.82)'; ctx.fillRect(-52, -16, 104, 16);
+      ctx.fillStyle = '#fef08a'; ctx.font = '700 10px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(label.slice(0, 8), 0, -4);
+    }
+    ctx.restore();
+  }
+
+  function drawPlacedBuildingsForStage(st, camX) {
+    const sc = customStageScenes[st.id];
+    if (!sc || !Array.isArray(sc.buildings) || !sc.buildings.length) return;
+    if (sc.layersVisible && sc.layersVisible.midground === false) return;
+    for (const b of sc.buildings) {
+      const p = b.parallax || 0.78;
+      const sx = (b.x || 0) - camX * p;
+      if (sx < -320 || sx > W + 320) continue;
+      const bScale = b.scale || 1.0;
+      const customSpr = assetStore.get('prop:' + b.buildingId) || assetStore.get('prop:' + b.buildingId + '_main');
+      if (customSpr && customSpr.img) {
+        const dw = 260 * bScale, dh = 195 * bScale;
+        ctx.drawImage(customSpr.img, sx - dw / 2, 318 - dh, dw, dh);
+      } else {
+        const meta = customBuildingStyles[b.buildingId] || { style: 'gate', name: '' };
+        drawSpecialtyBuildingInGame(meta.style, sx, 318, bScale * 1.15, meta.name);
+      }
+    }
+  }
+
+  function drawStageBackground(st, camX) {
+    const sc = customStageScenes[st.id];
+    const vis = (sc && sc.layersVisible) || { sky: true, farground: true, midground: true, road: true, foreground: true, lighting: true };
+    const skySpr = assetStore.get('background:' + st.id + '_sky');
+    const farSpr = assetStore.get('background:' + st.id + '_farground');
+    const midSpr = assetStore.get('background:' + st.id + '_midground');
+    const roadSpr = assetStore.get('background:' + st.id + '_road');
+    const hasLayerSprites = Boolean(skySpr || farSpr || midSpr || roadSpr);
+
+    // Check legacy single full-stage background override (only if no individual 6-layer PNGs uploaded)
+    const customBg = !hasLayerSprites && (assetStore.get('background:' + st.id) || assetStore.get('background:' + st.id + '_full'));
+    if (customBg && customBg.img) {
+      const scrollRatio = (customBg.img.width > W) ? (camX / Math.max(1, st.length - W)) : 0;
+      const sx = scrollRatio * Math.max(0, customBg.img.width - W);
+      ctx.drawImage(customBg.img, sx, 0, Math.min(W, customBg.img.width), customBg.img.height, 0, 0, W, H);
+      drawPlacedBuildingsForStage(st, camX);
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fillRect(0, Z_MIN - 14, W, 3);
+      return;
+    }
+
+    if (st.theme === 'school') {
+      // 1. Sky (0.08x)
+      if (vis.sky !== false) {
+        if (skySpr && skySpr.img) {
+          drawSeamlessBgLayer(skySpr.img, camX, 0.08, 0, 320);
+        } else {
+          const sky = ctx.createLinearGradient(0, 0, 0, 290);
+          sky.addColorStop(0, '#38bdf8');
+          sky.addColorStop(0.55, '#bae6fd');
+          sky.addColorStop(1, '#fef9c3');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, W, 315);
+          const cOff = -(camX * 0.12) % 360;
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          for (let x = cOff - 120; x < W + 200; x += 260) {
+            drawCloud(x, 62, 1.0);
+            drawCloud(x + 135, 96, 0.72);
+          }
+        }
+      }
+      // 2. Farground (0.22x)
+      if (vis.farground !== false) {
+        if (farSpr && farSpr.img) {
+          drawSeamlessBgLayer(farSpr.img, camX, 0.22, 0, 325);
+        } else {
+          const mOff = -(camX * 0.22) % 420;
+          ctx.fillStyle = '#6ee7b7';
+          ctx.beginPath();
+          ctx.moveTo(0, 295);
+          for (let x = mOff - 200; x < W + 420; x += 210) {
+            ctx.lineTo(x + 105, 168);
+            ctx.lineTo(x + 210, 250);
+          }
+          ctx.lineTo(W, 295);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      // 3. Midground & Specialty Buildings (0.55x - 1.0x)
+      if (vis.midground !== false) {
+        if (midSpr && midSpr.img) {
+          drawSeamlessBgLayer(midSpr.img, camX, 0.55, 0, 325);
+        } else {
+          const bOff = -(camX * 0.55);
+          for (let i = 0; i < 6; i++) {
+            const bx = bOff + i * 380;
+            if (bx + 360 < -40 || bx > W + 40) continue;
+            drawSchoolBuilding(bx, 118);
+          }
+          drawSchoolWallAndGate(camX);
+        }
+        drawPlacedBuildingsForStage(st, camX);
+      }
+      // 4. 2.5D Walkable Ground / Road (1.0x)
+      if (vis.road !== false) {
+        if (roadSpr && roadSpr.img) {
+          drawSeamlessBgLayer(roadSpr.img, camX, 1.0, 312, H - 312);
+        } else {
+          drawWalkableRoad(camX, '#d6d3d1', '#a8a29e', '#64748b', true);
+        }
+      }
+    } else if (st.theme === 'street') {
+      if (vis.sky !== false) {
+        if (skySpr && skySpr.img) {
+          drawSeamlessBgLayer(skySpr.img, camX, 0.08, 0, 320);
+        } else {
+          const sky = ctx.createLinearGradient(0, 0, 0, 290);
+          sky.addColorStop(0, '#311042');
+          sky.addColorStop(0.45, '#be185d');
+          sky.addColorStop(0.78, '#f97316');
+          sky.addColorStop(1, '#fde047');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, W, 315);
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(760 - camX * 0.04, 155, 58, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (vis.farground !== false) {
+        if (farSpr && farSpr.img) {
+          drawSeamlessBgLayer(farSpr.img, camX, 0.22, 0, 325);
+        } else {
+          const sOff = -(camX * 0.25) % 240;
+          ctx.fillStyle = '#3b1548';
+          for (let x = sOff - 120; x < W + 240; x += 120) {
+            ctx.fillRect(x, 150, 56, 150);
+            ctx.fillRect(x + 62, 182, 48, 120);
+          }
+        }
+      }
+      if (vis.midground !== false) {
+        if (midSpr && midSpr.img) {
+          drawSeamlessBgLayer(midSpr.img, camX, 0.55, 0, 325);
+        } else {
+          drawStreetStorefronts(camX);
+        }
+        drawPlacedBuildingsForStage(st, camX);
+      }
+      if (vis.road !== false) {
+        if (roadSpr && roadSpr.img) {
+          drawSeamlessBgLayer(roadSpr.img, camX, 1.0, 312, H - 312);
+        } else {
+          drawWalkableRoad(camX, '#94a3b8', '#64748b', '#334155', false);
+        }
+      }
+    } else {
+      if (vis.sky !== false) {
+        if (skySpr && skySpr.img) {
+          drawSeamlessBgLayer(skySpr.img, camX, 0.08, 0, 320);
+        } else {
+          const bg = ctx.createLinearGradient(0, 0, 0, 315);
+          bg.addColorStop(0, '#0f172a');
+          bg.addColorStop(0.4, '#134e4a');
+          bg.addColorStop(1, '#115e59');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, 315);
+        }
+      }
+      if (vis.farground !== false && farSpr && farSpr.img) {
+        drawSeamlessBgLayer(farSpr.img, camX, 0.22, 0, 325);
+      }
+      if (vis.midground !== false) {
+        if (midSpr && midSpr.img) {
+          drawSeamlessBgLayer(midSpr.img, camX, 0.55, 0, 325);
+        } else {
+          drawCorridorWall(camX);
+        }
+        drawPlacedBuildingsForStage(st, camX);
+      }
+      if (vis.road !== false) {
+        if (roadSpr && roadSpr.img) {
+          drawSeamlessBgLayer(roadSpr.img, camX, 1.0, 312, H - 312);
+        } else {
+          drawWalkableRoad(camX, '#99f6e4', '#5eead4', '#0f766e', false, true);
+        }
+      }
+    }
+  }
+
+  function drawCloud(x, y, s) {
+    ctx.beginPath();
+    ctx.arc(x, y, 22 * s, 0, Math.PI * 2);
+    ctx.arc(x + 22 * s, y - 8 * s, 26 * s, 0, Math.PI * 2);
+    ctx.arc(x + 48 * s, y, 20 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawSchoolBuilding(x, y) {
+    // 2-story red brick classroom building
+    ctx.fillStyle = '#9a3412';
+    ctx.fillRect(x, y + 26, 260, 156);
+    ctx.strokeStyle = '#1c1917';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y + 26, 260, 156);
+    // Green terracotta roof
+    ctx.fillStyle = '#15803d';
+    ctx.beginPath();
+    ctx.moveTo(x - 10, y + 30);
+    ctx.lineTo(x + 130, y);
+    ctx.lineTo(x + 270, y + 30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // White balcony stripe
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(x + 2, y + 98, 256, 12);
+    // Arched windows
+    ctx.fillStyle = '#7dd3fc';
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 5; col++) {
+        ctx.fillRect(x + 22 + col * 48, y + 46 + row * 68, 28, 36);
+        ctx.strokeRect(x + 22 + col * 48, y + 46 + row * 68, 28, 36);
+      }
+    }
+  }
+
+  function drawSchoolWallAndGate(camX) {
+    const startX = -camX;
+    // Continuous wall + wrought-iron fence
+    ctx.fillStyle = '#e7e5e4';
+    ctx.fillRect(0, 240, W, 74);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(0, 296, W, 20);
+    ctx.strokeStyle = '#1c1917';
+    ctx.lineWidth = 2;
+
+    // Iron fence segments
+    const fStart = Math.floor(camX / 160) * 160;
+    for (let wx = fStart; wx < camX + W + 160; wx += 160) {
+      const sx = wx - camX;
+      // Skip gate area (x: 240..680)
+      if (wx > 200 && wx < 660) continue;
+      // Brick pillar
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(sx, 208, 28, 108);
+      ctx.strokeRect(sx, 208, 28, 108);
+      // Iron bars
+      ctx.fillStyle = '#1e293b';
+      for (let b = 0; b < 7; b++) ctx.fillRect(sx + 38 + b * 17, 212, 4, 56);
+      ctx.fillRect(sx + 28, 218, 132, 4);
+      ctx.fillRect(sx + 28, 254, 132, 4);
+      // Lush bushes behind fence
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.arc(sx + 70, 296, 28, Math.PI, 0);
+      ctx.arc(sx + 115, 296, 30, Math.PI, 0);
+      ctx.fill();
+    }
+
+    // Iconic 海星國小 Archway Gate at world x = 460!
+    const gx = 460 - camX;
+    if (gx > -320 && gx < W + 320) {
+      // Open courtyard behind gate
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillRect(gx - 150, 120, 300, 195);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(gx - 150, 260, 300, 56);
+      // Left & Right Red Brick Gate Pillars
+      ctx.fillStyle = '#c2410c';
+      ctx.fillRect(gx - 196, 128, 54, 188);
+      ctx.fillRect(gx + 142, 128, 54, 188);
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(gx - 196, 128, 54, 188);
+      ctx.strokeRect(gx + 142, 128, 54, 188);
+      // Vertical black school plaques on pillars
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(gx - 182, 168, 26, 94);
+      ctx.fillRect(gx + 156, 168, 26, 94);
+      // Top Stone Archway Beam
+      ctx.fillStyle = '#f5f0e1';
+      ctx.beginPath();
+      ctx.moveTo(gx - 210, 132);
+      ctx.lineTo(gx - 210, 88);
+      ctx.quadraticCurveTo(gx, 42, gx + 210, 88);
+      ctx.lineTo(gx + 210, 132);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Golden Starfish Emblem & Text
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.arc(gx, 92, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 22px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★', gx, 100);
+      ctx.font = '900 26px "Noto Sans TC", sans-serif';
+      ctx.lineWidth = 4;
+      ctx.strokeText('海 星     國 小', gx, 102);
+      ctx.fillText('海 星     國 小', gx, 102);
+      ctx.font = '700 11px monospace';
+      ctx.fillStyle = '#92400e';
+      ctx.fillText('Stella Maris Elementary School', gx, 122);
+      // Open ornate dark wrought-iron gates
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(gx - 140, 178, 88, 134);
+      ctx.strokeRect(gx + 52, 178, 88, 134);
+      for (let k = 1; k < 5; k++) {
+        ctx.beginPath();
+        ctx.moveTo(gx - 140 + k * 18, 178); ctx.lineTo(gx - 140 + k * 18, 312);
+        ctx.moveTo(gx + 52 + k * 18, 178); ctx.lineTo(gx + 52 + k * 18, 312);
+        ctx.stroke();
+      }
+    }
+
+    // Lush camphor trees along the campus (keep school archway gate clear!)
+    for (let tx = 80; tx < 2600; tx += 480) {
+      if (tx > 200 && tx < 740) continue;
+      const sx = tx - camX;
+      if (sx < -120 || sx > W + 120) continue;
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(sx - 16, 170, 32, 146);
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.arc(sx, 142, 68, 0, Math.PI * 2);
+      ctx.arc(sx - 44, 162, 46, 0, Math.PI * 2);
+      ctx.arc(sx + 48, 162, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(sx - 12, 126, 40, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawStreetStorefronts(camX) {
+    const shops = [
+      { label: '海星早餐店', color: '#dc2626', accent: '#fef08a', awning: '#ef4444' },
+      { label: '24H 超商', color: '#0ea5e9', accent: '#4ade80', awning: '#f97316' },
+      { label: '鐵拳電玩城', color: '#7c3aed', accent: '#f472b6', awning: '#ec4899', neon: true },
+      { label: '阿婆麵攤', color: '#b45309', accent: '#fde047', awning: '#dc2626' }
+    ];
+    const startIdx = Math.max(0, Math.floor(camX / 340) - 1);
+    for (let i = startIdx; i < startIdx + 5; i++) {
+      const sx = i * 340 - camX;
+      const sh = shops[i % shops.length];
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fillRect(sx + 6, 98, 326, 218);
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(sx + 6, 98, 326, 218);
+      // Signboard
+      ctx.fillStyle = sh.color;
+      ctx.fillRect(sx + 24, 114, 290, 44);
+      ctx.strokeRect(sx + 24, 114, 290, 44);
+      ctx.fillStyle = sh.accent;
+      ctx.font = '900 22px "DotGothic16", "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sh.label, sx + 169, 144);
+      // Striped awning
+      for (let s = 0; s < 10; s++) {
+        ctx.fillStyle = s % 2 === 0 ? sh.awning : '#f8fafc';
+        ctx.fillRect(sx + 16 + s * 30, 166, 30, 26);
+      }
+      // Illuminated shop window
+      ctx.fillStyle = sh.neon ? '#312e81' : '#fef3c7';
+      ctx.fillRect(sx + 32, 204, 180, 96);
+      ctx.strokeRect(sx + 32, 204, 180, 96);
+      // Door
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(sx + 230, 204, 68, 110);
+      ctx.strokeRect(sx + 230, 204, 68, 110);
+      // Glowing red lanterns
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(sx + 26, 202, 10, 0, Math.PI * 2);
+      ctx.arc(sx + 312, 202, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawCorridorWall(camX) {
+    const startIdx = Math.max(0, Math.floor(camX / 260) - 1);
+    for (let i = startIdx; i < startIdx + 6; i++) {
+      const sx = i * 260 - camX;
+      // Cream upper wall & teal lower tile
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(sx, 0, 260, 195);
+      ctx.fillStyle = '#0f766e';
+      ctx.fillRect(sx, 195, 260, 122);
+      ctx.fillStyle = '#14b8a6';
+      ctx.fillRect(sx, 192, 260, 6);
+      // Overhead lamp & light cone
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(sx + 114, 24, 32, 12);
+      const cone = ctx.createLinearGradient(sx + 130, 36, sx + 130, 320);
+      cone.addColorStop(0, 'rgba(254, 240, 138, 0.25)');
+      cone.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(sx + 112, 36);
+      ctx.lineTo(sx + 210, 320);
+      ctx.lineTo(sx + 50, 320);
+      ctx.lineTo(sx + 148, 36);
+      ctx.closePath();
+      ctx.fill();
+      // Infirmary double door with red cross
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(sx + 78, 134, 104, 180);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(sx + 78, 134, 104, 180);
+      ctx.beginPath();
+      ctx.moveTo(sx + 130, 134); ctx.lineTo(sx + 130, 314);
+      ctx.stroke();
+      // Red Cross emblem
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(sx + 122, 168, 16, 44);
+      ctx.fillRect(sx + 108, 182, 44, 16);
+    }
+  }
+
+  function drawWalkableRoad(camX, sidewalkTop, curbCol, roadCol, hasLeaves = false, isTileFloor = false) {
+    // Upper sidewalk belt
+    ctx.fillStyle = sidewalkTop;
+    ctx.fillRect(0, 314, W, 62);
+    // Curb edge
+    ctx.fillStyle = curbCol;
+    ctx.fillRect(0, 374, W, 10);
+    // Main playable road
+    ctx.fillStyle = roadCol;
+    ctx.fillRect(0, 384, W, H - 384);
+
+    // Scrolling perspective floor lines
+    const tileW = 72;
+    const off = -(camX % tileW);
+    ctx.strokeStyle = isTileFloor ? 'rgba(15, 23, 42, 0.22)' : 'rgba(15, 23, 42, 0.16)';
+    ctx.lineWidth = 2;
+    for (let x = off - tileW; x < W + tileW; x += tileW) {
+      // Sidewalk seam
+      ctx.beginPath();
+      ctx.moveTo(x, 314);
+      ctx.lineTo(x - 16, 374);
+      ctx.stroke();
+      // Road dashed yellow center line or tile seams
+      if (isTileFloor) {
+        ctx.beginPath();
+        ctx.moveTo(x - 16, 384);
+        ctx.lineTo(x - 42, H);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.65)';
+        ctx.fillRect(x, 456, 38, 7);
+      }
+    }
+    if (hasLeaves) {
+      ctx.fillStyle = '#65a30d';
+      const lOff = -(camX % 180);
+      for (let x = lOff; x < W + 60; x += 180) {
+        ctx.fillRect(x + 22, 344, 8, 4);
+        ctx.fillRect(x + 114, 360, 7, 4);
+      }
+    }
+  }
+
+  function drawForegroundParallax(st, camX) {
+    const sc = customStageScenes[st.id] || {
+      lightingFx: st.theme === 'school' ? 'sunbeams' : (st.theme === 'street' ? 'sunset_glow' : 'spotlights'),
+      lightingIntensity: 0.55,
+      particles: st.theme === 'school' ? 'leaves' : (st.theme === 'street' ? 'dust' : 'fireflies'),
+      layersVisible: { foreground: true, lighting: true }
+    };
+    const vis = sc.layersVisible || { foreground: true, lighting: true };
+
+    // 5. Fast-parallax foreground (1.28x)
+    if (vis.foreground !== false) {
+      const fgSpr = assetStore.get('background:' + st.id + '_foreground');
+      if (fgSpr && fgSpr.img) {
+        drawSeamlessBgLayer(fgSpr.img, camX, 1.28, 0, H);
+      } else {
+        const fOff = -(camX * 1.25) % 420;
+        ctx.fillStyle = st.theme === 'corridor' ? 'rgba(2, 6, 23, 0.25)' : 'rgba(9, 13, 22, 0.35)';
+        for (let x = fOff - 120; x < W + 240; x += 420) {
+          ctx.beginPath();
+          ctx.arc(x, H + 12, 46, Math.PI, 0);
+          ctx.arc(x + 50, H + 18, 38, Math.PI, 0);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 6. Real-time 2.5D Volumetric Lighting FX & Custom Lighting Overlay
+    if (vis.lighting !== false) {
+      const intensity = clamp(sc.lightingIntensity != null ? sc.lightingIntensity : 0.55, 0, 1);
+      const lightSpr = assetStore.get('background:' + st.id + '_lighting');
+      if (lightSpr && lightSpr.img) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        drawSeamlessBgLayer(lightSpr.img, camX, 0.4, 0, H, Math.min(1, intensity * 1.1));
+        ctx.restore();
+      } else if (intensity > 0.02 && sc.lightingFx && sc.lightingFx !== 'none') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const t = game.time;
+        if (sc.lightingFx === 'sunbeams') {
+          for (let i = 0; i < 4; i++) {
+            const bx = ((i * 280 - camX * 0.16 + Math.sin(t * 0.7 + i) * 18) % (W + 260) + (W + 260)) % (W + 260) - 130;
+            const g = ctx.createLinearGradient(bx, 0, bx + 150, H * 0.85);
+            g.addColorStop(0, `rgba(254, 240, 138, ${(0.24 * intensity).toFixed(3)})`);
+            g.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(bx, 0); ctx.lineTo(bx + 86, 0); ctx.lineTo(bx + 230, H * 0.88); ctx.lineTo(bx + 115, H * 0.88);
+            ctx.closePath(); ctx.fill();
+          }
+        } else if (sc.lightingFx === 'sunset_glow') {
+          const rg = ctx.createRadialGradient(W * 0.76, H * 0.24, 14, W * 0.76, H * 0.24, 420);
+          rg.addColorStop(0, `rgba(253, 224, 71, ${(0.34 * intensity).toFixed(3)})`);
+          rg.addColorStop(0.55, `rgba(249, 115, 22, ${(0.18 * intensity).toFixed(3)})`);
+          rg.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, W, H);
+        } else if (sc.lightingFx === 'neon_rain') {
+          const cols = ['rgba(56,189,248,', 'rgba(236,72,153,', 'rgba(168,85,247,'];
+          for (let i = 0; i < 3; i++) {
+            const gx = ((i * 360 - camX * 0.35) % (W + 300) + (W + 300)) % (W + 300) - 80;
+            const rg = ctx.createRadialGradient(gx, 260, 10, gx, 380, 200);
+            rg.addColorStop(0, cols[i] + (0.28 * intensity).toFixed(3) + ')');
+            rg.addColorStop(1, cols[i] + '0)');
+            ctx.fillStyle = rg;
+            ctx.fillRect(0, 110, W, H - 110);
+          }
+        } else if (sc.lightingFx === 'spotlights') {
+          for (let i = 0; i < 3; i++) {
+            const sx = W * (0.22 + i * 0.28);
+            const sway = Math.sin(t * 1.1 + i * 2.1) * 70;
+            const g = ctx.createLinearGradient(sx, 0, sx + sway, H);
+            g.addColorStop(0, `rgba(103, 232, 249, ${(0.28 * intensity).toFixed(3)})`);
+            g.addColorStop(1, 'rgba(103, 232, 249, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(sx - 24, 0); ctx.lineTo(sx + 24, 0); ctx.lineTo(sx + sway + 145, H); ctx.lineTo(sx + sway - 145, H);
+            ctx.closePath(); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Ambient 2.5D Environmental Particles (leaves / sakura / dust / rain / fireflies)
+      if (sc.particles && sc.particles !== 'none') {
+        ctx.save();
+        const t = game.time;
+        const count = sc.particles === 'rain' ? 42 : 18;
+        for (let i = 0; i < count; i++) {
+          const seed = i * 97.3;
+          if (sc.particles === 'rain') {
+            const rx = ((seed * 23 - t * 340 - camX * 0.8) % W + W) % W;
+            const ry = ((seed * 19 + t * 560) % H + H) % H;
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.38)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 7, ry + 18); ctx.stroke();
+          } else if (sc.particles === 'fireflies') {
+            const fx = ((seed * 31 + Math.sin(t + i) * 35 - camX * 0.4) % W + W) % W;
+            const fy = 140 + ((seed * 13 + Math.cos(t * 1.4 + i) * 28) % 310);
+            ctx.fillStyle = `rgba(190, 242, 100, ${(0.45 + 0.4 * Math.sin(t * 3 + i)).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
+          } else {
+            const px = ((seed * 37 - t * 44 - camX * 0.55 + Math.sin(t * 1.6 + i) * 22) % W + W) % W;
+            const py = ((seed * 29 + t * 34) % (H - 40));
+            ctx.fillStyle = sc.particles === 'sakura' ? '#fbcfe8' : (sc.particles === 'dust' ? 'rgba(254,240,138,0.5)' : '#84cc16');
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(t * 1.8 + i);
+            ctx.fillRect(-4, -2, 8, 4);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawSuperRays() {
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(game.time * 2.4);
+    for (let i = 0; i < 12; i++) {
+      ctx.rotate(Math.PI / 6);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(250, 204, 21, 0.18)' : 'rgba(56, 189, 248, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(620, -28);
+      ctx.lineTo(620, 28);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.font = '900 42px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#090d16';
+    ctx.strokeText('⚡ ' + game.superName + ' ⚡', W / 2, 168);
+    ctx.fillStyle = '#facc15';
+    ctx.fillText('⚡ ' + game.superName + ' ⚡', W / 2, 168);
+    ctx.restore();
+  }
+
+  // --- Ground Shadow ---
+  function drawShadow(sx, z, y, rx = 28) {
+    const scale = clamp(1 - y / 280, 0.35, 1);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(sx, z + 2, rx * scale, rx * 0.32 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // --- Player Sprite (Custom Asset Hub Override OR 16-bit Pixel Procedural) ---
+  function drawPlayer(p) {
+    const sx = p.x - game.camX;
+    const sy = p.z - p.y;
+    drawShadow(sx, p.z, p.y, 26);
+
+    if (p.invuln > 0 && Math.floor(game.time * 18) % 2 === 0 && p.state !== 'sp' && p.state !== 'ult') return;
+
+    // Try custom sprite from starfish-game-assets / Engine Studio v2 first!
+    const v2Candidates = [];
+    if (p.state === 'attack' && p.attackData) {
+      if (p.attackData.name === 'dash_strike') v2Candidates.push('_dashHeavyAttack', '_dashLightAttack', '_heavyAttack', '_attack_heavy');
+      else if (p.attackData.heavy) v2Candidates.push('_heavyAttack', '_attack_heavy');
+      else v2Candidates.push('_lightAttack', '_attack_light');
+    } else if (p.state === 'sp') {
+      v2Candidates.push('_special');
+    } else if (p.state === 'ult') {
+      v2Candidates.push('_ultimate', '_special');
+    } else {
+      v2Candidates.push('_' + p.state);
+    }
+    v2Candidates.push('');
+    for (const suf of v2Candidates) {
+      const k = `player:${p.hero.id}${suf}`;
+      if (assetStore.drawSprite(ctx, k, sx, sy, 108, 114, p.facing < 0, p.animTime)) {
+        if (p.weapon) drawHeldWeapon(sx, sy, p.facing, p.weapon.type, p.state === 'attack');
+        return;
+      }
+    }
+
+    // High-Craft 16-bit Pixel Style Character Renderer (Bold 2% Black Outline!)
+    const pal = p.hero.palette;
+    const walkBob = (p.state === 'walk' || p.state === 'run') ? Math.sin(p.animTime * (p.state === 'run' ? 18 : 12)) : Math.sin(p.animTime * 4.5) * 0.35;
+    const stride = (p.state === 'walk' || p.state === 'run') ? Math.sin(p.animTime * (p.state === 'run' ? 18 : 12)) * 12 : 0;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (p.facing < 0) ctx.scale(-1, 1);
+
+    if (p.state === 'knockdown') {
+      ctx.translate(0, -16);
+      ctx.rotate(-Math.PI / 2.2);
+    } else if (p.state === 'sp') {
+      // Spinning hurricane aura!
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(0, -40, 74, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = pal.aura2;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(0, -40, 68, 18, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (Math.floor(p.animTime * 22) % 2 === 0) ctx.scale(-1, 1);
+    }
+
+    const lean = p.state === 'run' ? 0.16 : (p.state === 'hurt' ? -0.22 : (p.state === 'attack' ? 0.12 : 0));
+    ctx.rotate(lean);
+
+    const hitFlash = p.flashTimer > 0;
+    const outline = '#090d16';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = outline;
+
+    // Backpack (for Starfish heroine)
+    if (p.hero.id === 'hero_starfish') {
+      ctx.fillStyle = hitFlash ? '#fff' : pal.bag;
+      roundRect(ctx, -22, -62 + walkBob * 2, 16, 26, 4, true, true);
+    }
+
+    // Back leg
+    ctx.fillStyle = hitFlash ? '#fff' : pal.pants;
+    roundRect(ctx, -10 - stride * 0.6, -28, 11, 22, 3, true, true);
+    ctx.fillStyle = hitFlash ? '#fff' : pal.shoe;
+    roundRect(ctx, -11 - stride * 0.6, -9, 15, 9, 3, true, true);
+
+    // Front leg (or Kick!)
+    const kicking = p.state === 'attack' && p.attackData && (p.attackData.name === 'combo_4' || p.attackData.name === 'heavy_smash' || p.attackData.name === 'air_kick' || p.attackData.name === 'air_dive');
+    if (kicking) {
+      ctx.fillStyle = hitFlash ? '#fff' : pal.pants;
+      roundRect(ctx, 2, -36, 30, 12, 4, true, true);
+      ctx.fillStyle = hitFlash ? '#fff' : pal.shoe;
+      roundRect(ctx, 28, -38, 14, 14, 4, true, true);
+      // Kick motion arc!
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(8, -34, 46, -0.7, 0.55);
+      ctx.stroke();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 3;
+    } else {
+      ctx.fillStyle = hitFlash ? '#fff' : pal.pants;
+      roundRect(ctx, -2 + stride * 0.6, -28, 11, 22, 3, true, true);
+      ctx.fillStyle = hitFlash ? '#fff' : pal.shoe;
+      roundRect(ctx, -1 + stride * 0.6, -9, 16, 9, 3, true, true);
+    }
+
+    // Torso (Green track uniform / Denim vest / White lab coat)
+    ctx.fillStyle = hitFlash ? '#fff' : pal.top;
+    roundRect(ctx, -14, -64 + walkBob * 2, 28, 38, 6, true, true);
+    // White track stripe / collar detail
+    ctx.fillStyle = hitFlash ? '#fff' : pal.stripe;
+    ctx.fillRect(-4, -62 + walkBob * 2, 7, 34);
+
+    // Ponytail (behind head, sways dynamically!)
+    if (p.hero.id === 'hero_starfish') {
+      ctx.fillStyle = hitFlash ? '#fff' : pal.hair;
+      ctx.beginPath();
+      ctx.moveTo(-12, -82 + walkBob * 2);
+      ctx.quadraticCurveTo(-30 - stride * 0.5, -72, -24 - stride * 0.6, -50 + walkBob * 2);
+      ctx.quadraticCurveTo(-14, -60, -10, -76);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Light blue hair tie
+      ctx.fillStyle = pal.tie;
+      ctx.fillRect(-16, -84 + walkBob * 2, 7, 7);
+    }
+
+    // Head
+    ctx.fillStyle = hitFlash ? '#fff' : pal.skin;
+    ctx.beginPath();
+    ctx.arc(1, -78 + walkBob * 2, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Hair / Headband (keep bangs cleanly above eyes!)
+    ctx.fillStyle = hitFlash ? '#fff' : pal.hair;
+    ctx.beginPath();
+    ctx.arc(0, -84 + walkBob * 2, 16, Math.PI * 0.98, Math.PI * 2.02);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Side hair framing
+    ctx.fillRect(-15, -85 + walkBob * 2, 7, 13);
+    if (p.hero.id === 'hero_martial') {
+      // Red headband + flowing tail
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-15, -88 + walkBob * 2, 31, 6);
+      ctx.beginPath();
+      ctx.moveTo(-15, -86 + walkBob * 2);
+      ctx.lineTo(-30, -80 + walkBob * 3);
+      ctx.lineTo(-27, -74 + walkBob * 3);
+      ctx.lineTo(-14, -82 + walkBob * 2);
+      ctx.fill();
+    }
+    if (p.hero.id === 'hero_doctor') {
+      // Glasses & cyan headlight
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, -81 + walkBob * 2, 12, 7);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(6, -95 + walkBob * 2, 8, 6);
+    }
+
+    // Expressive Eye, Rosy Cheek & Smile/Shout
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(6, -80 + walkBob * 2, 4, 6);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(7.5, -79.5 + walkBob * 2, 2, 2);
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
+    ctx.fillRect(3, -73 + walkBob * 2, 4, 3);
+    if (p.state === 'attack' || p.state === 'sp') {
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(7, -71 + walkBob * 2, 6, 4);
+    } else {
+      ctx.fillStyle = '#9a3412';
+      ctx.fillRect(7, -70 + walkBob * 2, 5, 2);
+    }
+
+    // Front Arm / Punch / Guard / Grapple
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 3;
+    if (p.state === 'guard') {
+      ctx.fillStyle = pal.top;
+      roundRect(ctx, 4, -62, 14, 24, 4, true, true);
+      // Guard shield ripple
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(16, -48, 28, -1.1, 1.1);
+      ctx.stroke();
+    } else if (p.state === 'grapple') {
+      ctx.fillStyle = pal.skin;
+      roundRect(ctx, 8, -56, 26, 10, 4, true, true);
+    } else if (p.state === 'attack' && !kicking) {
+      const ext = p.attackData && p.attackData.name === 'dash_strike' ? 42 : 34;
+      ctx.fillStyle = hitFlash ? '#fff' : pal.top;
+      roundRect(ctx, 4, -56 + walkBob * 2, ext, 11, 4, true, true);
+      ctx.fillStyle = p.hero.id === 'hero_doctor' ? '#38bdf8' : pal.skin;
+      ctx.beginPath();
+      ctx.arc(4 + ext, -50 + walkBob * 2, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // White arcade punch motion smear!
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.fillRect(10, -56 + walkBob * 2, ext + 12, 5);
+    } else {
+      ctx.fillStyle = hitFlash ? '#fff' : pal.top;
+      roundRect(ctx, -4 - stride * 0.4, -56 + walkBob * 2, 12, 22, 4, true, true);
+    }
+
+    if (p.weapon) {
+      drawHeldWeapon(0, 0, 1, p.weapon.type, p.state === 'attack');
+    }
+    ctx.restore();
+  }
+
+  function drawHeldWeapon(x, y, facing, type, swinging) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (facing < 0) ctx.scale(-1, 1);
+    ctx.translate(14, -48);
+    ctx.rotate(swinging ? 1.15 : -0.65);
+    ctx.fillStyle = type === 'pipe' ? '#94a3b8' : '#d97706';
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, -4, -36, 9, 40, 3, true, true);
+    if (swinging) {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -10, 42, -1.6, 0.2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // --- Enemy & Boss Sprite Renderer ---
+  function drawEnemy(e) {
+    const sx = e.x - game.camX;
+    const sy = e.z - e.y;
+    if (e.dead && Math.floor(e.koTimer * 18) % 2 === 0) return;
+    drawShadow(sx, e.z, e.y, e.def.isBoss ? 48 : 26);
+
+    const prefix = (e.def.isBoss ? 'boss:' : 'enemy:') + e.def.id;
+    const drawW = e.def.isBoss ? 156 : 96;
+    const drawH = e.def.isBoss ? 162 : 102;
+    const eCands = [];
+    if (e.dead || e.state === 'ko') eCands.push('_ko', '_defeat');
+    else if (e.state === 'spawn') eCands.push(e.def.isBoss ? '_intro' : '_spawn', '_idle');
+    else if (e.state === 'boss_charge') eCands.push('_charge', '_run');
+    else if (e.state === 'boss_super') eCands.push('_super', '_ranged');
+    else if (e.state === 'attack') eCands.push(e.attackKind === 'ranged' ? '_rangedAttack' : (e.def.isBoss ? '_attack' : '_lightAttack'), '_attack_light');
+    else eCands.push('_' + e.state);
+    eCands.push('');
+    for (const suf of eCands) {
+      if (assetStore.drawSprite(ctx, prefix + suf, sx, sy, drawW, drawH, e.facing > 0, e.animTime)) {
+        drawEnemyTelegraph(e, sx, sy - drawH);
+        return;
+      }
+    }
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (e.facing < 0) ctx.scale(-1, 1);
+    if (e.state === 'knockdown' || e.dead) {
+      ctx.translate(0, -18);
+      ctx.rotate(-Math.PI / 2.2);
+    }
+
+    const bob = Math.sin(e.animTime * 9) * (e.state === 'walk' ? 4 : 1.5);
+    const flash = e.flashTimer > 0;
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3;
+
+    if (e.def.id === 'crab_punk') {
+      // Red street-punk crab with boxing claws & bandana
+      ctx.fillStyle = flash ? '#fff' : '#dc2626';
+      ctx.beginPath();
+      ctx.ellipse(0, -34 + bob, 26, 22, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Bandana
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-22, -48 + bob, 44, 7);
+      // Legs
+      ctx.fillStyle = '#991b1b';
+      for (let l = -1; l <= 1; l += 2) {
+        roundRect(ctx, l * 14 - 5, -16, 10, 16, 3, true, true);
+      }
+      // Eyes
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(4, -42 + bob, 9, 8);
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(9, -40 + bob, 4, 4);
+      // Boxing Claw
+      const punch = e.state === 'attack' && e.attackWindup <= 0 ? 22 : 0;
+      ctx.fillStyle = flash ? '#fff' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(24 + punch, -34 + bob, 14, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else if (e.def.id === 'pencil_ninja') {
+      // Yellow pencil ninja with dark scarf
+      ctx.fillStyle = flash ? '#fff' : '#eab308';
+      roundRect(ctx, -14, -64 + bob, 28, 48, 4, true, true);
+      // Sharp pencil tip hat
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.moveTo(-14, -64 + bob); ctx.lineTo(0, -84 + bob); ctx.lineTo(14, -64 + bob);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(-5, -77 + bob); ctx.lineTo(0, -84 + bob); ctx.lineTo(5, -77 + bob);
+      ctx.closePath(); ctx.fill();
+      // Ninja scarf & eyes
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-15, -56 + bob, 30, 14);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(2, -52 + bob, 8, 5);
+      // Legs
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, -10, -18, 9, 18, 3, true, true);
+      roundRect(ctx, 2, -18, 9, 18, 3, true, true);
+    } else if (e.def.id === 'eraser_brute') {
+      // Buff white & blue rectangular school eraser brawler
+      ctx.fillStyle = flash ? '#fff' : '#f1f5f9';
+      roundRect(ctx, -28, -76 + bob, 56, 58, 6, true, true);
+      ctx.fillStyle = flash ? '#fff' : '#2563eb';
+      ctx.fillRect(-26, -42 + bob, 52, 22);
+      ctx.strokeRect(-26, -42 + bob, 52, 22);
+      // Fierce eyes & fists
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(4, -62 + bob, 14, 5);
+      const smash = e.state === 'attack' && e.attackWindup <= 0 ? 24 : 0;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(30 + smash, -46 + bob, 16, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e3a8a';
+      roundRect(ctx, -20, -20, 14, 20, 4, true, true);
+      roundRect(ctx, 6, -20, 14, 20, 4, true, true);
+    } else if (e.def.id === 'octopus_spitter') {
+      // Blue street-thug octopus
+      ctx.fillStyle = flash ? '#fff' : '#2563eb';
+      ctx.beginPath();
+      ctx.arc(0, -50 + bob, 24, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Tentacles
+      for (let t = -2; t <= 2; t++) {
+        roundRect(ctx, t * 10 - 4, -30 + bob, 8, 28, 4, true, true);
+      }
+      // Grumpy eyes & ink mouth
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(4, -56 + bob, 11, 8);
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(9, -54 + bob, 4, 4);
+      ctx.beginPath();
+      ctx.arc(14, -40 + bob, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (e.def.id === 'ruler_knight') {
+      // Armored cyan set-square ruler knight with shield
+      ctx.fillStyle = flash ? '#fff' : '#06b6d4';
+      ctx.beginPath();
+      ctx.moveTo(-22, -16 + bob); ctx.lineTo(-10, -78 + bob); ctx.lineTo(28, -16 + bob);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0e7490';
+      ctx.beginPath();
+      ctx.moveTo(-8, -28 + bob); ctx.lineTo(-2, -52 + bob); ctx.lineTo(12, -28 + bob);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-4, -64 + bob, 16, 6);
+      // Shield
+      const guardX = e.state === 'guard' ? 24 : 16;
+      ctx.fillStyle = e.state === 'guard' ? '#67e8f9' : '#0284c7';
+      roundRect(ctx, guardX, -58 + bob, 12, 38, 4, true, true);
+      roundRect(ctx, -14, -18, 10, 18, 3, true, true);
+      roundRect(ctx, 4, -18, 10, 18, 3, true, true);
+    } else if (e.def.kind === 'boss_mech') {
+      // Giant Mechanical Armored School-Backpack Samurai Mech!
+      const enraged = e.bossPhase === 2;
+      ctx.fillStyle = flash ? '#fff' : e.def.color;
+      roundRect(ctx, -40, -102 + bob, 80, 74, 10, true, true);
+      // Golden Samurai Shoulder Pads
+      ctx.fillStyle = flash ? '#fff' : e.def.accent;
+      roundRect(ctx, -50, -104 + bob, 24, 28, 5, true, true);
+      roundRect(ctx, 26, -104 + bob, 24, 28, 5, true, true);
+      // Glowing Visor & Horn Crest
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, -20, -124 + bob, 40, 26, 6, true, true);
+      ctx.fillStyle = enraged ? '#f43f5e' : '#38bdf8';
+      ctx.fillRect(-10, -115 + bob, 26, 8);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(-24, -122 + bob); ctx.lineTo(0, -138 + bob); ctx.lineTo(24, -122 + bob);
+      ctx.lineTo(0, -126 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Mech Legs
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, -28, -30, 20, 30, 4, true, true);
+      roundRect(ctx, 8, -30, 20, 30, 4, true, true);
+      // Giant Fist
+      const slam = e.state === 'attack' && e.attackWindup <= 0 ? 34 : 0;
+      ctx.fillStyle = e.def.accent;
+      roundRect(ctx, 28 + slam, -76 + bob, 28, 28, 6, true, true);
+    } else {
+      // Final Boss: 深淵病毒魔王 (Colossal toxic green & dark purple overlord!)
+      const pulse = Math.sin(e.animTime * 7) * 5;
+      ctx.fillStyle = 'rgba(126, 34, 206, 0.3)';
+      ctx.beginPath();
+      ctx.arc(0, -68 + bob, 66 + pulse, 0, Math.PI * 2);
+      ctx.fill();
+      // Spikes / Tendrils
+      ctx.fillStyle = flash ? '#fff' : '#581c87';
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2 + e.animTime * 0.7;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * 52, -68 + bob + Math.sin(ang) * 44, 12, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      // Toxic core body
+      ctx.fillStyle = flash ? '#fff' : '#16a34a';
+      ctx.beginPath();
+      ctx.ellipse(0, -66 + bob, 48, 52, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Glowing Red Eyes & Sharp Fangs
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(6, -86 + bob, 16, 10);
+      ctx.fillRect(-16, -86 + bob, 14, 10);
+      ctx.fillStyle = '#090d16';
+      roundRect(ctx, -18, -62 + bob, 42, 18, 4, true, true);
+      ctx.fillStyle = '#f8fafc';
+      for (let f = 0; f < 4; f++) {
+        ctx.beginPath();
+        ctx.moveTo(-14 + f * 10, -62 + bob);
+        ctx.lineTo(-9 + f * 10, -52 + bob);
+        ctx.lineTo(-4 + f * 10, -62 + bob);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+    drawEnemyTelegraph(e, sx, sy - (e.def.isBoss ? 142 : 88));
+  }
+
+  function drawEnemyTelegraph(e, sx, topY) {
+    if (e.attackWindup > 0) {
+      ctx.save();
+      ctx.font = '900 22px "DotGothic16", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#000';
+      ctx.strokeText('!', sx, topY);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('!', sx, topY);
+      ctx.restore();
+    }
+    // Small overhead HP bar for damaged non-boss enemies
+    if (!e.def.isBoss && e.hp < e.maxHp && !e.dead) {
+      const bw = 46;
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(sx - bw / 2 - 1, topY + 6, bw + 2, 7);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(sx - bw / 2, topY + 7, bw * (e.hp / e.maxHp), 5);
+    }
+  }
+
+  // --- Destructible Props & Pickups ---
+  function drawProp(pr) {
+    const sx = pr.x - game.camX + (pr.shake > 0 ? (Math.random() - 0.5) * 8 : 0);
+    const sy = pr.z;
+    drawShadow(sx, pr.z, 0, 26);
+    if (assetStore.drawSprite(ctx, 'prop:' + pr.type, sx, sy, 68, 76, false, game.time)) return;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3;
+    if (pr.type === 'prop_barrel') {
+      ctx.fillStyle = '#92400e';
+      roundRect(ctx, -20, -54, 40, 54, 8, true, true);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(-20, -44, 40, 7);
+      ctx.fillRect(-20, -18, 40, 7);
+    } else if (pr.type === 'prop_crate') {
+      ctx.fillStyle = '#b45309';
+      roundRect(ctx, -24, -48, 48, 48, 4, true, true);
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★', 0, -16);
+    } else if (pr.type === 'prop_trashcan') {
+      ctx.fillStyle = '#475569';
+      roundRect(ctx, -18, -54, 36, 54, 4, true, true);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-18, -34, 36, 10);
+    } else if (pr.type === 'prop_vending') {
+      ctx.fillStyle = '#dc2626';
+      roundRect(ctx, -26, -82, 52, 82, 6, true, true);
+      ctx.fillStyle = '#fef9c3';
+      ctx.fillRect(-20, -72, 40, 34);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-18, -22, 36, 14);
+    } else {
+      // Golden treasure chest (Warriors of Fate!)
+      ctx.fillStyle = '#a16207';
+      roundRect(ctx, -24, -42, 48, 42, 6, true, true);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-24, -26, 48, 7);
+      ctx.fillRect(-5, -30, 10, 14);
+    }
+    ctx.restore();
+  }
+
+  function drawPickup(it) {
+    const sx = it.x - game.camX;
+    const bob = it.y === 0 ? Math.sin(it.bob) * 4 : 0;
+    const sy = it.z - it.y - bob;
+    drawShadow(sx, it.z, it.y, 16);
+
+    const key = 'prop:' + (it.type === 'item_weapon_pipe' ? 'item_weapon_bat' : it.type);
+    if (assetStore.drawSprite(ctx, key, sx, sy, 46, 46, false, game.time)) return;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 2.5;
+    // Glow ring
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+    ctx.beginPath();
+    ctx.arc(0, -18, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (it.type === 'item_hp_meal') {
+      // Classic Arcade Roasted Chicken Drumstick on Plate!
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.ellipse(0, -10, 18, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath(); ctx.ellipse(-2, -18, 14, 9, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(10, -20, 9, 5);
+    } else if (it.type === 'item_hp_drink') {
+      // Taiwanese Bubble Tea Cup!
+      ctx.fillStyle = '#fde68a';
+      roundRect(ctx, -10, -32, 20, 26, 4, true, true);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-6, -13, 4, 4); ctx.fillRect(2, -13, 4, 4); ctx.fillRect(-2, -18, 4, 4);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(0, -40, 4, 12);
+    } else if (it.type === 'item_energy_star') {
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeText('★', 0, -8);
+      ctx.fillText('★', 0, -8);
+    } else if (it.type === 'item_weapon_bat' || it.type === 'item_weapon_pipe') {
+      ctx.rotate(0.5);
+      ctx.fillStyle = it.type === 'item_weapon_pipe' ? '#94a3b8' : '#d97706';
+      roundRect(ctx, -20, -20, 40, 8, 3, true, true);
+      ctx.rotate(-0.5);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '700 11px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('按J撿起', 0, -34);
+    } else {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, -18, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawProjectile(pj) {
+    const sx = pj.x - game.camX;
+    const sy = pj.z - pj.y;
+    drawShadow(sx, pj.z, pj.y, 12);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(pj.spin);
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 2.5;
+    if (pj.kind === 'bat' || pj.kind === 'pipe') {
+      ctx.fillStyle = pj.kind === 'pipe' ? '#cbd5e1' : '#d97706';
+      roundRect(ctx, -18, -4, 36, 8, 3, true, true);
+    } else if (pj.kind === 'toxic_orb') {
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7e22ce';
+      ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+    } else if (pj.kind === 'shock_orb') {
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawParticle(pt) {
+    const sx = pt.x - game.camX;
+    const sy = pt.z - pt.y;
+    const alpha = clamp(pt.life / pt.maxLife, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (pt.kind === 'spark') {
+      const r = pt.size * (1.3 - alpha * 0.4);
+      ctx.translate(sx, sy);
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = pt.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.35;
+        const a = (i / 8) * Math.PI * 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(sx - pt.size / 2, sy - pt.size / 2, pt.size, pt.size);
+    }
+    ctx.restore();
+  }
+
+  // --- Classic 16-bit Arcade HUD ---
+  function drawHUD() {
+    const p = game.player;
+    const st = STAGES[game.stageIdx];
+
+    // Left Player Box
+    ctx.save();
+    ctx.fillStyle = 'rgba(9, 13, 22, 0.82)';
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, 14, 12, 316, 76, 10, true, true);
+
+    // Portrait frame
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(22, 20, 56, 56);
+    if (!assetStore.drawSprite(ctx, 'ui:ui_portrait_hero', 50, 76, 56, 56, false, 0)) {
+      ctx.fillStyle = p.hero.palette.top;
+      ctx.fillRect(24, 54, 52, 20);
+      ctx.fillStyle = p.hero.palette.stripe;
+      ctx.fillRect(46, 54, 8, 20);
+      ctx.fillStyle = p.hero.palette.skin;
+      ctx.beginPath(); ctx.arc(50, 42, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.hero.palette.hair;
+      ctx.beginPath(); ctx.arc(50, 36, 15, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(43, 40, 3, 4);
+      ctx.fillRect(54, 40, 3, 4);
+      ctx.fillStyle = '#9a3412';
+      ctx.fillRect(47, 48, 6, 2);
+    }
+    ctx.strokeStyle = '#facc15';
+    ctx.strokeRect(22, 20, 56, 56);
+
+    // Hero Name & Lives
+    ctx.font = '900 14px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'left';
+    ctx.fillText(p.hero.name, 88, 34);
+    ctx.fillStyle = '#facc15';
+    ctx.textAlign = 'right';
+    ctx.fillText('★×' + p.lives, 320, 34);
+
+    // HP Bar + Trailing Red Bar
+    const barX = 88, barW = 232;
+    ctx.fillStyle = '#020617';
+    ctx.fillRect(barX, 41, barW, 15);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(barX + 1, 42, (barW - 2) * clamp(p.trailHp / p.maxHp, 0, 1), 13);
+    const hpGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    hpGrad.addColorStop(0, '#22c55e');
+    hpGrad.addColorStop(1, '#facc15');
+    ctx.fillStyle = hpGrad;
+    ctx.fillRect(barX + 1, 42, (barW - 2) * clamp(p.hp / p.maxHp, 0, 1), 13);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(barX, 41, barW, 15);
+
+    // SP Energy Bar
+    ctx.fillStyle = '#020617';
+    ctx.fillRect(barX, 62, barW, 11);
+    const spReady = p.sp >= p.maxSp;
+    ctx.fillStyle = spReady ? (Math.floor(game.time * 10) % 2 === 0 ? '#facc15' : '#38bdf8') : '#0ea5e9';
+    ctx.fillRect(barX + 1, 63, (barW - 2) * clamp(p.sp / p.maxSp, 0, 1), 9);
+    ctx.strokeStyle = spReady ? '#fef08a' : '#64748b';
+    ctx.strokeRect(barX, 62, barW, 11);
+    ctx.font = '700 10px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(spReady ? 'SP MAX! 按 O 發動超必殺!' : `SP ${Math.floor(p.sp)}% (U旋風)`, barX + 4, 71);
+
+    if (p.weapon) {
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.9)';
+      roundRect(ctx, 14, 94, 134, 22, 6, true, false);
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 12px "Noto Sans TC", sans-serif';
+      ctx.fillText(`${p.weapon.type === 'pipe' ? '🔧 鐵管' : '🏏 球棒'} 耐久:${p.weapon.uses}`, 22, 110);
+    }
+
+    // Center Stage & Score & Timer
+    ctx.fillStyle = 'rgba(9, 13, 22, 0.78)';
+    roundRect(ctx, W / 2 - 140, 12, 280, 56, 10, true, false);
+    ctx.textAlign = 'center';
+    ctx.font = '900 13px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(`STAGE ${st.num} · ${st.name}`, W / 2, 30);
+    ctx.font = '900 20px "DotGothic16", monospace';
+    ctx.fillStyle = '#facc15';
+    ctx.fillText(`SCORE ${String(game.score).padStart(6, '0')}   ⏱ ${String(game.stageTimer).padStart(2, '0')}`, W / 2, 57);
+
+    // Right Enemy / Boss Target HP Bar (Streets of Rage / Warriors of Fate style!)
+    const boss = game.enemies.find(e => e.def.isBoss && !e.dead);
+    const target = boss || (game.lastEnemyTimer > 0 && game.lastEnemyHit ? game.lastEnemyHit : null);
+    if (target) {
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.85)';
+      ctx.strokeStyle = target.def.isBoss ? '#f43f5e' : '#94a3b8';
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, W - 324, 12, 310, target.def.isBoss ? 66 : 52, 10, true, true);
+      ctx.textAlign = 'left';
+      ctx.font = '900 14px "DotGothic16", "Noto Sans TC", sans-serif';
+      ctx.fillStyle = target.def.isBoss ? '#fda4af' : '#f8fafc';
+      ctx.fillText((target.def.isBoss ? '☠ BOSS: ' : '👾 ') + target.def.name, W - 310, 32);
+
+      const ex = W - 310, ew = 282;
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(ex, 40, ew, target.def.isBoss ? 18 : 14);
+      const ratio = clamp(target.hp / target.maxHp, 0, 1);
+      ctx.fillStyle = target.def.isBoss ? '#a855f7' : '#ef4444';
+      ctx.fillRect(ex + 1, 41, (ew - 2) * ratio, target.def.isBoss ? 16 : 12);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(ex, 40, ew, target.def.isBoss ? 18 : 14);
+    }
+
+    // Combo Counter
+    if (game.comboCount >= 2) {
+      ctx.save();
+      ctx.textAlign = 'right';
+      ctx.font = '900 34px "DotGothic16", sans-serif';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#090d16';
+      const label = `${game.comboCount} HITS!`;
+      ctx.strokeText(label, W - 26, 128);
+      ctx.fillStyle = game.comboCount >= 8 ? '#f43f5e' : '#facc15';
+      ctx.fillText(label, W - 26, 128);
+      ctx.restore();
+    }
+
+    // Flashing GO! Arrow
+    if (game.goArrowTimer > 0 && Math.floor(game.time * 5) % 2 === 0) {
+      const gx = W - 110;
+      const gy = 175;
+      if (!assetStore.drawSprite(ctx, 'ui:ui_go_arrow', gx, gy + 36, 118, 66, false, 0)) {
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(gx - 42, gy - 14);
+        ctx.lineTo(gx + 10, gy - 14);
+        ctx.lineTo(gx + 10, gy - 32);
+        ctx.lineTo(gx + 54, gy + 4);
+        ctx.lineTo(gx + 10, gy + 40);
+        ctx.lineTo(gx + 10, gy + 22);
+        ctx.lineTo(gx - 42, gy + 22);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 22px "DotGothic16", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('GO!', gx - 4, gy + 12);
+      }
+    }
+
+    // Boss Warning Banner
+    if (game.warningTimer > 0 && Math.floor(game.time * 6) % 2 === 0) {
+      ctx.fillStyle = 'rgba(159, 18, 57, 0.78)';
+      ctx.fillRect(0, H / 2 - 44, W, 88);
+      ctx.textAlign = 'center';
+      ctx.font = '900 42px "DotGothic16", "Noto Sans TC", sans-serif';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#090d16';
+      ctx.strokeText('⚠ WARNING! BOSS APPROACHING ⚠', W / 2, H / 2 + 14);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('⚠ WARNING! BOSS APPROACHING ⚠', W / 2, H / 2 + 14);
+    }
+
+    // Stage Start Banner
+    if (game.bannerTimer > 0 && game.screen === 'playing') {
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.76)';
+      ctx.fillRect(0, H / 2 - 52, W, 104);
+      ctx.textAlign = 'center';
+      ctx.font = '900 34px "DotGothic16", "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#facc15';
+      ctx.fillText(game.bannerText, W / 2, H / 2 - 4);
+      ctx.font = '700 16px monospace';
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText(game.bannerSub, W / 2, H / 2 + 28);
+    }
+    ctx.restore();
+  }
+
+  // --- Title, Hero Select, Stage Clear & End Screens ---
+  function drawTitleScreen() {
+    drawStageBackground(STAGES[0], (game.time * 36) % 1400);
+    ctx.fillStyle = 'rgba(7, 11, 22, 0.58)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Clean arcade marquee backdrop so title never clashes with background signs
+    ctx.fillStyle = 'rgba(9, 13, 24, 0.84)';
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+    ctx.lineWidth = 3;
+    roundRect(ctx, W / 2 - 410, 62, 820, 194, 16, true, true);
+
+    ctx.textAlign = 'center';
+    ctx.font = '900 15px monospace';
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText('STARFISH ARCADE 2.5D · 吞食天地 × 怒之鐵拳 街機致敬版', W / 2, 102);
+
+    ctx.font = '900 56px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#090d16';
+    ctx.strokeText('海星國小：星光鐵拳傳', W / 2, 182);
+    const tg = ctx.createLinearGradient(0, 130, 0, 192);
+    tg.addColorStop(0, '#fef08a');
+    tg.addColorStop(0.55, '#facc15');
+    tg.addColorStop(1, '#f97316');
+    ctx.fillStyle = tg;
+    ctx.fillText('海星國小：星光鐵拳傳', W / 2, 182);
+
+    ctx.font = '700 18px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('3 位可選英雄 ｜ Z 軸景深走位 ｜ 抓領口過肩摔 ｜ 撿球棒吃烤雞腿 ｜ 3 大關卡頭目戰', W / 2, 232);
+
+    // Hero trio preview silhouettes
+    HEROES.forEach((h, i) => {
+      const dummy = createPlayer(h);
+      dummy.x = game.camX + W / 2 + (i - 1) * 165;
+      dummy.z = 382;
+      dummy.animTime = game.time + i;
+      drawPlayer(dummy);
+    });
+
+    if (Math.floor(game.time * 2.6) % 2 === 0) {
+      ctx.font = '900 26px "DotGothic16", "Noto Sans TC", sans-serif';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#090d16';
+      ctx.strokeText('▶ 按 ENTER / J / 點擊畫面 開始遊戲 ◀', W / 2, 466);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('▶ 按 ENTER / J / 點擊畫面 開始遊戲 ◀', W / 2, 466);
+    }
+    ctx.font = '700 14px monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`HI-SCORE ${String(game.highScore).padStart(6, '0')}   ·   ASSETS SYNC READY`, W / 2, 512);
+  }
+
+  function drawHeroSelectScreen() {
+    ctx.fillStyle = '#0b1220';
+    ctx.fillRect(0, 0, W, H);
+    const bg = ctx.createRadialGradient(W / 2, 120, 40, W / 2, 260, 560);
+    bg.addColorStop(0, 'rgba(37, 99, 235, 0.28)');
+    bg.addColorStop(1, 'rgba(7, 11, 22, 0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = 'center';
+    ctx.font = '900 34px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#facc15';
+    ctx.fillText('選擇你的出戰英雄 · PLAYER SELECT', W / 2, 62);
+
+    HEROES.forEach((h, i) => {
+      const selected = i === game.selectedHeroIdx;
+      const cx = 192 + i * 320;
+      const cy = 96;
+      ctx.fillStyle = selected ? 'rgba(250, 204, 21, 0.14)' : 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = selected ? '#facc15' : '#334155';
+      ctx.lineWidth = selected ? 4 : 2;
+      roundRect(ctx, cx - 138, cy, 276, 354, 14, true, true);
+
+      // Character preview
+      const dummy = createPlayer(h);
+      dummy.x = game.camX + cx;
+      dummy.z = cy + 168;
+      dummy.animTime = game.time * 1.2;
+      dummy.state = selected ? 'walk' : 'idle';
+      drawPlayer(dummy);
+
+      ctx.textAlign = 'center';
+      ctx.font = '900 20px "DotGothic16", "Noto Sans TC", sans-serif';
+      ctx.fillStyle = selected ? '#facc15' : '#f8fafc';
+      ctx.fillText(h.name, cx, cy + 214);
+      ctx.font = '700 13px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText(h.title, cx, cy + 238);
+
+      // Stats bars
+      const stats = [
+        ['體力', h.maxHp / 150, '#22c55e'],
+        ['力量', h.power / 1.3, '#f97316'],
+        ['速度', h.speedX / 260, '#38bdf8']
+      ];
+      stats.forEach(([lbl, val, col], si) => {
+        const sy = cy + 260 + si * 24;
+        ctx.textAlign = 'left';
+        ctx.font = '700 12px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(lbl, cx - 114, sy + 10);
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(cx - 72, sy, 184, 12);
+        ctx.fillStyle = col;
+        ctx.fillRect(cx - 71, sy + 1, 182 * clamp(val, 0.2, 1), 10);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.font = '700 12px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`必殺：${h.ultName}`, cx, cy + 338);
+    });
+
+    ctx.textAlign = 'center';
+    ctx.font = '700 18px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('← → 切換角色   ｜   按 ENTER / J / 點擊卡片 立即出擊！', W / 2, 496);
+  }
+
+  function drawCenterOverlay(title, sub) {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.font = '900 44px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#facc15';
+    ctx.fillText(title, W / 2, H / 2 - 12);
+    ctx.font = '700 18px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(sub, W / 2, H / 2 + 30);
+  }
+
+  function drawStageClearOverlay() {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.font = '900 48px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#facc15';
+    ctx.fillText(`🏆 STAGE ${STAGES[game.stageIdx].num} CLEAR!`, W / 2, 195);
+    ctx.font = '700 22px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(`目前總分：${game.score}    最大連段：${game.maxCombo} HITS`, W / 2, 260);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillText(`剩餘時間獎勵：+${game.stageTimer * 50} 分`, W / 2, 300);
+    ctx.font = '700 18px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText(game.stageIdx + 1 < STAGES.length ? '按 J / ENTER 前往下一關！' : '按 J / ENTER 進入破關榮耀畫面！', W / 2, 376);
+  }
+
+  function drawEndOverlay(win) {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.font = '900 52px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.fillStyle = win ? '#facc15' : '#f43f5e';
+    ctx.fillText(win ? '🎉 全關卡破關！海星和平守護成功！' : '💀 GAME OVER', W / 2, 185);
+    ctx.font = '700 22px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(`最終得分：${game.score}   ｜   最高紀錄：${game.highScore}`, W / 2, 258);
+    ctx.fillText(`總擊破敵人：${game.koTotal} 隻   ｜   最高連擊：${game.maxCombo} HITS`, W / 2, 298);
+    ctx.font = '900 22px "DotGothic16", "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText('▶ 按 ENTER / J / 點擊畫面 再戰一局 ◀', W / 2, 386);
+  }
+
+  function roundRect(c, x, y, w, h, r, fill, stroke) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+    if (fill) c.fill();
+    if (stroke) c.stroke();
+  }
+
+  // =========================================================================
+  // 9. UI BINDINGS, CANVAS POINTER, TOUCH & MAIN LOOP
+  // =========================================================================
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.focus();
+    audio.ensure();
+    const rect = canvas.getBoundingClientRect();
+    const cx = ((e.clientX - rect.left) / rect.width) * W;
+    if (game.screen === 'title' || game.screen === 'victory' || game.screen === 'gameover' || game.screen === 'stageclear') {
+      input.trigger('start');
+      return;
+    }
+    if (game.screen === 'select') {
+      const idx = cx < W / 3 ? 0 : (cx < (W * 2) / 3 ? 1 : 2);
+      if (idx === game.selectedHeroIdx) startNewGame(idx);
+      else { game.selectedHeroIdx = idx; audio.sfx('select'); }
+    }
+  });
+
+  // Touch buttons
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const k = el.dataset.key;
+    const onDown = (ev) => {
+      ev.preventDefault();
+      audio.ensure();
+      el.classList.add('pressed');
+      if (['left', 'right', 'up', 'down'].includes(k)) {
+        input.held[k] = true;
+        if (k === 'left') { input.onDirDown(-1); input.trigger('ui_left'); }
+        if (k === 'right') { input.onDirDown(1); input.trigger('ui_right'); }
+      } else {
+        input.trigger(k);
+      }
+    };
+    const onUp = (ev) => {
+      ev.preventDefault();
+      el.classList.remove('pressed');
+      if (['left', 'right', 'up', 'down'].includes(k)) {
+        input.held[k] = false;
+        if (k === 'left' && input.dashDir === -1) input.dashDir = 0;
+        if (k === 'right' && input.dashDir === 1) input.dashDir = 0;
+      }
+    };
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+    el.addEventListener('pointerleave', onUp);
+  });
+
+  // Toolbar buttons & modals
+  const btnAudio = document.getElementById('btnAudio');
+  btnAudio.addEventListener('click', () => {
+    const on = audio.toggle();
+    btnAudio.textContent = on ? '🔊 音效開' : '🔇 靜音';
+    btnAudio.classList.toggle('active', on);
+  });
+  const btnCRT = document.getElementById('btnCRT');
+  btnCRT.addEventListener('click', () => {
+    const on = document.getElementById('scanlines').classList.toggle('on');
+    btnCRT.classList.toggle('active', on);
+  });
+  const btnTouch = document.getElementById('btnTouch');
+  btnTouch.addEventListener('click', () => {
+    const on = document.getElementById('touchLayer').classList.toggle('show');
+    btnTouch.classList.toggle('active', on);
+  });
+  if ('ontouchstart' in window && window.innerWidth < 960) {
+    document.getElementById('touchLayer').classList.add('show');
+    btnTouch.classList.add('active', true);
+  }
+  document.getElementById('btnFullscreen').addEventListener('click', () => {
+    const frame = document.getElementById('arcadeFrame');
+    if (!document.fullscreenElement) frame.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  function closeAllModals() {
+    document.getElementById('assetModal').classList.remove('open');
+    document.getElementById('helpModal').classList.remove('open');
+    canvas.focus();
+  }
+  document.getElementById('btnAssets').addEventListener('click', () => {
+    renderSlotGrid();
+    document.getElementById('assetModal').classList.add('open');
+  });
+  document.getElementById('closeAssetModal').addEventListener('click', closeAllModals);
+  document.getElementById('btnHelp').addEventListener('click', () => {
+    document.getElementById('helpModal').classList.add('open');
+  });
+  document.getElementById('closeHelpModal').addEventListener('click', closeAllModals);
+
+  document.getElementById('chromaToggle').addEventListener('change', (e) => {
+    assetStore.chromaKeyEnabled = e.target.value === 'on';
+  });
+  document.getElementById('btnFetchManifest').addEventListener('click', () => {
+    assetStore.fetchManifest(document.getElementById('manifestUrlInput').value.trim());
+  });
+  document.getElementById('btnClearAssets').addEventListener('click', () => {
+    assetStore.sprites = {};
+    updateAssetBadge();
+    renderSlotGrid();
+    document.getElementById('assetStatus').textContent = '已清除外掛素材，恢復內建 16-bit 像素風格繪製。';
+  });
+
+  // Expose debug handle for automated verification
+  window.__STARFISH_GAME__ = { game, startNewGame, loadStage, assetStore, HEROES, STAGES };
+
+  // Support Android TV / Smart TV fullscreen mode (?tv=1) just like SchoolFight-TV!
+  if (new URLSearchParams(location.search).get('tv') === '1') {
+    document.querySelector('.topbar')?.style.setProperty('display', 'none');
+    document.querySelector('.controls-strip')?.style.setProperty('display', 'none');
+    const shell = document.querySelector('.app-shell');
+    if (shell) { shell.style.maxWidth = '100vw'; shell.style.padding = '0'; }
+    const frame = document.getElementById('arcadeFrame');
+    if (frame) { frame.style.width = '100vw'; frame.style.height = '100vh'; frame.style.borderRadius = '0'; frame.style.border = '0'; }
+  }
+
+  // Live Real-Time Sprite & 2.5D Scene Sync from Starfish Game Maker Engine Studio
+  function applyStudioSpritesPayload(payload) {
+    if (!payload || payload.type !== 'STARFISH_ENGINE_SPRITES') return;
+    if (payload.stageScenes) {
+      for (const [sid, cfg] of Object.entries(payload.stageScenes)) {
+        customStageScenes[sid] = cfg;
+      }
+    }
+    if (payload.buildingStyles) {
+      for (const [bid, meta] of Object.entries(payload.buildingStyles)) {
+        customBuildingStyles[bid] = meta;
+      }
+    }
+    if (payload.sprites) {
+      for (const [k, info] of Object.entries(payload.sprites)) {
+        if (!info || !info.url) continue;
+        assetStore.loadImage(k, info.url, info.cols || 1, info.rows || 1, info.fps || 12, info.chroma !== false).catch(() => {});
+      }
+    }
+  }
+  window.addEventListener('message', (ev) => applyStudioSpritesPayload(ev.data));
+  if (typeof BroadcastChannel !== 'undefined') {
+    const ch = new BroadcastChannel('starfish_engine_sync');
+    ch.onmessage = (ev) => applyStudioSpritesPayload(ev.data);
+  }
+
+  // Silent initial sync with starfish-game-assets manifest
+  renderSlotGrid();
+  assetStore.fetchManifest(document.getElementById('manifestUrlInput').value.trim()).catch(() => {});
+
+  // Fixed-timestep 60 FPS loop
+  let lastTs = performance.now();
+  let acc = 0;
+  function frame(ts) {
+    const elapsed = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    acc += elapsed;
+    while (acc >= FIXED_DT) {
+      update(FIXED_DT);
+      acc -= FIXED_DT;
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
