@@ -266,11 +266,11 @@
     .preview-box {
       background: repeating-conic-gradient(#1f2636 0% 25%, #131822 0% 50%) 50% / 16px 16px;
       border: 1px solid var(--border-hi); border-radius: 10px;
-      height: 210px; position: relative; display: grid; place-items: center; overflow: hidden;
+      height: 210px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .preview-box.bg-dark { background: #090d16; }
     .preview-box.bg-school { background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 58%, #d6d3d1 58%, #64748b 100%); }
-    .preview-box canvas { image-rendering: pixelated; max-width: 100%; max-height: 100%; }
+    .preview-box canvas { image-rendering: pixelated; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
     .preview-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; }
 
     /* Spec Table */
@@ -503,6 +503,7 @@
               <input type="file" id="procFileInput" accept="image/*" style="display:none" />
             </label>
             <button class="btn" id="btnProcLoadActive">↩️ 載入目前選中欄位圖片</button>
+            <button class="btn btn-gold" id="btnProcLoadDemo" title="載入一張帶抗鋸齒模糊與非整數偽像素格距的測試圖，立即體驗 Pixel Art Fixer 效果">🧪 測試 Pixel Art Fixer 範例</button>
             <span id="procTargetLabel" class="badge badge-hero">目標欄位：—</span>
           </div>
           <div class="row-grid-3">
@@ -537,6 +538,55 @@
               </div>
             </div>
           </div>
+
+          <!-- Retro-Diffusion / pixel-art-fixer (MIT Open-Source) Integration Panel -->
+          <div style="background:linear-gradient(135deg,rgba(56,189,248,0.08),rgba(99,102,241,0.09));border:1px solid rgba(56,189,248,0.38);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--sky);cursor:pointer;">
+                <input type="checkbox" id="procPixelFix" checked />
+                ✨ 啟用 Retro-Diffusion Pixel Art Fixer 真像素還原（MIT 開源演算法：自動偵測偽像素格距 · 雙階段銳利結構＋真色還原）
+              </label>
+              <span id="procPxDiag" class="badge" style="color:#fcd34d;border-color:rgba(250,204,21,0.4);">尚未分析格線</span>
+            </div>
+            <div class="row-grid-3">
+              <div>
+                <label class="flbl">偽像素格距偵測模式</label>
+                <div class="row" style="gap:5px;">
+                  <select id="procPxMode" style="flex:1;">
+                    <option value="auto">自動多偵測器共識 (ACF + RunLength + SelfSim)</option>
+                    <option value="manual">手動指定像素格距 (px)</option>
+                  </select>
+                  <input type="number" id="procPxStep" value="6" min="2" max="32" step="0.5" style="width:64px;display:none;" title="手動偽像素格距 (px)" />
+                </div>
+              </div>
+              <div>
+                <label class="flbl">色彩重建模式（Pixel Art Fixer 雙階段核心）</label>
+                <select id="procPxColorMode">
+                  <option value="truecolor">雙階段真色還原（K-Means 決定結構＋原始像素取色 · 推薦）</option>
+                  <option value="palette">嚴格調色盤鎖定（直接輸出 K 色復古純色）</option>
+                </select>
+              </div>
+              <div>
+                <label class="flbl">結構量化色數 K &amp; 選項</label>
+                <div class="row" style="gap:6px;">
+                  <select id="procPxK" style="width:86px;">
+                    <option value="16">16 色</option>
+                    <option value="24">24 色</option>
+                    <option value="32" selected>32 色</option>
+                    <option value="48">48 色</option>
+                    <option value="64">64 色</option>
+                  </select>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;">
+                    <input type="checkbox" id="procPxDarkStroke" checked /> 保護純黑硬框
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;">
+                    <input type="checkbox" id="procPxShowGrid" /> 顯示像素格線
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="row">
             <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;">
               <input type="checkbox" id="procValleySlice" checked /> 啟用智慧谷值偵測切片（防止寬幅武器／特效被硬切）
@@ -550,14 +600,14 @@
 
         <div class="row-grid-2">
           <div class="card">
-            <h3>📥 原始輸入圖（含偵測格線）</h3>
+            <h3>📥 原始輸入圖（含偵測格線／切片線）</h3>
             <div class="preview-box" style="height:280px;">
               <canvas id="procSrcCanvas" width="512" height="256"></canvas>
             </div>
             <div id="procSrcInfo" style="font-size:11px;color:var(--muted);">尚未載入圖片</div>
           </div>
           <div class="card">
-            <h3>📤 標準化輸出（精準解析度＋透明去背＋腳底對齊）</h3>
+            <h3>📤 標準化真像素輸出（精準解析度＋去糊邊＋透明去背＋腳底對齊）</h3>
             <div class="preview-box" style="height:280px;">
               <canvas id="procOutCanvas" width="640" height="256"></canvas>
             </div>
@@ -565,8 +615,9 @@
               <span id="procOutInfo" style="font-size:11px;color:#6ee7b7;">尚未執行標準化</span>
               <div class="row">
                 <button class="btn btn-sm btn-emerald" id="btnApplyProcToSlot">✅ 套用回選中動作欄位</button>
-                <button class="btn btn-sm" id="btnDownloadProcPng">⬇ 下載 PNG</button>
-                <button class="btn btn-sm" id="btnDownloadProcWebp">⬇ 下載 WebP</button>
+                <button class="btn btn-sm btn-primary" id="btnDownloadProcNative" title="下載 Pixel Art Fixer 還原出的原始 1:1 迷你真像素 PNG">⬇ 1:1 真像素 PNG</button>
+                <button class="btn btn-sm" id="btnDownloadProcPng">⬇ 標準 PNG</button>
+                <button class="btn btn-sm" id="btnDownloadProcWebp">⬇ WebP</button>
               </div>
             </div>
           </div>
@@ -1694,6 +1745,566 @@
     return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
   }
 
+  // =========================================================================
+  // 4B. RETRO-DIFFUSION PIXEL ART FIXER ENGINE (MIT Open-Source JS Port)
+  // Based on https://github.com/Retro-Diffusion/pixel-art-fixer
+  // Copyright (c) 2026 Astropulse, LLC — MIT License
+  // Implements: 3-detector consensus (ACF + RunLength + SelfSim), comb phase,
+  // edge-snapped non-uniform cuts, and two-stage structure + true-color rebuild.
+  // =========================================================================
+  const RetroPixelFixer = (() => {
+    const SMALLEST_QUALIFIED = 0.78;
+
+    function buildAxisProfiles(data, w, h) {
+      const profX = new Float32Array(Math.max(1, w - 1));
+      const profY = new Float32Array(Math.max(1, h - 1));
+      const cntX = new Float32Array(Math.max(1, w - 1));
+      const cntY = new Float32Array(Math.max(1, h - 1));
+      const strideY = h > 420 ? 2 : 1;
+      const strideX = w > 420 ? 2 : 1;
+
+      for (let y = 0; y < h; y += strideY) {
+        const rowOff = y * w * 4;
+        for (let x = 0; x < w - 1; x++) {
+          const i0 = rowOff + x * 4;
+          const i1 = i0 + 4;
+          const a0 = data[i0 + 3], a1 = data[i1 + 3];
+          if (a0 < 24 && a1 < 24) continue;
+          const diff = (a0 < 24 || a1 < 24)
+            ? 240
+            : (Math.abs(data[i0] - data[i1]) + Math.abs(data[i0 + 1] - data[i1 + 1]) + Math.abs(data[i0 + 2] - data[i1 + 2])) * 0.3333;
+          profX[x] += diff;
+          cntX[x] += 1;
+        }
+      }
+      for (let x = 0; x < w - 1; x++) {
+        if (cntX[x] > 0) profX[x] /= cntX[x];
+      }
+
+      for (let y = 0; y < h - 1; y++) {
+        const r0 = y * w * 4;
+        const r1 = (y + 1) * w * 4;
+        for (let x = 0; x < w; x += strideX) {
+          const i0 = r0 + x * 4;
+          const i1 = r1 + x * 4;
+          const a0 = data[i0 + 3], a1 = data[i1 + 3];
+          if (a0 < 24 && a1 < 24) continue;
+          const diff = (a0 < 24 || a1 < 24)
+            ? 240
+            : (Math.abs(data[i0] - data[i1]) + Math.abs(data[i0 + 1] - data[i1 + 1]) + Math.abs(data[i0 + 2] - data[i1 + 2])) * 0.3333;
+          profY[y] += diff;
+          cntY[y] += 1;
+        }
+      }
+      for (let y = 0; y < h - 1; y++) {
+        if (cntY[y] > 0) profY[y] /= cntY[y];
+      }
+      return { profX, profY };
+    }
+
+    // Detector 1: Banded Autocorrelation (ACF) with central-lobe valley guard + smallest-qualified-peak harmonic guard
+    function detectStepACF(prof, maxStep) {
+      const n = prof.length;
+      if (n < 12) return { step: 4, score: 0 };
+      let mean = 0;
+      for (let i = 0; i < n; i++) mean += prof[i];
+      mean /= n;
+      const centered = new Float32Array(n);
+      let energy = 0;
+      for (let i = 0; i < n; i++) {
+        const v = prof[i] - mean;
+        centered[i] = v;
+        energy += v * v;
+      }
+      if (energy < 1e-6) return { step: 4, score: 0 };
+
+      const lim = Math.min(maxStep, Math.floor(n / 4));
+      const acf = new Float32Array(lim + 1);
+      acf[0] = 1;
+      for (let lag = 1; lag <= lim; lag++) {
+        let s = 0;
+        const m = n - lag;
+        for (let i = 0; i < m; i++) s += centered[i] * centered[i + lag];
+        acf[lag] = s / (energy * (m / n) + 1e-9);
+      }
+
+      // Skip past the central blur lobe (lag 0..firstValley where ACF stops falling)
+      let startLag = 2;
+      while (startLag < lim - 1 && acf[startLag] >= acf[startLag + 1] && acf[startLag] > 0) {
+        startLag++;
+      }
+      startLag = Math.max(acf[1] > 0.12 ? 3 : 2, startLag);
+
+      let bestVal = -1, bestLag = startLag;
+      const peaks = [];
+      for (let lag = startLag; lag <= lim; lag++) {
+        const v = acf[lag];
+        if (v > bestVal) { bestVal = v; bestLag = lag; }
+        const left = acf[lag - 1];
+        const right = lag < lim ? acf[lag + 1] : -1;
+        if (v > 0.06 && v >= left && v >= right) {
+          const denom = (left - 2 * v + right);
+          const delta = Math.abs(denom) > 1e-9 ? Math.max(-0.5, Math.min(0.5, 0.5 * (left - right) / denom)) : 0;
+          peaks.push({ lag: lag + delta, val: v });
+        }
+      }
+      if (!peaks.length) return { step: Math.max(3, bestLag), score: Math.max(0, bestVal) };
+      const thresh = bestVal * SMALLEST_QUALIFIED;
+      const chosen = peaks.find(p => p.val >= thresh) || peaks.reduce((a, b) => (b.val > a.val ? b : a));
+      return { step: Math.max(2, chosen.lag), score: chosen.val };
+    }
+
+    // Detector 2: Run-Length Boundary Comb with NMS radius 2 (ignores bilinear edge double-hits)
+    function detectStepRunLength(prof, maxStep) {
+      const n = prof.length;
+      if (n < 12) return { step: 4, score: 0 };
+      let mean = 0;
+      for (let i = 0; i < n; i++) mean += prof[i];
+      mean /= n;
+      const thr = mean * 1.15;
+      const cuts = [];
+      for (let i = 2; i < n - 2; i++) {
+        const v = prof[i];
+        if (v > thr && v >= prof[i - 1] && v >= prof[i + 1] && v >= prof[i - 2] && v >= prof[i + 2]) {
+          if (!cuts.length || i - cuts[cuts.length - 1] >= 3) cuts.push(i);
+        }
+      }
+      if (cuts.length < 4) return { step: 4, score: 0 };
+      const hist = new Float32Array(maxStep + 2);
+      for (let i = 1; i < cuts.length; i++) {
+        const d = cuts[i] - cuts[i - 1];
+        if (d >= 3 && d <= maxStep) hist[d] += 1;
+      }
+      let bestStep = 4, bestScore = 0, total = 0;
+      for (let d = 3; d <= maxStep; d++) total += hist[d];
+      if (total < 3) return { step: 4, score: 0 };
+      for (let d = 3; d <= maxStep; d++) {
+        const smooth = hist[d] + 0.45 * (hist[d - 1] + hist[d + 1]);
+        if (smooth > bestScore) { bestScore = smooth; bestStep = d; }
+      }
+      const w0 = hist[bestStep - 1] || 0, w1 = hist[bestStep] || 0, w2 = hist[bestStep + 1] || 0;
+      const ws = w0 + w1 + w2;
+      const refined = ws > 0 ? ((bestStep - 1) * w0 + bestStep * w1 + (bestStep + 1) * w2) / ws : bestStep;
+      return { step: Math.max(3, refined), score: bestScore / (total + 1e-6) };
+    }
+
+    // Detector 3: Boundary-vs-Interior Comb Contrast (maxPhase - minPhase) / mean
+    function detectStepSelfSim(prof, maxStep) {
+      const n = prof.length;
+      if (n < 12) return { step: 4, score: 0 };
+      let mean = 0;
+      for (let i = 0; i < n; i++) mean += prof[i];
+      mean /= n;
+      if (mean < 1e-5) return { step: 4, score: 0 };
+
+      const lim = Math.min(maxStep, Math.floor(n / 4));
+      let bestStep = 4, bestContrast = 0;
+      const cands = [];
+      for (let s = 3.0; s <= lim; s += 0.25) {
+        const nPh = Math.max(8, Math.min(20, Math.round(s * 2.5)));
+        let maxResp = -Infinity, minResp = Infinity;
+        for (let pi = 0; pi < nPh; pi++) {
+          const ph = (pi * s) / nPh;
+          let sum = 0, cnt = 0;
+          for (let pos = ph; pos < n - 1; pos += s) {
+            const i0 = pos | 0;
+            const f = pos - i0;
+            sum += prof[i0] * (1 - f) + prof[i0 + 1] * f;
+            cnt++;
+          }
+          if (cnt >= 3) {
+            const r = sum / cnt;
+            if (r > maxResp) maxResp = r;
+            if (r < minResp) minResp = r;
+          }
+        }
+        const contrast = maxResp > minResp ? (maxResp - minResp) / (mean + 1e-6) : 0;
+        cands.push({ step: s, score: contrast });
+        if (contrast > bestContrast) { bestContrast = contrast; bestStep = s; }
+      }
+      // Smallest-qualified-peak rule (>= 0.85 of global max contrast) avoids 2x octave trap
+      const thresh = bestContrast * 0.85;
+      for (let i = 1; i < cands.length - 1; i++) {
+        const c = cands[i];
+        if (c.score >= thresh && c.score >= cands[i - 1].score && c.score >= cands[i + 1].score) {
+          return { step: c.step, score: c.score };
+        }
+      }
+      return { step: bestStep, score: bestContrast };
+    }
+
+    function consensusAxisStep(prof, extent, maxStep) {
+      const ac = detectStepACF(prof, maxStep);
+      const rl = detectStepRunLength(prof, maxStep);
+      const ss = detectStepSelfSim(prof, maxStep);
+      const close = (a, b) => Math.abs(a - b) / Math.max(a, b, 1) <= 0.14;
+
+      if (close(ac.step, rl.step) && close(ac.step, ss.step)) {
+        return { step: (ac.step * 0.35 + rl.step * 0.25 + ss.step * 0.40), tag: 'ac+rl+ss' };
+      }
+      if (close(ac.step, ss.step)) return { step: (ac.step * 0.45 + ss.step * 0.55), tag: 'ac+ss' };
+      if (close(ac.step, rl.step)) return { step: (ac.step * 0.6 + rl.step * 0.4), tag: 'ac+rl' };
+      if (close(rl.step, ss.step)) return { step: (rl.step * 0.45 + ss.step * 0.55), tag: 'rl+ss' };
+      if (ss.score > 1.2) return { step: ss.step, tag: 'ss-arb' };
+      if (ac.score > 0.25) return { step: ac.step, tag: 'ac-arb' };
+      return { step: rl.step, tag: 'rl-arb' };
+    }
+
+    // Sub-pixel comb phase (ported from Retro-Diffusion reconstruct.py::_comb_phase)
+    function combPhase(prof, step) {
+      const n = prof.length;
+      if (step < 1.5 || n < 3 * step) return 0;
+      const nPh = Math.max(8, Math.min(48, Math.round(step * 4)));
+      const resp = new Float32Array(nPh);
+      let bestIdx = 0, bestVal = -1;
+      for (let bi = 0; bi < nPh; bi++) {
+        const ph = (bi * step) / nPh;
+        let sum = 0, cnt = 0;
+        for (let pos = ph; pos <= n - 2; pos += step) {
+          const i0 = pos | 0;
+          const f = pos - i0;
+          sum += prof[i0] * (1 - f) + prof[i0 + 1] * f;
+          cnt++;
+        }
+        const v = cnt > 0 ? sum / cnt : 0;
+        resp[bi] = v;
+        if (v > bestVal) { bestVal = v; bestIdx = bi; }
+      }
+      const lo = resp[(bestIdx - 1 + nPh) % nPh];
+      const hi = resp[(bestIdx + 1) % nPh];
+      const denom = lo - 2 * bestVal + hi;
+      const d = Math.abs(denom) > 1e-9 ? Math.max(-1, Math.min(1, 0.5 * (lo - hi) / denom)) : 0;
+      return (((bestIdx * step) / nPh + d * (step / nPh)) % step + step) % step;
+    }
+
+    // Edge-snapped non-uniform cuts (ported from Retro-Diffusion reconstruct.py::_snapped_cuts)
+    function snappedCuts(prof, step, phase, extent, nCells, snapRatio = 0.30) {
+      const cuts = new Int32Array(nCells + 1);
+      cuts[0] = 0;
+      cuts[nCells] = extent;
+      const rad = Math.max(1, Math.round(step * snapRatio));
+      const minGap = Math.max(1, Math.floor(0.55 * step));
+      const first = ((phase % step) + step) % step;
+      const base = first >= 0.5 * step ? first : first + step;
+      let prev = 0;
+      for (let k = 0; k < nCells - 1; k++) {
+        const ideal = Math.round(base + k * step);
+        const lo = Math.max(prev + minGap, ideal - rad);
+        const hi = Math.min(extent - (nCells - 1 - k) * minGap, ideal + rad);
+        let bestPos = Math.max(prev + 1, Math.min(extent - 1, ideal));
+        let bestScore = -1;
+        for (let p = lo; p <= hi; p++) {
+          const idx = Math.max(0, Math.min(prof.length - 1, p - 1));
+          const val = prof[idx] - Math.abs(p - ideal) * 0.02;
+          if (val > bestScore) { bestScore = val; bestPos = p; }
+        }
+        cuts[k + 1] = bestPos;
+        prev = bestPos;
+      }
+      return cuts;
+    }
+
+    // Deterministic seeded K-Means++ RGB quantizer (structure stage)
+    function kmeansQuantizeRGB(data, w, h, k = 32) {
+      const total = w * h;
+      const samples = [];
+      const stride = Math.max(1, Math.floor(total / 9000));
+      for (let i = 0; i < total; i += stride) {
+        const p = i * 4;
+        if (data[p + 3] > 127) samples.push(data[p], data[p + 1], data[p + 2]);
+      }
+      const nSamp = samples.length / 3;
+      const labels = new Int32Array(total);
+      if (nSamp === 0) return { labels, centers: new Float32Array([0, 0, 0]), kEff: 1 };
+
+      // Deterministic PRNG (Mulberry32)
+      let seed = 42;
+      const rand = () => {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+
+      const kEff = Math.min(k, Math.max(1, nSamp));
+      const centers = new Float32Array(kEff * 3);
+      // K-Means++ init
+      const first = Math.floor(rand() * nSamp) * 3;
+      centers[0] = samples[first]; centers[1] = samples[first + 1]; centers[2] = samples[first + 2];
+      const minD = new Float32Array(nSamp).fill(Infinity);
+      for (let c = 1; c < kEff; c++) {
+        const cr = centers[(c - 1) * 3], cg = centers[(c - 1) * 3 + 1], cb = centers[(c - 1) * 3 + 2];
+        let sumD = 0;
+        for (let i = 0; i < nSamp; i++) {
+          const dr = samples[i * 3] - cr, dg = samples[i * 3 + 1] - cg, db = samples[i * 3 + 2] - cb;
+          const d = dr * dr + dg * dg + db * db;
+          if (d < minD[i]) minD[i] = d;
+          sumD += minD[i];
+        }
+        let target = rand() * sumD, pick = nSamp - 1;
+        for (let i = 0; i < nSamp; i++) {
+          target -= minD[i];
+          if (target <= 0) { pick = i; break; }
+        }
+        centers[c * 3] = samples[pick * 3];
+        centers[c * 3 + 1] = samples[pick * 3 + 1];
+        centers[c * 3 + 2] = samples[pick * 3 + 2];
+      }
+
+      // Lloyd iterations on samples
+      const sSum = new Float32Array(kEff * 3);
+      const sCnt = new Int32Array(kEff);
+      for (let it = 0; it < 9; it++) {
+        sSum.fill(0); sCnt.fill(0);
+        for (let i = 0; i < nSamp; i++) {
+          const r = samples[i * 3], g = samples[i * 3 + 1], b = samples[i * 3 + 2];
+          let bestC = 0, bestD = Infinity;
+          for (let c = 0; c < kEff; c++) {
+            const dr = r - centers[c * 3], dg = g - centers[c * 3 + 1], db = b - centers[c * 3 + 2];
+            const d = dr * dr + dg * dg + db * db;
+            if (d < bestD) { bestD = d; bestC = c; }
+          }
+          sSum[bestC * 3] += r; sSum[bestC * 3 + 1] += g; sSum[bestC * 3 + 2] += b;
+          sCnt[bestC]++;
+        }
+        for (let c = 0; c < kEff; c++) {
+          if (sCnt[c] > 0) {
+            centers[c * 3] = sSum[c * 3] / sCnt[c];
+            centers[c * 3 + 1] = sSum[c * 3 + 1] / sCnt[c];
+            centers[c * 3 + 2] = sSum[c * 3 + 2] / sCnt[c];
+          }
+        }
+      }
+
+      // Assign all pixels to nearest quantized structure label
+      for (let i = 0; i < total; i++) {
+        const p = i * 4;
+        if (data[p + 3] <= 127) { labels[i] = -1; continue; }
+        const r = data[p], g = data[p + 1], b = data[p + 2];
+        let bestC = 0, bestD = Infinity;
+        for (let c = 0; c < kEff; c++) {
+          const dr = r - centers[c * 3], dg = g - centers[c * 3 + 1], db = b - centers[c * 3 + 2];
+          const d = dr * dr + dg * dg + db * db;
+          if (d < bestD) { bestD = d; bestC = c; }
+        }
+        labels[i] = bestC;
+      }
+      return { labels, centers, kEff };
+    }
+
+    function fixCanvas(srcCanvas, opts = {}) {
+      const t0 = performance.now();
+      const w = srcCanvas.width, h = srcCanvas.height;
+      const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      const mode = opts.mode || 'auto';
+      const kColors = Math.max(4, Math.min(64, Number(opts.kColors || 32)));
+      const colorMode = opts.colorMode || 'truecolor'; // 'truecolor' | 'palette'
+      const darkStroke = opts.darkStroke !== false;
+      const alphaThr = opts.alphaThr ?? 0.45;
+      const maxStep = Math.max(4, Math.min(28, Math.floor(Math.min(w, h) / 14)));
+
+      const { profX, profY } = buildAxisProfiles(data, w, h);
+      let stepX, stepY, consensusTag;
+
+      function combContrastAt(prof, s) {
+        const n = prof.length;
+        if (s < 2 || n < 3 * s) return 0;
+        let mean = 0; for (let i = 0; i < n; i++) mean += prof[i]; mean /= n;
+        if (mean < 1e-5) return 0;
+        const nPh = Math.max(8, Math.min(24, Math.round(s * 3)));
+        let maxR = -Infinity, minR = Infinity;
+        for (let pi = 0; pi < nPh; pi++) {
+          const ph = (pi * s) / nPh;
+          let sum = 0, cnt = 0;
+          for (let pos = ph; pos < n - 1; pos += s) {
+            const i0 = pos | 0; const f = pos - i0;
+            sum += prof[i0] * (1 - f) + prof[i0 + 1] * f;
+            cnt++;
+          }
+          if (cnt >= 3) {
+            const r = sum / cnt;
+            if (r > maxR) maxR = r;
+            if (r < minR) minR = r;
+          }
+        }
+        return maxR > minR ? (maxR - minR) / (mean + 1e-6) : 0;
+      }
+
+      if (mode === 'manual' && Number(opts.manualStep) >= 2) {
+        stepX = stepY = Number(opts.manualStep);
+        consensusTag = 'manual';
+      } else {
+        const rx = consensusAxisStep(profX, w, maxStep);
+        const ry = consensusAxisStep(profY, h, maxStep);
+        stepX = rx.step;
+        stepY = ry.step;
+        consensusTag = rx.tag === ry.tag ? rx.tag : `${rx.tag}/${ry.tag}`;
+
+        // Cross-axis square-pixel aspect guard (resolves content-scale harmonic on one axis)
+        const ratio = Math.abs(Math.log(stepX / stepY));
+        if (ratio < 0.16) {
+          const avg = (stepX + stepY) * 0.5;
+          stepX = stepY = avg;
+        } else {
+          const cands = [stepX, stepY];
+          if (stepX > 6) cands.push(stepX * 0.5);
+          if (stepY > 6) cands.push(stepY * 0.5);
+          const scored = cands
+            .filter(cs => cs >= 2.5 && cs <= maxStep)
+            .sort((a, b) => a - b)
+            .map(cs => ({ cs, joint: combContrastAt(profX, cs) + combContrastAt(profY, cs) }));
+          const maxJ = scored.length ? Math.max(...scored.map(x => x.joint)) : 0;
+          // Smallest-qualified-peak rule prevents 2x octave traps from winning over the true pixel step
+          const winner = scored.find(x => x.joint >= maxJ * 0.70) || scored[0] || { cs: Math.min(stepX, stepY), joint: 0 };
+          let bestS = winner.cs, bestJ = winner.joint;
+          // Fine sub-pixel joint refinement around winning square step
+          let refS = bestS, refJ = bestJ;
+          for (let ds = -0.45; ds <= 0.45; ds += 0.05) {
+            const ts = bestS + ds;
+            if (ts < 2.5) continue;
+            const j = combContrastAt(profX, ts) + combContrastAt(profY, ts);
+            if (j > refJ) { refJ = j; refS = ts; }
+          }
+          stepX = stepY = refS;
+          consensusTag += '+aspect';
+        }
+      }
+
+      const cols = Math.max(8, Math.round(w / stepX));
+      const rows = Math.max(8, Math.round(h / stepY));
+      const realStepX = w / cols;
+      const realStepY = h / rows;
+      const phaseX = combPhase(profX, realStepX);
+      const phaseY = combPhase(profY, realStepY);
+      const pxXCuts = snappedCuts(profX, realStepX, phaseX, w, cols);
+      const pxYCuts = snappedCuts(profY, realStepY, phaseY, h, rows);
+
+      // Stage 1: K-Means structure labels
+      const { labels, centers, kEff } = kmeansQuantizeRGB(data, w, h, kColors);
+
+      // Stage 2: Crisp cell structure vote + original un-quantized true-color reconstruction
+      const nativeCanvas = document.createElement('canvas');
+      nativeCanvas.width = cols;
+      nativeCanvas.height = rows;
+      const nctx = nativeCanvas.getContext('2d');
+      const outImg = nctx.createImageData(cols, rows);
+      const od = outImg.data;
+      const voteBuf = new Float32Array(kEff);
+
+      for (let cy = 0; cy < rows; cy++) {
+        const y0 = pxYCuts[cy], y1 = pxYCuts[cy + 1];
+        const ch = Math.max(1, y1 - y0);
+        for (let cx = 0; cx < cols; cx++) {
+          const x0 = pxXCuts[cx], x1 = pxXCuts[cx + 1];
+          const cw = Math.max(1, x1 - x0);
+          voteBuf.fill(0);
+
+          let opaqueCnt = 0, totalCnt = 0, darkCnt = 0;
+          let darkR = 0, darkG = 0, darkB = 0;
+
+          for (let y = y0; y < y1; y++) {
+            const innerY = ch >= 3 && y > y0 && y < y1 - 1;
+            const rowOff = y * w;
+            for (let x = x0; x < x1; x++) {
+              totalCnt++;
+              const idx = rowOff + x;
+              const lbl = labels[idx];
+              if (lbl < 0) continue;
+              opaqueCnt++;
+              const p = idx * 4;
+              const innerX = cw >= 3 && x > x0 && x < x1 - 1;
+              const wt = (innerX && innerY) ? 2.2 : 1.0;
+              voteBuf[lbl] += wt;
+              if (darkStroke) {
+                const lum = data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114;
+                if (lum < 48) { darkCnt++; darkR += data[p]; darkG += data[p + 1]; darkB += data[p + 2]; }
+              }
+            }
+          }
+
+          const outIdx = (cy * cols + cx) * 4;
+          if (totalCnt === 0 || opaqueCnt / totalCnt < alphaThr) {
+            od[outIdx + 3] = 0;
+            continue;
+          }
+
+          // Preserve thin 2% dark arcade outline strokes when present
+          if (darkStroke && darkCnt > 0 && darkCnt / opaqueCnt >= 0.30) {
+            od[outIdx] = Math.round(darkR / darkCnt);
+            od[outIdx + 1] = Math.round(darkG / darkCnt);
+            od[outIdx + 2] = Math.round(darkB / darkCnt);
+            od[outIdx + 3] = 255;
+            continue;
+          }
+
+          let winLbl = 0, winScore = -1;
+          for (let c = 0; c < kEff; c++) {
+            if (voteBuf[c] > winScore) { winScore = voteBuf[c]; winLbl = c; }
+          }
+
+          if (colorMode === 'palette') {
+            od[outIdx] = Math.round(centers[winLbl * 3]);
+            od[outIdx + 1] = Math.round(centers[winLbl * 3 + 1]);
+            od[outIdx + 2] = Math.round(centers[winLbl * 3 + 2]);
+            od[outIdx + 3] = 255;
+          } else {
+            // Stage 2 True-Color Recovery: mean of ORIGINAL un-quantized pixels carrying winning label
+            let sr = 0, sg = 0, sb = 0, sc = 0;
+            for (let y = y0; y < y1; y++) {
+              const rowOff = y * w;
+              for (let x = x0; x < x1; x++) {
+                const idx = rowOff + x;
+                if (labels[idx] === winLbl) {
+                  const p = idx * 4;
+                  sr += data[p]; sg += data[p + 1]; sb += data[p + 2]; sc++;
+                }
+              }
+            }
+            if (sc > 0) {
+              od[outIdx] = Math.round(sr / sc);
+              od[outIdx + 1] = Math.round(sg / sc);
+              od[outIdx + 2] = Math.round(sb / sc);
+            } else {
+              od[outIdx] = Math.round(centers[winLbl * 3]);
+              od[outIdx + 1] = Math.round(centers[winLbl * 3 + 1]);
+              od[outIdx + 2] = Math.round(centers[winLbl * 3 + 2]);
+            }
+            od[outIdx + 3] = 255;
+          }
+        }
+      }
+      nctx.putImageData(outImg, 0, 0);
+
+      // Nearest-neighbor snap-back canvas at original extent for crisp downstream slicing
+      const scaledCanvas = document.createElement('canvas');
+      scaledCanvas.width = w;
+      scaledCanvas.height = h;
+      const sctx = scaledCanvas.getContext('2d');
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(nativeCanvas, 0, 0, cols, rows, 0, 0, w, h);
+
+      return {
+        nativeCanvas,
+        scaledCanvas,
+        stepX: realStepX,
+        stepY: realStepY,
+        cols,
+        rows,
+        phaseX,
+        phaseY,
+        pxXCuts,
+        pxYCuts,
+        consensus: consensusTag,
+        elapsedMs: Math.round(performance.now() - t0)
+      };
+    }
+
+    return { fixCanvas };
+  })();
+
   function normalizeSpriteSheet(srcImg, spec, opts = {}) {
     const bgMode = opts.bgMode ?? (spec.chroma ? 'chroma_flood' : 'none');
     const tol = opts.tol ?? 54;
@@ -1709,6 +2320,15 @@
     wctx.drawImage(srcImg, 0, 0);
     removeBackgroundOnCanvas(work, bgMode, tol, despill);
 
+    // Step 1B: Optional Retro-Diffusion Pixel Art Fixer true-pixel grid recovery
+    let pxReport = null;
+    if (opts.pixelFix) {
+      pxReport = RetroPixelFixer.fixCanvas(work, opts.pixelFixOpts || {});
+      wctx.clearRect(0, 0, work.width, work.height);
+      wctx.imageSmoothingEnabled = false;
+      wctx.drawImage(pxReport.scaledCanvas, 0, 0);
+    }
+
     // Step 2: Output exact standardized canvas
     const out = document.createElement('canvas');
     out.width = spec.width;
@@ -1721,7 +2341,7 @@
       const scale = Math.max(spec.width / work.width, spec.height / work.height);
       const dw = work.width * scale, dh = work.height * scale;
       octx.drawImage(work, (spec.width - dw) / 2, (spec.height - dh) / 2, dw, dh);
-      return { canvas: out, workCanvas: work, xCuts: [0, work.width], yCuts: [0, work.height] };
+      return { canvas: out, workCanvas: work, xCuts: [0, work.width], yCuts: [0, work.height], pxReport };
     }
 
     const workData = wctx.getImageData(0, 0, work.width, work.height);
@@ -1760,7 +2380,7 @@
       );
     }
 
-    return { canvas: out, workCanvas: work, xCuts, yCuts };
+    return { canvas: out, workCanvas: work, xCuts, yCuts, pxReport };
   }
 
   // =========================================================================
@@ -2198,6 +2818,7 @@
       <button id="btnGen" class="btn btn-gold">🤖 1. 呼叫 Gemini AI 生圖並自動標準化</button>
       <label style="font-size:12px;"><input type="checkbox" id="chkRef" checked /> 附帶海星風格基準圖</label>
       <label style="font-size:12px;"><input type="checkbox" id="chkAutoNorm" checked /> 自動綠幕去背＋正規化解析度</label>
+      <label style="font-size:12px;color:var(--sky);"><input type="checkbox" id="chkPixelFix" checked /> ✨ Pixel Art Fixer 真像素修復</label>
       <button id="btnSaveGh" class="btn btn-ok" disabled>☁️ 2. 存入 GitHub（自動更新 Manifest）</button>
       <button id="btnNextTask" class="btn btn-ind">⏭ 下一個未完成欄位</button>
     </div>
@@ -2314,6 +2935,95 @@
     renderTasks();
   }
 
+  // Compact Retro-Diffusion Pixel Art Fixer (MIT License, Astropulse LLC)
+  function pixelArtFixCanvas(work) {
+    const w = work.width, h = work.height;
+    const ctx = work.getContext('2d', { willReadFrequently: true });
+    const d = ctx.getImageData(0, 0, w, h).data;
+    const prof = (isX) => {
+      const len = isX ? w - 1 : h - 1;
+      const p = new Float32Array(Math.max(1, len));
+      const outer = isX ? h : w;
+      const step = outer > 360 ? 2 : 1;
+      for (let a = 0; a < outer; a += step) {
+        for (let b = 0; b < len; b++) {
+          const i0 = isX ? (a * w + b) * 4 : (b * w + a) * 4;
+          const i1 = isX ? i0 + 4 : ((b + 1) * w + a) * 4;
+          if (d[i0 + 3] < 24 && d[i1 + 3] < 24) continue;
+          p[b] += (d[i0 + 3] < 24 || d[i1 + 3] < 24) ? 240 : (Math.abs(d[i0] - d[i1]) + Math.abs(d[i0 + 1] - d[i1 + 1]) + Math.abs(d[i0 + 2] - d[i1 + 2])) * 0.3333;
+        }
+      }
+      return p;
+    };
+    const estStep = (p) => {
+      const n = p.length;
+      if (n < 16) return 4;
+      let mean = 0; for (let i = 0; i < n; i++) mean += p[i]; mean /= n;
+      const c = new Float32Array(n); let en = 0;
+      for (let i = 0; i < n; i++) { c[i] = p[i] - mean; en += c[i] * c[i]; }
+      if (en < 1e-6) return 4;
+      const lim = Math.min(24, Math.floor(n / 4));
+      const acf = new Float32Array(lim + 1); acf[0] = 1;
+      for (let lag = 1; lag <= lim; lag++) {
+        let s = 0; const m = n - lag;
+        for (let i = 0; i < m; i++) s += c[i] * c[i + lag];
+        acf[lag] = s / (en * (m / n) + 1e-9);
+      }
+      let startLag = 2;
+      while (startLag < lim - 1 && acf[startLag] >= acf[startLag + 1] && acf[startLag] > 0) startLag++;
+      startLag = Math.max(acf[1] > 0.12 ? 3 : 2, startLag);
+      let best = -1, bestLag = startLag;
+      for (let lag = startLag; lag <= lim; lag++) if (acf[lag] > best) { best = acf[lag]; bestLag = lag; }
+      for (let lag = startLag; lag < lim; lag++) {
+        if (acf[lag] >= best * 0.78 && acf[lag] >= acf[lag - 1] && acf[lag] >= acf[lag + 1]) return lag;
+      }
+      return Math.max(3, bestLag);
+    };
+    const px = prof(true), py = prof(false);
+    let sx = estStep(px), sy = estStep(py);
+    if (Math.abs(Math.log(sx / sy)) < 0.16) sx = sy = (sx + sy) * 0.5;
+    const cols = Math.max(8, Math.round(w / sx)), rows = Math.max(8, Math.round(h / sy));
+    const mini = document.createElement('canvas'); mini.width = cols; mini.height = rows;
+    const mctx = mini.getContext('2d'); const out = mctx.createImageData(cols, rows); const od = out.data;
+    for (let cy = 0; cy < rows; cy++) {
+      const y0 = Math.floor(cy * h / rows), y1 = Math.max(y0 + 1, Math.floor((cy + 1) * h / rows));
+      for (let cx = 0; cx < cols; cx++) {
+        const x0 = Math.floor(cx * w / cols), x1 = Math.max(x0 + 1, Math.floor((cx + 1) * w / cols));
+        let op = 0, tot = 0, sr = 0, sg = 0, sb = 0, dr = 0, dg = 0, db = 0, dk = 0;
+        const bins = new Map(); let bestBin = 0, bestCnt = 0;
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            tot++; const i = (y * w + x) * 4; if (d[i + 3] <= 127) continue;
+            op++; const r = d[i], g = d[i + 1], b = d[i + 2];
+            if (r * 0.299 + g * 0.587 + b * 0.114 < 48) { dk++; dr += r; dg += g; db += b; }
+            const q = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+            const wt = (x > x0 && x < x1 - 1 && y > y0 && y < y1 - 1) ? 2 : 1;
+            const nc = (bins.get(q) || 0) + wt; bins.set(q, nc);
+            if (nc > bestCnt) { bestCnt = nc; bestBin = q; }
+          }
+        }
+        const oi = (cy * cols + cx) * 4;
+        if (tot === 0 || op / tot < 0.45) { od[oi + 3] = 0; continue; }
+        if (dk > 0 && dk / op >= 0.30) { od[oi] = dr / dk; od[oi + 1] = dg / dk; od[oi + 2] = db / dk; od[oi + 3] = 255; continue; }
+        let cnt = 0;
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+          const i = (y * w + x) * 4; if (d[i + 3] <= 127) continue;
+          const q = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+          if (q === bestBin) { sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; cnt++; }
+        }
+        od[oi] = cnt ? sr / cnt : ((bestBin >> 8) << 4);
+        od[oi + 1] = cnt ? sg / cnt : (((bestBin >> 4) & 15) << 4);
+        od[oi + 2] = cnt ? sb / cnt : ((bestBin & 15) << 4);
+        od[oi + 3] = 255;
+      }
+    }
+    mctx.putImageData(out, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(mini, 0, 0, cols, rows, 0, 0, w, h);
+    return { cols, rows, sx: (w / cols).toFixed(2) };
+  }
+
   function removeChromaAndNormalize(img, spec) {
     const work = document.createElement('canvas');
     work.width = img.naturalWidth || img.width;
@@ -2329,6 +3039,9 @@
         else if (d[i + 3] > 0 && g > Math.max(r, b) + 26 && g > 110) d[i + 1] = Math.round(Math.max(r, b) + (g - Math.max(r, b)) * 0.25);
       }
       wctx.putImageData(id, 0, 0);
+    }
+    if ($('chkPixelFix') && $('chkPixelFix').checked) {
+      pixelArtFixCanvas(work);
     }
     const out = document.createElement('canvas');
     out.width = spec.width; out.height = spec.height;
@@ -3723,21 +4436,82 @@ ${'<'}/script>
     } catch (e) { setStatus('❌ 無法載入圖片', 'err'); }
   }
 
+  // Generate a realistic blurred/non-integer-scaled "fake pixel art" Starfish Hero test image for instant Pixel Art Fixer demo!
+  function buildFakePixelArtDemoDataUrl() {
+    // 1. Draw crisp 32x32 Starfish Hero pixel art on green screen
+    const mini = document.createElement('canvas');
+    mini.width = 32; mini.height = 32;
+    const m = mini.getContext('2d');
+    m.fillStyle = '#00ff00'; m.fillRect(0, 0, 32, 32);
+    const px = (x, y, w, h, c) => { m.fillStyle = c; m.fillRect(x, y, w, h); };
+    // Black 2% outline silhouette
+    px(11, 3, 10, 2, '#090d16'); px(9, 5, 14, 9, '#090d16'); px(8, 14, 16, 10, '#090d16');
+    px(10, 24, 5, 6, '#090d16'); px(17, 24, 5, 6, '#090d16');
+    // Hair & cyan ribbon
+    px(11, 4, 10, 4, '#3a2216'); px(10, 6, 12, 3, '#3a2216'); px(21, 5, 3, 3, '#38bdf8');
+    // Face & eyes
+    px(11, 8, 10, 5, '#ffdbb8'); px(13, 10, 2, 2, '#0f172a'); px(18, 10, 2, 2, '#0f172a');
+    // Starfish green tracksuit + white stripe + golden star badge
+    px(10, 14, 12, 8, '#15803d'); px(10, 16, 12, 1, '#f8fafc'); px(15, 17, 2, 2, '#facc15');
+    // Fist glow highlight (rare accent color to prove two-stage true-color preservation!)
+    px(22, 15, 3, 3, '#fb923c'); px(23, 16, 1, 1, '#fef08a');
+    // Legs & sneakers
+    px(11, 24, 3, 4, '#166534'); px(18, 24, 3, 4, '#166534');
+    px(10, 28, 5, 2, '#f1f5f9'); px(17, 28, 5, 2, '#f1f5f9');
+
+    // 2. Intentionally corrupt it into AI "fake pixel art": non-integer scale (6.375x = 204px) + bilinear mush + slight drift!
+    const fake = document.createElement('canvas');
+    fake.width = 204; fake.height = 204;
+    const f = fake.getContext('2d');
+    f.imageSmoothingEnabled = true;
+    f.imageSmoothingQuality = 'high';
+    f.fillStyle = '#00ff00'; f.fillRect(0, 0, 204, 204);
+    f.drawImage(mini, 1.4, 1.7, 201, 201);
+    return fake.toDataURL('image/png');
+  }
+
+  $('btnProcLoadDemo').onclick = async () => {
+    $('procPreset').value = 'single_512';
+    $('procBgMode').value = 'chroma_flood';
+    $('procPixelFix').checked = true;
+    $('procPxMode').value = 'auto';
+    $('procPxStep').style.display = 'none';
+    await loadIntoProcessor(buildFakePixelArtDemoDataUrl());
+    setStatus('🧪 已載入非整數縮放 (6.38px)＋抗鋸齒糊邊的 AI 偽像素測試圖，Pixel Art Fixer 已自動還原真像素！', 'ok');
+  };
+
   function runProcessorNow() {
     if (!state.procSrcImg) return setStatus('請先載入圖片', 'warn');
     const spec = SPEC_PRESETS[$('procPreset').value] || SPEC_PRESETS.hero_10;
-    const { canvas, xCuts, yCuts } = normalizeSpriteSheet(state.procSrcImg, spec, {
+    const usePxFix = Boolean($('procPixelFix')?.checked);
+    const pxMode = $('procPxMode')?.value || 'auto';
+    const { canvas, xCuts, yCuts, pxReport } = normalizeSpriteSheet(state.procSrcImg, spec, {
       bgMode: $('procBgMode').value,
       tol: Number($('procTol').value),
       despill: $('procDespill').checked,
       valley: $('procValleySlice').checked,
-      anchorY: Number($('procAnchor').value) / 100
+      anchorY: Number($('procAnchor').value) / 100,
+      pixelFix: usePxFix,
+      pixelFixOpts: {
+        mode: pxMode,
+        manualStep: Number($('procPxStep')?.value || 6),
+        kColors: Number($('procPxK')?.value || 32),
+        colorMode: $('procPxColorMode')?.value || 'truecolor',
+        darkStroke: Boolean($('procPxDarkStroke')?.checked)
+      }
     });
-    // Draw detected valley cuts overlay on source canvas
+
+    // Draw detected cuts & optional Pixel Art Fixer pixel lattice overlay on source canvas
     const sc = $('procSrcCanvas');
     const sctx = sc.getContext('2d');
     sctx.clearRect(0, 0, sc.width, sc.height);
     sctx.drawImage(state.procSrcImg, 0, 0);
+    if (pxReport && $('procPxShowGrid')?.checked) {
+      sctx.strokeStyle = 'rgba(236, 72, 153, 0.55)';
+      sctx.lineWidth = 1;
+      for (const x of pxReport.pxXCuts) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, sc.height); sctx.stroke(); }
+      for (const y of pxReport.pxYCuts) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(sc.width, y); sctx.stroke(); }
+    }
     sctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
     sctx.lineWidth = Math.max(2, sc.width / 400);
     for (const x of xCuts) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, sc.height); sctx.stroke(); }
@@ -3745,15 +4519,35 @@ ${'<'}/script>
 
     const oc = $('procOutCanvas');
     oc.width = canvas.width; oc.height = canvas.height;
-    oc.getContext('2d').drawImage(canvas, 0, 0);
+    const octx = oc.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(canvas, 0, 0);
     state.procOutDataUrl = canvas.toDataURL('image/png');
+    state.procNativeDataUrl = pxReport ? pxReport.nativeCanvas.toDataURL('image/png') : '';
+    state.procNativeSize = pxReport ? `${pxReport.cols}x${pxReport.rows}` : '';
     state.procOutSpec = spec;
-    $('procOutInfo').textContent = `✅ 已標準化：${spec.width} × ${spec.height} px (${spec.cols}×${spec.rows} · 單格 ${spec.cellW}×${spec.cellH})`;
-    setStatus(`⚡ 規格標準化完成：${spec.width}×${spec.height}px`, 'ok');
+
+    if (pxReport) {
+      $('procPxDiag').textContent = `格距 ${pxReport.stepX.toFixed(2)}×${pxReport.stepY.toFixed(2)}px → 原生真像素 ${pxReport.cols}×${pxReport.rows} · 共識 ${pxReport.consensus} · ${pxReport.elapsedMs}ms`;
+      $('procOutInfo').textContent = `✅ 真像素修復＋標準化：${spec.width}×${spec.height}px（還原原生 ${pxReport.cols}×${pxReport.rows} · ${pxReport.elapsedMs}ms）`;
+      setStatus(`✨ Retro-Diffusion Pixel Art Fixer 完成：偵測格距 ${pxReport.stepX.toFixed(2)}px → 還原 ${pxReport.cols}×${pxReport.rows} 真像素並標準化至 ${spec.width}×${spec.height}px！`, 'ok');
+    } else {
+      $('procPxDiag').textContent = 'Pixel Art Fixer 已關閉';
+      $('procOutInfo').textContent = `✅ 已標準化：${spec.width} × ${spec.height} px (${spec.cols}×${spec.rows} · 單格 ${spec.cellW}×${spec.cellH})`;
+      setStatus(`⚡ 規格標準化完成：${spec.width}×${spec.height}px`, 'ok');
+    }
   }
 
   $('procTol').oninput = () => $('procTolVal').textContent = $('procTol').value;
   $('procAnchor').oninput = () => $('procAnchorVal').textContent = $('procAnchor').value;
+  $('procPxMode').onchange = () => {
+    $('procPxStep').style.display = $('procPxMode').value === 'manual' ? '' : 'none';
+    if (state.procSrcImg) runProcessorNow();
+  };
+  ['procPixelFix', 'procPxStep', 'procPxK', 'procPxColorMode', 'procPxDarkStroke', 'procPxShowGrid'].forEach(id => {
+    const el = $(id);
+    if (el) el.onchange = () => { if (state.procSrcImg) runProcessorNow(); };
+  });
   $('btnRunNormalize').onclick = runProcessorNow;
   $('btnApplyProcToSlot').onclick = () => {
     const act = getSelectedAction();
@@ -3766,6 +4560,10 @@ ${'<'}/script>
     renderAll();
     switchTab('objects');
     setStatus(`✅ 已將標準化成品套用至「${act.label}」！`, 'ok');
+  };
+  $('btnDownloadProcNative').onclick = () => {
+    if (!state.procNativeDataUrl) return setStatus('⚠️ 請先勾選「啟用 Pixel Art Fixer」並執行標準化，才能下載 1:1 真像素圖', 'warn');
+    triggerDownload(state.procNativeDataUrl, `pixel_fixed_native_${state.procNativeSize || '1to1'}.png`);
   };
   $('btnDownloadProcPng').onclick = () => { if (state.procOutDataUrl) triggerDownload(state.procOutDataUrl, 'normalized_sheet.png'); };
   $('btnDownloadProcWebp').onclick = () => {
