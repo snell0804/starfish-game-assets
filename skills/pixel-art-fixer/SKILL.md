@@ -1,6 +1,6 @@
 ---
 name: pixel-art-fixer
-description: Recover true pixel-art grids and crisp un-blurred sprites from AI-generated "fake pixel art" (mixels, non-integer scaling, anti-aliasing, JPEG blocks) using the MIT-licensed Retro-Diffusion/pixel-art-fixer pipeline (Python/Rust CLI or Starfish Engine Studio JS port).
+description: Recover true pixel-art grids and crisp un-blurred sprites from AI-generated "fake pixel art" (mixels, non-integer scaling, anti-aliasing, JPEG blocks) using the MIT-licensed Retro-Diffusion/pixel-art-fixer pipeline (local Rust binary ~/.local/bin/pixelfixer, Python reference CLI, or Starfish Engine Studio browser JS port).
 ---
 
 # Pixel Art Fixer Skill (Retro-Diffusion Open-Source Integration)
@@ -9,55 +9,45 @@ Use this skill whenever you need to convert AI-generated "fake pixel art" (from 
 
 - **Upstream Open-Source Project**: https://github.com/Retro-Diffusion/pixel-art-fixer
 - **License**: MIT License (Copyright © 2026 Astropulse, LLC)
+- **Benchmarked Accuracy (`pixel-bench`, 4,300 distorted samples)**: **77% exact native size**, **84% within 1px**, **94% grid alignment** (mean CIELAB ΔE ≈ 1.6).
 
-## Core Algorithm
+## Workflow 1 — Pre-Installed Native Rust CLI (Fastest · 11–24× Speedup)
 
-1. **Multi-Detector Consensus Grid Recovery**:
-   - **Banded Autocorrelation (ACF)** on derivative energy profiles (`|d1|` / `|d2|`), using the smallest-qualified-peak rule (`>= 0.78` of best score) to avoid 2× / ½ octave traps.
-   - **Run-Length Boundary Combs** detecting spacing between pixel transitions.
-   - **Shift Self-Similarity** + aspect-ratio guard to resolve fractional cell sizes (e.g. `6.38px`) and subtle grid drift.
-2. **Sub-Pixel Comb Phase + Edge-Snapped Cuts**:
-   - Finds optimal `(phaseX, phaseY)` via comb energy sweep with parabolic sub-bin refinement.
-   - Snaps interior grid cuts to local `|d1|` maxima within `±0.30 * step` while enforcing `min_gap >= floor(0.55 * step)` to prevent dark sliver tears.
-3. **Two-Stage Reconstruction (Crisp Structure + Accurate True Color)**:
-   - **Stage 1 (Structure)**: Adaptive K-Means RGB quantization assigns clean flat structure labels per pixel; each cell votes for its winning label (with interior weighting + crisp alpha thresholding + optional dark-stroke 2% outline protection).
-   - **Stage 2 (Color)**: Each cell is colored from the **original un-quantized pixels** carrying its winning label, preserving highlights and 1px accents without palette clamping.
+The native Rust binary is compiled and installed at `/home/antigravity/.local/bin/pixelfixer` (source at `/home/antigravity/.local/share/pixel-art-fixer`).
 
-## Workflow 1 — Browser Engine Studio (Zero Install)
+```bash
+# Detect + Two-Stage Reconstruct crisp 1:1 native true-pixel PNG (full accuracy mode, default)
+~/.local/bin/pixelfixer process input.png output_native.png full
 
-In [`starfish-engine-studio.html`](../../starfish-engine-studio.html):
+# Fast consensus mode (bounded latency)
+~/.local/bin/pixelfixer process input.png output_native.png fast
+
+# Fast batch grid detection (JSON per line)
+~/.local/bin/pixelfixer fast img1.png img2.png
+
+# Manual / explicit grid reconstruction (with optional dark-stroke outline protection)
+~/.local/bin/pixelfixer recon input.png <step_x> <step_y> <cols> <rows> output_native.png dark
+```
+
+## Workflow 2 — Python Reference CLI (With Grid Overlay & Folder JSON)
+
+```bash
+PYTHONPATH=/home/antigravity/.local/share/pixel-art-fixer/python python3 -m pixelfixer.cli input.png --extract out.png --overlay grid.png
+PYTHONPATH=/home/antigravity/.local/share/pixel-art-fixer/python python3 -m pixelfixer.cli folder/ --json results.json
+```
+
+## Workflow 3 — Browser Engine Studio (Zero Install)
+
+In [`starfish-engine-studio.html`](file:///home/antigravity/snell0804/starfish-game-assets/starfish-engine-studio.html):
 1. Open **Tab 2 (`✂️ AI 去背與規格標準化`)** and keep **`✨ 啟用 Retro-Diffusion Pixel Art Fixer 真像素還原`** checked.
-2. Click **`🧪 測試 Pixel Art Fixer 範例`** or upload any raw AI-generated sprite sheet.
-3. Choose:
-   - **偽像素格距偵測模式**: `自動多偵測器共識 (ACF + RunLength + SelfSim)` or manual pixel size (`2–32 px`).
-   - **色彩重建模式**: `雙階段真色還原` (recommended — crisp structure + original highlights) or `嚴格調色盤鎖定` (K = 16 / 24 / 32 / 48 / 64).
-   - **保護純黑硬框**: preserves Starfish 2.5D 2% pure-black arcade outlines.
-4. Export either standardized Starfish Sprite Sheet PNG/WebP (`1280×512`, `1024×256`, `1600×640`, `512×512`, `1024×768`, `1280×720`) or **`⬇ 1:1 真像素 PNG`**.
-5. Exported **Gemini Canvas Collaborator HTML** also embeds Pixel Art Fixer (`#chkPixelFix`) so Gemini-generated sprites are automatically fixed before saving to GitHub.
+2. Export either standardized Starfish Sprite Sheet PNG/WebP (`1280×512`, `1024×256`, `1600×640`, `512×512`, `1024×768`, `1280×720`) or **`⬇ 1:1 真像素 PNG`**.
+3. Exported **Gemini Canvas Collaborator HTML** also embeds `#chkPixelFix` so Gemini-generated sprites are fixed before saving to GitHub.
 
-## Workflow 2 — Python / Rust Batch CLI (For Large Asset Folders)
+## Neural Fallback (For Severely Corrupted Inputs)
 
-### Python Reference Implementation
-```bash
-git clone --depth 1 https://github.com/Retro-Diffusion/pixel-art-fixer.git /tmp/pixel-art-fixer
-pip install -r /tmp/pixel-art-fixer/python/requirements.txt
+If an input has cell size `< 3 px`, severe warp, or extreme mush where deterministic grid recovery cannot lock cleanly, use Retro Diffusion's free hosted Neural engine: https://retrodiffusion.ai/tools/pixel-art-fixer
 
-# Inspect detected native pixel grid as JSON
-PYTHONPATH=/tmp/pixel-art-fixer/python python3 -m pixelfixer.cli input.png
-
-# Reconstruct crisp 1:1 true-pixel PNG (and optional magenta grid overlay)
-PYTHONPATH=/tmp/pixel-art-fixer/python python3 -m pixelfixer.cli input.png \
-  --extract output_native.png \
-  --overlay output_grid.png
-```
-
-### Rust Native Core (11–24× Faster, Zero Runtime Dependencies)
-```bash
-cargo build --release --manifest-path /tmp/pixel-art-fixer/rust/Cargo.toml
-/tmp/pixel-art-fixer/rust/target/release/pixelfixer input.png --extract output_native.png
-```
-
-## Starfish 2.5D Sprite-Sheet Best Practices
-- **Always strip green screen (`#00FF00`) before pixel quantization** so chroma green never consumes K-Means clusters or bleeds into cell votes.
-- **Preserve 2% pure-black outlines (`darkStroke = true`)** on characters, enemies, bosses, and props.
-- **Use Nearest-Neighbor scaling only** (`imageSmoothingEnabled = false`) when packing recovered 1:1 true-pixel frames into unified sprite sheets.
+## Engine Display & Sprite-Sheet Best Practices
+- **Always strip green screen (`#00FF00`) before quantization** so background green does not pollute K-Means clusters.
+- **Preserve 2% pure-black outlines** (`dark` flag in Rust `recon` / `darkStroke` in Studio).
+- **Always render recovered 1× pixel art with nearest-neighbor scaling** (`image-rendering: pixelated` in CSS; `ctx.imageSmoothingEnabled = false` on Canvas).
