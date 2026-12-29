@@ -1,7 +1,7 @@
 {
   "version": 1,
   "folder": "assets/reference",
-  "updatedAt": "2026-12-24T00:05:37.000Z",
+  "updatedAt": "2026-12-29T02:10:30.000Z",
   "styles": [
     {
       "id": "style_starfish_16bit",
@@ -12,6 +12,36 @@
       "rawUrl": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/reference/starfish-style-ref.png",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/snell0804/starfish-game-assets@main/assets/reference/starfish-style-ref.png",
       "createdAt": "2026-12-24T00:05:37.000Z"
+    },
+    {
+      "id": "style_starfish_vanillaware_rpg",
+      "name": "海星主角・香草社厚塗立繪風（聖獸之王 × 奧丁領域）",
+      "description": "4.8 頭身香草社油畫水彩厚塗風格、柔邊漸層陰影、細膩暖棕線條與綠白海星運動服質感",
+      "promptHint": "Match this Vanillaware (Odin Sphere & Unicorn Overlord) hand-painted oil-glaze and soft watercolor style, 4.8-head storybook RPG proportions, delicate warm dark-brown painterly contours, luminous rim highlights, and green-and-white '海星' school tracksuits.",
+      "repoPath": "assets/reference/starfish-vanillaware-rpg-ref.png",
+      "rawUrl": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/reference/starfish-vanillaware-rpg-ref.png",
+      "cdnUrl": "https://cdn.jsdelivr.net/gh/snell0804/starfish-game-assets@main/assets/reference/starfish-vanillaware-rpg-ref.png",
+      "createdAt": "2026-12-29T02:10:30.000Z"
+    },
+    {
+      "id": "style_starfish_vanillaware_13s",
+      "name": "海星校園・香草社黃昏逆光風（十三機兵防衛圈）",
+      "description": "5.5 頭身昭和懷舊水彩逆光風、溫暖夕陽橘紅光暈 Bloom 與多層前景剪影視差感",
+      "promptHint": "Match this Vanillaware 13 Sentinels: Aegis Rim hand-painted watercolor and gouache side-scrolling adventure style, dramatic warm golden-hour sunset backlighting, luminous bloom, soft atmospheric haze, and dark foreground botanical silhouettes.",
+      "repoPath": "assets/reference/starfish-vanillaware-13s-ref.png",
+      "rawUrl": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/reference/starfish-vanillaware-13s-ref.png",
+      "cdnUrl": "https://cdn.jsdelivr.net/gh/snell0804/starfish-game-assets@main/assets/reference/starfish-vanillaware-13s-ref.png",
+      "createdAt": "2026-12-29T02:10:30.000Z"
+    },
+    {
+      "id": "style_starfish_chibi_orig",
+      "name": "海星雙主角・Q 版原稿基準圖",
+      "description": "3 頭身可愛 Q 版海星綠白運動服雙主角原稿（女孩側編髮棕書包、男孩短髮黑書包）",
+      "promptHint": "Preserve the exact character identity of these two elementary school protagonists: girl with long wavy dark brown hair, side braids, brown backpack; boy with short tousled dark brown hair, black backpack; both wearing emerald-green and white raglan tracksuits with vertical white '海星' chest text.",
+      "repoPath": "assets/reference/starfish-protagonists-chibi-orig.png",
+      "rawUrl": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/reference/starfish-protagonists-chibi-orig.png",
+      "cdnUrl": "https://cdn.jsdelivr.net/gh/snell0804/starfish-game-assets@main/assets/reference/starfish-protagonists-chibi-orig.png",
+      "createdAt": "2026-12-29T02:10:30.000Z"
     }
   ]
 }
