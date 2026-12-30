@@ -15,9 +15,10 @@
 ```text
 assets-manifest.json                 # 全平台共用版本化素材清單 (CORS Friendly)
 index.html                           # 免後端單檔 AI 素材生成與發布工具 (可開 GitHub Pages)
-slice-that-starfish.html             # 原創 HTML5 動作喜劇小遊戲《剁爆那條魚！星光海產店》
+slice-that-starfish.html             # 原創寫實畫風 HTML5 動作喜劇小遊戲《剁爆那條魚！星光海產店》
 docs/slice-that-fish-inspired-gdd.md # 遊戲玩法拆解與原創設計文件 (GDD)
 assets/
+  slice-game/                        # 寫實畫風木紋砧板、檸檬陶瓷碟與 10 種透明去背寫實海鮮素材
   reference/
     starfish-style-ref.png           # 海星國小 16-bit HD 風格參考基準圖
   <slot>/                            # background | player | enemy | boss | prop | ui
