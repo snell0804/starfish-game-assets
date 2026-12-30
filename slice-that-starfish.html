@@ -1,0 +1,3558 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>剁爆那條魚！星光海產店 — Slice That Catch! (Starfish Kitchen)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2324160e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%94%AA%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-wood: #1d120b;
+      --panel: rgba(28, 17, 11, 0.92);
+      --panel-solid: #24160e;
+      --panel-soft: rgba(48, 29, 18, 0.86);
+      --border: #6b4428;
+      --border-hi: #f59e0b;
+      --text: #fff7ed;
+      --muted: #d6b89c;
+      --gold: #fbbf24;
+      --coral: #fb7185;
+      --mint: #34d399;
+      --sky: #38bdf8;
+      --violet: #c084fc;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-wood);
+      color: var(--text);
+      font-family: 'Noto Sans TC', 'Fredoka', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .pill strong { color: var(--gold); }
+    .pill.mint strong { color: var(--mint); }
+    .pill.coral strong { color: var(--coral); }
+    .pill.sky strong { color: var(--sky); }
+
+    button, .btn-link {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      background: linear-gradient(180deg, #4b2b18, #2f1a0e);
+      border: 1.5px solid #8a5632;
+      border-radius: 12px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:hover, .btn-link:hover {
+      filter: brightness(1.14);
+      border-color: var(--gold);
+    }
+
+    button:active, .btn-link:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: none;
+    }
+
+    :where(button, a, input, select):focus-visible {
+      outline: 2.5px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      border-color: #fef08a;
+      color: #1c1008;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #10b981, #047857);
+      border-color: #6ee7b7;
+      color: #032217;
+    }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #f43f5e, #be123c);
+      border-color: #fda4af;
+      color: #fff;
+    }
+
+    .btn-violet {
+      background: linear-gradient(180deg, #9333ea, #6b21a8);
+      border-color: #e9d5ff;
+      color: #fff;
+    }
+
+    .btn-lg {
+      font-size: 16px;
+      padding: 12px 22px;
+      border-radius: 16px;
+    }
+
+    /* Mascot Cheer Badge */
+    .mascot-card {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 8px 12px;
+      max-width: 310px;
+      pointer-events: none;
+      z-index: 14;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .mascot-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 25%, #fde68a, #b45309);
+      border: 2px solid #f59e0b;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+    }
+
+    .mascot-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .mascot-text {
+      font-size: 12px;
+      line-height: 1.38;
+      color: #fef3c7;
+    }
+
+    .mascot-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    /* Bottom Action Bar / Mobile Controls */
+    .hud-bottom {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 15;
+    }
+
+    .fish-controls {
+      display: none;
+      gap: 10px;
+    }
+
+    .fish-controls.visible {
+      display: flex;
+    }
+
+    /* Fish Stamina / Chef HP Floating Bar */
+    .center-meter {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      z-index: 14;
+      pointer-events: none;
+    }
+
+    .meter-wrap {
+      width: min(320px, 60vw);
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .meter-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .meter-fill.smug { background: linear-gradient(90deg, #f59e0b, #ec4899, #a855f7); }
+    .meter-fill.stamina { background: linear-gradient(90deg, #38bdf8, #34d399); }
+
+    /* Title & Victory Overlays */
+    .screen-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: radial-gradient(circle at 50% 30%, rgba(56, 29, 13, 0.72), rgba(14, 8, 5, 0.90));
+      backdrop-filter: blur(6px);
+      z-index: 30;
+    }
+
+    .screen-overlay.hidden { display: none; }
+
+    .hero-card {
+      width: min(740px, 96vw);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(45, 26, 15, 0.97), rgba(24, 14, 9, 0.98));
+      border: 2.5px solid #d97706;
+      border-radius: 26px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 237, 213, 0.2);
+      text-align: center;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 55%, #f97316 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+    }
+
+    .hero-sub {
+      margin: 10px auto 18px;
+      max-width: 560px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #fed7aa;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .mode-box {
+      text-align: left;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(15, 8, 5, 0.58);
+      border: 1.5px solid #6b4428;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-box h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    .mode-box p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat-tile {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid #6b4428;
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .stat-tile .k { font-size: 11px; color: var(--muted); }
+    .stat-tile .v { font-size: 20px; font-weight: 900; color: var(--gold); margin-top: 2px; }
+
+    /* Dance Showtime Banner */
+    .showtime-banner {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.94), rgba(236, 72, 153, 0.94), rgba(245, 158, 11, 0.94));
+      border: 2px solid #fef08a;
+      border-radius: 999px;
+      padding: 8px 22px;
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(236, 72, 153, 0.45);
+      white-space: nowrap;
+    }
+
+    .showtime-banner.active {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Native Modal Dialogs (Modern Web Guidance compliant) */
+    dialog {
+      margin: auto;
+      padding: 0;
+      border: 2px solid #d97706;
+      border-radius: 22px;
+      background: var(--panel-solid);
+      color: var(--text);
+      width: min(760px, 94vw);
+      max-height: 88dvh;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+    }
+
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(10, 5, 2, 0.74);
+      backdrop-filter: blur(5px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid #4b2d18;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .dlg-head h1 {
+      margin: 0;
+      font-size: 19px;
+      color: var(--gold);
+    }
+
+    .dlg-body {
+      padding: 16px 20px 20px;
+      overflow-y: auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 10px;
+    }
+
+    .item-card {
+      background: rgba(14, 8, 5, 0.65);
+      border: 1.5px solid #5c3a21;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-card.equipped {
+      border-color: var(--mint);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .item-card.locked {
+      opacity: 0.72;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .item-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .tag.mint { background: rgba(52, 211, 153, 0.16); color: var(--mint); border-color: rgba(52, 211, 153, 0.4); }
+    .tag.violet { background: rgba(192, 132, 252, 0.16); color: var(--violet); border-color: rgba(192, 132, 252, 0.4); }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      z-index: 40;
+      background: rgba(16, 185, 129, 0.94);
+      color: #022c22;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 720px) {
+      .mascot-card { display: none; }
+      .pill { font-size: 12px; padding: 5px 9px; }
+      button { font-size: 12px; padding: 6px 9px; }
+      .hero-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="剁爆那條魚！星光海產店遊戲畫面"></canvas>
+
+    <!-- Top HUD -->
+    <div class="hud-top">
+      <div class="hud-group">
+        <button type="button" id="btnHome" title="回主選單">🏠 <span data-i18n="menu">選單</span></button>
+        <div class="pill" id="pillStage"><span id="hudStageIcon">🔪</span> <span id="hudStageText">Stage 1</span></div>
+        <div class="pill mint" id="pillTarget"><span id="hudTargetIcon">🐟</span> <strong id="hudTargetText">1/1</strong></div>
+        <div class="pill" id="pillCoins">🪙 <strong id="hudCoins">0</strong></div>
+        <div class="pill coral" id="pillGarnish">🧅 <span data-i18n="minced">配菜</span> <strong id="hudGarnish">0</strong></div>
+        <div class="pill sky" id="pillTimer"><span id="hudTimerIcon">⏱️</span> <strong id="hudTimer">00:00.0</strong></div>
+      </div>
+
+      <div class="hud-group">
+        <button type="button" id="btnFindFish" title="找魚 (F)">🔍 <span data-i18n="find">找魚</span></button>
+        <button type="button" id="btnRetry" title="重試 (R)">🔄 <span data-i18n="retry">重試</span></button>
+        <button type="button" id="btnShop">🗡️ <span data-i18n="knives">刀具</span></button>
+        <button type="button" id="btnCollection">🎵 <span data-i18n="collection">收藏</span></button>
+        <button type="button" id="btnAudio" title="音樂/音效開關">🔊</button>
+        <button type="button" id="btnLang" title="Switch Language">繁中/EN</button>
+        <button type="button" id="btnHelp" title="操作說明">❓</button>
+      </div>
+    </div>
+
+    <!-- Showtime Banner -->
+    <div id="showtimeBanner" class="showtime-banner" aria-live="polite">✨ 魚魚站起來尬舞啦！！ ✨</div>
+
+    <!-- Mascot Cheer Box -->
+    <div class="mascot-card" id="mascotCard">
+      <div class="mascot-avatar" id="mascotAvatar">⭐</div>
+      <div>
+        <div class="mascot-name" id="mascotName">海星小廚娘</div>
+        <div class="mascot-text" id="mascotMsg">輕點下刀、拖曳或滑鼠找魚！別只把蔥花剁成泥呀～</div>
+      </div>
+    </div>
+
+    <!-- Center Dynamic Meter (Smugness in Chef Mode, Stamina in Fish Mode) -->
+    <div class="center-meter" id="centerMeter">
+      <div class="meter-wrap">
+        <div class="meter-label">
+          <span id="meterTitle">🐟 魚的囂張值（滿格開尬舞！）</span>
+          <span id="meterVal">0%</span>
+        </div>
+        <div class="meter-bar">
+          <div id="meterFill" class="meter-fill smug" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right Controls (Fish Mode buttons / Stage selector) -->
+    <div class="hud-bottom">
+      <div class="fish-controls" id="fishControls">
+        <button type="button" id="btnFishDash" class="btn-mint btn-lg">💨 <span data-i18n="dash">閃避 (Space)</span></button>
+        <button type="button" id="btnFishTaunt" class="btn-violet btn-lg">🕺 <span data-i18n="taunt">尬舞回體 (E)</span></button>
+      </div>
+      <button type="button" id="btnStages" class="btn-gold">🗺️ <span data-i18n="stages">關卡</span></button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Title Screen Overlay -->
+    <div id="titleOverlay" class="screen-overlay">
+      <div class="hero-card">
+        <div class="title-badge">⭐ STARFISH KITCHEN ORIGINAL • HTML5 ARCADE</div>
+        <h1 class="hero-title" data-i18n="gameTitle">剁爆那條魚！星光海產店</h1>
+        <p class="hero-sub" data-i18n="gameSub">
+          一把菜刀、一塊檜木砧板、滿桌新鮮蔥薑蒜……還有一群會閃避、裝死、回馬槍、甚至立正戴禮帽尬舞的離譜海鮮！
+        </p>
+
+        <div class="mode-grid">
+          <div class="mode-box">
+            <h2>👨‍🍳 <span data-i18n="chefModeTitle">我當廚師</span></h2>
+            <p data-i18n="chefModeDesc">挑戰 12 個爆笑關卡、對付 10 種魔性海鮮！揮空太多次配菜全變莎莎醬，魚還會站起來點歌尬舞。賺金幣解鎖 12 把神刀！</p>
+            <button type="button" id="btnPlayChef" class="btn-gold btn-lg">🔪 <span data-i18n="startChef">開始切魚！</span></button>
+            <button type="button" id="btnPlaySpeedrun" class="btn-coral">⚡ <span data-i18n="speedrunBtn">前 5 關速通計時</span></button>
+          </div>
+          <div class="mode-box">
+            <h2>🐟 <span data-i18n="fishModeTitle">我當那條魚</span></h2>
+            <p data-i18n="fishModeDesc">反轉視角！在暴走主廚的菜刀下求生。翻滾閃避會消耗體力，唯有在刀口前「立正跳舞挑釁」才能快速回體力並狂刷高分！</p>
+            <button type="button" id="btnPlayFish" class="btn-mint btn-lg">🕺 <span data-i18n="startFish">我要當那條魚！</span></button>
+            <div style="font-size:12px; color:#a7f3d0;" id="fishBestLabel">最高生存分數：0</div>
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <button type="button" id="btnTitleStages">🗺️ <span data-i18n="stages">選擇關卡</span></button>
+          <button type="button" id="btnTitleShop">🗡️ <span data-i18n="knives">刀具工坊 (12)</span></button>
+          <button type="button" id="btnTitleCollection">🎵 <span data-i18n="collection">演出與音樂收藏</span></button>
+          <button type="button" id="btnTitleHelp">❓ <span data-i18n="controls">操作說明</span></button>
+          <a class="btn-link" href="./index.html">🌐 Asset Hub</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage Clear / Game Over Overlay -->
+    <div id="resultOverlay" class="screen-overlay hidden">
+      <div class="hero-card" style="width:min(540px, 94vw);">
+        <div class="title-badge" id="resBadge">🎉 STAGE CLEAR!</div>
+        <h1 class="hero-title" id="resTitle" style="font-size:32px;">終於切到了！</h1>
+        <p class="hero-sub" id="resSub" style="margin-bottom:10px;">配菜已經化為分子料理，但你成功制服了牠！</p>
+        <div class="stats-grid" id="resStats"></div>
+        <div class="quick-row" id="resActions"></div>
+      </div>
+    </div>
+
+    <!-- Native Modal: Stage Select -->
+    <dialog id="dlgStages" closedby="any" aria-labelledby="dlgStagesTitle">
+      <div class="dlg-head">
+        <h1 id="dlgStagesTitle">🗺️ <span data-i18n="stages">關卡選擇（12 關）</span></h1>
+        <form method="dialog"><button type="submit" autofocus>✖</button></form>
+      </div>
+      <div class="dlg-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="tag" id="speedrunBestTag">⚡ 5 關速通最佳：尚無紀錄</span>
+          <button type="button" id="btnUnlockAllStages" style="font-size:12px;">🔓 解鎖全部關卡試玩</button>
+        </div>
+        <div class="card-grid" id="stageGrid"></div>
+      </div>
+    </dialog>
+
+    <!-- Native Modal: Knife Shop -->
+    <dialog id="dlgShop" closedby="any" aria-labelledby="dlgShopTitle">
+      <div class="dlg-head">
+        <h1 id="dlgShopTitle">🗡️ <span data-i18n="knifeShopTitle">星光刀具工坊（12 把）</span></h1>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="tag">🪙 <span id="shopCoins">0</span></span>
+          <form method="dialog"><button type="submit" autofocus>✖</button></form>
+        </div>
+      </div>
+      <div class="dlg-body">
+        <div class="card-grid" id="knifeGrid"></div>
+      </div>
+    </dialog>
+
+    <!-- Native Modal: Collection & Music Gallery -->
+    <dialog id="dlgCollection" closedby="any" aria-labelledby="dlgCollectionTitle">
+      <div class="dlg-head">
+        <h1 id="dlgCollectionTitle">🎵 <span data-i18n="collectionTitle">魔性演出圖鑑與電音點歌機</span></h1>
+        <form method="dialog"><button type="submit" autofocus>✖</button></form>
+      </div>
+      <div class="dlg-body">
+        <div>
+          <h2 style="margin:0 0 8px; font-size:15px; color:#fcd34d;">🎧 廚房電音點歌機 (Jukebox)</h2>
+          <div class="quick-row" style="justify-content:flex-start;" id="jukeboxRow"></div>
+        </div>
+        <div>
+          <h2 style="margin:0 0 8px; font-size:15px; color:#f9a8d4;">🕺 已發現的離譜演出 (Dance Shows)</h2>
+          <div class="card-grid" id="showGrid"></div>
+        </div>
+        <div>
+          <h2 style="margin:0 0 8px; font-size:15px; color:#6ee7b7;">🐟 海鮮通緝圖鑑 (10 種)</h2>
+          <div class="card-grid" id="fishDexGrid"></div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Native Modal: Help / Controls -->
+    <dialog id="dlgHelp" closedby="any" aria-labelledby="dlgHelpTitle">
+      <div class="dlg-head">
+        <h1 id="dlgHelpTitle">❓ <span data-i18n="controls">操作與攻略說明</span></h1>
+        <form method="dialog"><button type="submit" autofocus>✖</button></form>
+      </div>
+      <div class="dlg-body" style="font-size:13.5px; line-height:1.7; color:#fed7aa;">
+        <div>
+          <strong style="color:#fbbf24;">👨‍🍳 我當廚師 (Chef Mode)</strong><br />
+          • <b>下刀砍擊</b>：滑鼠左鍵 / <code>Space</code> / 觸控輕點<br />
+          • <b>移動視角</b>：滑鼠移至邊緣引導 / 右鍵拖曳 / <code>WASD</code> / 方向鍵 / 觸控拖曳<br />
+          • <b>快速功能</b>：<code>F</code> 瞬間找魚、<code>R</code> 重試本關、<code>P</code> 暫停<br />
+          • <b>小秘訣</b>：別盲目連點！觀察假死、回馬槍與河豚洩氣的節奏；若揮空太多次，魚會站起來戴禮帽尬舞，解鎖收藏圖鑑喔！
+        </div>
+        <div>
+          <strong style="color:#34d399;">🐟 我當那條魚 (Fish Mode)</strong><br />
+          • <b>游動走位</b>：<code>WASD</code> / 方向鍵 / 滑鼠引導移動<br />
+          • <b>翻滾閃避</b>：<code>Space</code> / <code>Shift</code> / 左鍵（消耗體力，獲得短暫無敵位移）<br />
+          • <b>立正尬舞挑釁</b>：<code>E</code> / <code>Q</code> / 右鍵（原地跳舞快速回復大量體力並加分！廚師越生氣刀越快！）
+        </div>
+      </div>
+    </dialog>
+  </div>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 0. PROGRESSIVE ENHANCEMENT FOR <dialog closedby="any"> (Safari fallback)
+    // =========================================================================
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+        dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+      }
+    }
+
+    // =========================================================================
+    // 1. I18N (Traditional Chinese & English)
+    // =========================================================================
+    const I18N = {
+      zh: {
+        menu: '選單', minced: '配菜', find: '找魚', retry: '重試', knives: '刀具',
+        collection: '收藏', stages: '關卡', dash: '閃避 (Space)', taunt: '尬舞回體 (E)',
+        gameTitle: '剁爆那條魚！星光海產店',
+        gameSub: '一把菜刀、一塊檜木砧板、滿桌新鮮蔥薑蒜……還有一群會閃避、裝死、回馬槍、甚至立正戴禮帽尬舞的離譜海鮮！',
+        chefModeTitle: '我當廚師',
+        chefModeDesc: '挑戰 12 個爆笑關卡、對付 10 種魔性海鮮！揮空太多次配菜全變莎莎醬，魚還會站起來點歌尬舞。賺金幣解鎖 12 把神刀！',
+        startChef: '開始切魚！', speedrunBtn: '前 5 關速通計時',
+        fishModeTitle: '我當那條魚',
+        fishModeDesc: '反轉視角！在暴走主廚的菜刀下求生。翻滾閃避會消耗體力，唯有在刀口前「立正跳舞挑釁」才能快速回體力並狂刷高分！',
+        startFish: '我要當那條魚！', controls: '操作說明',
+        knifeShopTitle: '星光刀具工坊（12 把）', collectionTitle: '魔性演出圖鑑與電音點歌機',
+        smugMeter: '🐟 魚的囂張值（滿格開尬舞！）', staminaMeter: '⚡ 魚魚體力值（按 E 尬舞急速回復！）',
+        fishBest: '最高生存分數：', speedrunBest: '⚡ 5 關速通最佳：', noRecord: '尚無紀錄',
+        equipped: '已裝備', equip: '裝備', buy: '購買', cleared: '已通關', play: '挑戰', locked: '未解鎖',
+        nextStage: '下一關 ➜', replay: '再玩一次', backMenu: '回主選單',
+        stageClear: '終於切到了！', speedrunDone: '🏆 前 5 關速通制霸！',
+        fishOver: '被做成生魚片啦！',
+        mascotName: '海星小廚娘',
+        mascotIntro: '輕點下刀、拖曳或滑鼠找魚！別只把蔥花剁成泥呀～',
+      },
+      en: {
+        menu: 'Menu', minced: 'Veggies', find: 'Find', retry: 'Retry', knives: 'Knives',
+        collection: 'Gallery', stages: 'Stages', dash: 'Dash (Space)', taunt: 'Dance (+STA, E)',
+        gameTitle: 'Slice That Catch! Starfish Kitchen',
+        gameSub: 'One cleaver, one cypress board, fresh garnishes… and an outrageous crew of seafood that dodges, plays dead, feints, and stands up to disco dance!',
+        chefModeTitle: 'Play as Chef',
+        chefModeDesc: '12 hilarious stages & 10 chaotic fish species! Whiff too often and you mince every veggie while the fish puts on a disco show. Unlock 12 wild knives!',
+        startChef: 'Start Slicing!', speedrunBtn: '5-Stage Speedrun',
+        fishModeTitle: 'Play as the Fish',
+        fishModeDesc: 'Flip the script! Dodge the furious chef on the chopping board. Dashing drains stamina—TAUNT & DANCE right in front of the blade to recharge fast!',
+        startFish: 'Be That Fish!', controls: 'Controls',
+        knifeShopTitle: 'Starfish Knife Forge (12)', collectionTitle: 'Dance Shows & Synth Jukebox',
+        smugMeter: '🐟 Fish Smugness (100% = Dance Show!)', staminaMeter: '⚡ Fish Stamina (Press E to Dance & Refill!)',
+        fishBest: 'Best Survival Score: ', speedrunBest: '⚡ 5-Stage Speedrun Best: ', noRecord: 'No record yet',
+        equipped: 'Equipped', equip: 'Equip', buy: 'Buy', cleared: 'Cleared', play: 'Play', locked: 'Locked',
+        nextStage: 'Next Stage ➜', replay: 'Play Again', backMenu: 'Main Menu',
+        stageClear: 'GOTCHA! SLICED!', speedrunDone: '🏆 5-STAGE SPEEDRUN CLEAR!',
+        fishOver: 'Turned Into Sashimi!',
+        mascotName: 'Starfish Sous-Chef',
+        mascotIntro: 'Click/Space to chop, drag or move cursor to pan! Stop mincing only the scallions!',
+      }
+    };
+
+    let lang = 'zh';
+    const t = (key) => (I18N[lang] && I18N[lang][key]) || I18N.zh[key] || key;
+
+    function applyI18n() {
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.getElementById('mascotName').textContent = t('mascotName');
+      document.getElementById('fishBestLabel').textContent = `${t('fishBest')}${save.fishBestScore}`;
+      document.getElementById('speedrunBestTag').textContent =
+        `${t('speedrunBest')}${save.bestSpeedrunMs ? formatTime(save.bestSpeedrunMs) : t('noRecord')}`;
+      updateMeterUI();
+    }
+
+    // =========================================================================
+    // 2. PERSISTENT SAVE DATA
+    // =========================================================================
+    const SAVE_KEY = 'starfish_slice_that_catch_v1';
+    const defaultSave = () => ({
+      coins: 120,
+      unlockedStage: 1,
+      clearedStages: [],
+      ownedKnives: ['iron_cleaver'],
+      equippedKnife: 'iron_cleaver',
+      discoveredFish: [],
+      discoveredShows: [],
+      bestSpeedrunMs: null,
+      fishBestScore: 0,
+      totalGarnishes: 0,
+      muted: false,
+    });
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultSave();
+        return { ...defaultSave(), ...JSON.parse(raw) };
+      } catch {
+        return defaultSave();
+      }
+    }
+
+    const save = loadSave();
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+    }
+
+    // =========================================================================
+    // 3. GAME CATALOG: KNIVES (12), FISH SPECIES (10), SHOWS (5), STAGES (12)
+    // =========================================================================
+    const KNIVES = [
+      { id: 'iron_cleaver', price: 0, name: { zh: '鐵製中式菜刀', en: 'Classic Iron Cleaver' }, desc: { zh: '老師傅標配，切蔥切魚都順手。', en: 'Reliable kitchen workhorse.' }, radius: 58, cooldown: 0.28, coinMult: 1.0, color: '#cbd5e1', accent: '#78350f', style: 'cleaver' },
+      { id: 'yanagiba', price: 80, name: { zh: '柳刃生魚片刀', en: 'Swift Sashimi Blade' }, desc: { zh: '出刀極快，連斬節奏超爽快。', en: 'Ultra-fast swing recovery.' }, radius: 52, cooldown: 0.17, coinMult: 1.0, color: '#e2e8f0', accent: '#d97706', style: 'slim' },
+      { id: 'heavy_chopper', price: 140, name: { zh: '寬刃重剁刀', en: 'Heavy Bone Chopper' }, desc: { zh: '超大刀面判定，專治滑溜走位！', en: 'Wide cleave hitbox.' }, radius: 80, cooldown: 0.34, coinMult: 1.05, color: '#94a3b8', accent: '#451a03', style: 'heavy' },
+      { id: 'twin_scallion', price: 210, name: { zh: '蔥花雙刀流', en: 'Twin Scallion Blades' }, desc: { zh: '一次下刀打出左右雙重斬擊！', en: 'Strikes twice side-by-side!' }, radius: 54, cooldown: 0.25, coinMult: 1.15, doubleHit: true, color: '#a7f3d0', accent: '#065f46', style: 'twin' },
+      { id: 'golden_starfish', price: 280, name: { zh: '黃金海星菜刀', en: 'Golden Starfish Cleaver' }, desc: { zh: '星光祝福！金幣收益 ×1.6 倍。', en: 'Starfish luck: 1.6x coins!' }, radius: 66, cooldown: 0.24, coinMult: 1.6, color: '#fde047', accent: '#b45309', style: 'gold' },
+      { id: 'frost_blade', price: 360, name: { zh: '冰霜急凍魚刀', en: 'Glacier Frost Knife' }, desc: { zh: '即使揮空，寒氣也會讓附近魚群減速！', en: 'Near-misses chill & slow nearby fish!' }, radius: 68, cooldown: 0.25, coinMult: 1.2, frost: true, color: '#7dd3fc', accent: '#0369a1', style: 'frost' },
+      { id: 'thunder_katana', price: 450, name: { zh: '雷電料理武士刀', en: 'Thunder Chef Katana' }, desc: { zh: '落刀釋放電弧，擴大有效斬擊半徑。', en: 'Crackling shockwave extends reach.' }, radius: 86, cooldown: 0.23, coinMult: 1.25, lightning: true, color: '#fef08a', accent: '#4338ca', style: 'katana' },
+      { id: 'frozen_tuna', price: 540, name: { zh: '巨型冷凍鮪魚', en: 'Giant Frozen Tuna' }, desc: { zh: '用魚砸魚！命中震暈更久，喜感滿分。', en: 'Bonk fish with a frozen fish! Long stun.' }, radius: 82, cooldown: 0.30, coinMult: 1.35, bonk: true, color: '#60a5fa', accent: '#1d4ed8', style: 'tuna' },
+      { id: 'teppan_spatula', price: 640, name: { zh: '夜市鐵板神鏟', en: 'Night-Market Spatula' }, desc: { zh: '超大面積鐵板猛拍，配菜瞬間成泥！', en: 'Massive AoE slam, instant salsa!' }, radius: 98, cooldown: 0.32, coinMult: 1.3, color: '#fca5a5', accent: '#991b1b', style: 'spatula' },
+      { id: 'laser_saber', price: 780, name: { zh: '光劍極速料理刀', en: 'Plasma Laser Cleaver' }, desc: { zh: '極速冷卻＋可直接切穿膨脹河豚！', en: 'Rapid cooldown + pierces puffed puffers!' }, radius: 72, cooldown: 0.14, coinMult: 1.4, pierce: true, color: '#f472b6', accent: '#831843', style: 'laser' },
+      { id: 'vanillaware_brush', price: 940, name: { zh: '香草社厚塗繪筆刀', en: 'Painterly Brush Blade' }, desc: { zh: '彩繪光束刀痕，範圍與速度兼具。', en: 'Painterly rainbow slash + balanced power.' }, radius: 88, cooldown: 0.19, coinMult: 1.5, rainbow: true, color: '#f9a8d4', accent: '#9d174d', style: 'brush' },
+      { id: 'star_god_cleaver', price: 1200, name: { zh: '傳說星廚神刀', en: 'Celestial Star Cleaver' }, desc: { zh: '三道星光劍氣＋破防＋減速，廚神終極兵器！', en: 'Triple starlight strike + pierce + chill!' }, radius: 94, cooldown: 0.16, coinMult: 1.8, pierce: true, frost: true, tripleWave: true, color: '#fef08a', accent: '#eab308', style: 'god' },
+    ];
+
+    const FISH_SPECIES = {
+      saury: {
+        id: 'saury', hp: 1, speed: 290, dodgeDist: 165, dodgeCd: 0.95, size: 54,
+        bodyA: '#60a5fa', bodyB: '#dbeafe', fin: '#1d4ed8', shape: 'slim',
+        name: { zh: '滑溜秋刀魚', en: 'Slippery Saury' },
+        bio: { zh: '基礎卻超欠揍，總在落刀前 0.1 秒滑走。', en: 'Slides away 0.1s before impact.' },
+        showId: 'solo_hat',
+        quips: { zh: ['切不到～', '差一點點！', '刀鈍囉主廚！', '這蔥切得不錯'], en: ['Missed me!', 'Too slow, Chef!', 'Nice scallions!'] },
+      },
+      tilapia: {
+        id: 'tilapia', hp: 1, speed: 270, dodgeDist: 175, dodgeCd: 0.85, size: 56, fakeDeath: true,
+        bodyA: '#78716c', bodyB: '#e7e5e4', fin: '#44403c', shape: 'round',
+        name: { zh: '假死吳郭魚', en: 'Drama Tilapia' },
+        bio: { zh: '演藝學院畢業！翻肚裝死騙你放鬆，出刀瞬間彈走。', en: 'Plays belly-up dead, then springs away!' },
+        showId: 'dramatic_bow',
+        quips: { zh: ['我死了…才怪！', '奧斯卡欠我一座獎', '真的信了嗎？', '哈！騙你的！'], en: ['I am dead... NOT!', 'Oscar worthy!', 'Fell for it!'] },
+      },
+      snapper: {
+        id: 'snapper', hp: 2, speed: 340, dodgeDist: 185, dodgeCd: 0.82, size: 58, feint: true,
+        bodyA: '#fb7185', bodyB: '#ffe4e6', fin: '#be123c', shape: 'oval',
+        name: { zh: '回馬槍紅鯛', en: 'Feint Red Snapper' },
+        bio: { zh: '假裝往左逃、立刻急停折返，專門耍著菜刀轉。', en: 'Fake-dashes one way, snaps right back!' },
+        showId: 'solo_hat',
+        quips: { zh: ['猜錯邊啦！', '回馬槍！', '你砍空氣呢？', '跟得上嗎～'], en: ['Wrong way!', 'Psych!!', 'Slicing air?'] },
+      },
+      squid: {
+        id: 'squid', hp: 2, speed: 330, dodgeDist: 195, dodgeCd: 0.92, size: 56, ink: true,
+        bodyA: '#c084fc', bodyB: '#f3e8ff', fin: '#7e22ce', shape: 'squid',
+        name: { zh: '墨汁花枝哥', en: 'Ink-Dash Squid' },
+        bio: { zh: '危機時噴出大片墨魚汁遮蓋砧板並側向閃現。', en: 'Squirts ink across the board and teleports!' },
+        showId: 'ink_rap',
+        quips: { zh: ['吃我墨汁啦！', '烏漆嘛黑～', '看不見我吧！', '墨魚麵免費送'], en: ['Taste my ink!', 'Can’t see me!', 'Free squid ink!'] },
+      },
+      puffer: {
+        id: 'puffer', hp: 2, speed: 240, dodgeDist: 155, dodgeCd: 1.0, size: 58, puffer: true,
+        bodyA: '#facc15', bodyB: '#fef9c3', fin: '#a16207', shape: 'puffer',
+        name: { zh: '防彈河豚', en: 'Puffer Guard' },
+        bio: { zh: '受到威脅會鼓成刺球彈飛菜刀！等牠洩氣再下手。', en: 'Inflates to deflect dull blades—wait for deflate!' },
+        showId: 'skirt_twirl',
+        quips: { zh: ['彈開囉～', '我很Q彈吧！', '噗噗噗！', '切不動切不動'], en: ['BOING!', 'Too bouncy!', 'Nice try!'] },
+      },
+      mackerel: {
+        id: 'mackerel', hp: 2, speed: 320, dodgeDist: 180, dodgeCd: 0.88, size: 54, discoDuo: true,
+        bodyA: '#2dd4bf', bodyB: '#ccfbf1', fin: '#0f766e', shape: 'slim',
+        name: { zh: '雙魚尬舞鯖魚', en: 'Disco Mackerel' },
+        bio: { zh: '最愛揪團立正互誇舞技，電音一下誰都不愛！', en: 'Stands upright with a buddy for an EDM dance-off!' },
+        showId: 'duo_disco',
+        quips: { zh: ['兄弟這舞步太帥！', '過獎啦兄弟！', 'DJ 音樂催落！', '跳完繼續躲！'], en: ['Sick moves bro!', 'Right back at ya!', 'Drop the beat!'] },
+      },
+      ribbon: {
+        id: 'ribbon', hp: 2, speed: 410, dodgeDist: 205, dodgeCd: 0.72, size: 68, mirage: true,
+        bodyA: '#e2e8f0', bodyB: '#ffffff', fin: '#64748b', shape: 'ribbon',
+        name: { zh: '閃現白帶魚', en: 'Ribbon Mirage' },
+        bio: { zh: '蛇行高速漂移加上殘影分身，極度考驗預判。', en: 'Serpentine drift with afterimage dashes.' },
+        showId: 'skirt_twirl',
+        quips: { zh: ['那是我的殘影！', '銀色閃電！', '太慢了太慢了'], en: ['Just an afterimage!', 'Too slow!'] },
+      },
+      tuna: {
+        id: 'tuna', hp: 3, speed: 310, dodgeDist: 170, dodgeCd: 0.85, size: 74, armoredHead: true,
+        bodyA: '#2563eb', bodyB: '#bfdbfe', fin: '#1e3a8a', shape: 'tuna',
+        name: { zh: '鐵頭鮪魚王', en: 'Tuna Juggernaut' },
+        bio: { zh: '頭硬如鐵砧，需攻擊牠柔軟的魚身與尾段 3 次！', en: 'Iron head! Strike the body/tail 3 times.' },
+        showId: 'dramatic_bow',
+        quips: { zh: ['我頭超鐵！', '鐺！手震了吧！', '切尾巴才算數'], en: ['Iron skull!', 'CLANG!', 'Aim for the tail!'] },
+      },
+      lobster: {
+        id: 'lobster', hp: 3, speed: 360, dodgeDist: 190, dodgeCd: 0.76, size: 64, discoDuo: true,
+        bodyA: '#ef4444', bodyB: '#fecaca', fin: '#991b1b', shape: 'lobster',
+        name: { zh: '夜店龍蝦 DJ', en: 'Lobster DJ' },
+        bio: { zh: '雙螯打節拍、月球漫步閃刀，把廚房變舞池！', en: 'Moonwalks to the beat and turns the board into a club!' },
+        showId: 'duo_disco',
+        quips: { zh: ['Yo! Put your knives up!', '月球漫步！', '雙螯打碟中'], en: ['Yo! Drop the cleaver!', 'Moonwalk baby!'] },
+      },
+      starboss: {
+        id: 'starboss', hp: 5, speed: 390, dodgeDist: 210, dodgeCd: 0.68, size: 78, feint: true, fakeDeath: true, ink: true, crown: true,
+        bodyA: '#f59e0b', bodyB: '#fef08a', fin: '#d97706', shape: 'boss',
+        name: { zh: '傳說星光魔魚', en: 'Starlight Boss Fish' },
+        bio: { zh: '砧板上的絕對王者！集合裝死、墨汁、回馬槍與壓軸大秀。', en: 'Crowned legend of the chopping board!' },
+        showId: 'broadway_finale',
+        quips: { zh: ['本王豈是凡刀能切！', '來看百老匯壓軸！', '這把蔥切得很有藝術感', '休想做成生魚片！'], en: ['No mortal blade can slice me!', 'Broadway Finale!', 'Exquisite scallions!'] },
+      },
+    };
+
+    const DANCE_SHOWS = [
+      { id: 'solo_hat', track: 'disco', title: { zh: '禮帽踢踏獨舞秀', en: 'Top-Hat Tap Solo' }, desc: { zh: '戴上紳士禮帽立正踢踏，優雅嘲諷揮空的主廚。', en: 'Dons a dapper top hat and tap-dances right on the board.' } },
+      { id: 'dramatic_bow', title: { zh: '影帝假死謝幕禮', en: 'Oscar Fake-Death Encore' }, track: 'kitchen', desc: { zh: '裝死演完突然起立鞠躬接受掌聲！', en: 'Pops up from playing dead for a theatrical bow!' } },
+      { id: 'ink_rap', title: { zh: '烏漆嘛黑饒舌派對', en: 'Squid Ink Rap Party' }, track: 'disco', desc: { zh: '墨汁噴滿桌還戴上星星墨鏡狂搖！', en: 'Inks the board and drops bars in star shades.' } },
+      { id: 'skirt_twirl', title: { zh: '百褶裙魔性轉圈秀', en: 'Sassy Skirt Twirl Show' }, track: 'disco', desc: { zh: '突然穿上迷你百褶裙原地扭腰挑釁！', en: 'Puts on a frilly skirt and twirls shamelessly!' } },
+      { id: 'duo_disco', title: { zh: '雙魚互誇電音尬舞 CG', en: 'Duo EDM Dance-Off CG' }, track: 'disco', desc: { zh: '兩條魚站起來互誇舞技狂跳電音，跳完秒躺回砧板！', en: 'Two fish stand up, compliment each other’s moves, then flop back down!' } },
+      { id: 'broadway_finale', title: { zh: '星光魚王百老匯壓軸', en: 'Starlight Broadway Finale' }, track: 'boss', desc: { zh: '皇冠魔魚開啟全場彩虹聚光燈壓軸演出！', en: 'Crowned boss summons rainbow spotlights for the grand finale!' } },
+    ];
+
+    const STAGES = [
+      { id: 1, name: { zh: '菜鳥開刀日', en: 'First Slice' }, fish: ['saury'], reward: 60, bgTint: '#d4a373', track: 'kitchen' },
+      { id: 2, name: { zh: '影帝的誕生', en: 'Oscar Tilapia' }, fish: ['tilapia'], reward: 80, bgTint: '#d4a373', track: 'kitchen' },
+      { id: 3, name: { zh: '左右為難', en: 'Feint & Dash' }, fish: ['snapper'], reward: 100, bgTint: '#cfa06e', track: 'chase' },
+      { id: 4, name: { zh: '烏漆嘛黑廚房', en: 'Ink Kitchen' }, fish: ['squid'], reward: 120, bgTint: '#c89b6e', track: 'chase' },
+      { id: 5, name: { zh: '刺刺防禦術', en: 'Bouncy Puffer' }, fish: ['puffer'], reward: 150, bgTint: '#d6a976', track: 'chase' },
+      { id: 6, name: { zh: '雙魚熱舞之夜', en: 'Duo Disco Night' }, fish: ['mackerel', 'mackerel'], reward: 200, bgTint: '#c7976b', track: 'disco' },
+      { id: 7, name: { zh: '銀色閃電', en: 'Silver Mirage' }, fish: ['ribbon'], reward: 220, bgTint: '#cda073', track: 'chase' },
+      { id: 8, name: { zh: '遠洋重裝甲', en: 'Iron Tuna' }, fish: ['tuna'], reward: 260, bgTint: '#c69566', track: 'boss' },
+      { id: 9, name: { zh: '深夜派對舞池', en: 'Club Lobster' }, fish: ['lobster', 'mackerel'], reward: 300, bgTint: '#bd8d63', track: 'disco' },
+      { id: 10, name: { zh: '影帝與墨魚秀', en: 'Drama & Ink' }, fish: ['tilapia', 'squid'], reward: 340, bgTint: '#c49368', track: 'chase' },
+      { id: 11, name: { zh: '海鮮大亂鬥', en: 'Seafood Mayhem' }, fish: ['saury', 'snapper', 'puffer'], reward: 420, bgTint: '#bc8a5f', track: 'chase' },
+      { id: 12, name: { zh: '星光廚神最終試煉', en: 'Starlight Finale' }, fish: ['starboss'], reward: 600, bgTint: '#d19c66', track: 'boss' },
+    ];
+
+    // =========================================================================
+    // 4. PROCEDURAL WEB AUDIO SYNTH & SFX ENGINE (Zero external MP3s!)
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null;
+      let bgmTimer = null;
+      let currentTrack = null;
+      let stepIdx = 0;
+
+      function ensure() {
+        if (save.muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'triangle', vol = 0.12, slideTo = null, delay = 0) {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function noise(dur, vol = 0.12, highpass = 600) {
+        const c = ensure();
+        if (!c) return;
+        const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const flt = c.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.value = highpass;
+        const g = c.createGain();
+        g.gain.setValueAtTime(vol, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(c.destination);
+        src.start();
+      }
+
+      const SFX = {
+        chopWood() {
+          tone(175, 0.08, 'triangle', 0.22, 62);
+          noise(0.06, 0.14, 900);
+        },
+        sliceGarnish() {
+          tone(520, 0.05, 'sine', 0.12, 980);
+          noise(0.045, 0.11, 2400);
+        },
+        fishDodge() {
+          tone(280, 0.14, 'sine', 0.15, 680);
+          tone(420, 0.10, 'triangle', 0.09, 880, 0.04);
+        },
+        fishHit() {
+          tone(520, 0.08, 'sawtooth', 0.16, 190);
+          tone(880, 0.12, 'triangle', 0.14, 1320, 0.04);
+          noise(0.08, 0.16, 1600);
+        },
+        bounce() {
+          tone(190, 0.20, 'sine', 0.18, 520);
+          tone(520, 0.12, 'sine', 0.12, 240, 0.08);
+        },
+        ink() {
+          tone(160, 0.18, 'sawtooth', 0.14, 65);
+          noise(0.16, 0.14, 420);
+        },
+        showtime() {
+          [523, 659, 784, 1046].forEach((n, i) => tone(n, 0.16, 'square', 0.09, null, i * 0.06));
+        },
+        coin() {
+          tone(987, 0.07, 'sine', 0.10);
+          tone(1318, 0.12, 'sine', 0.11, null, 0.05);
+        },
+        victory() {
+          [523, 659, 784, 1046, 1318].forEach((n, i) => tone(n, 0.22, 'triangle', 0.14, null, i * 0.08));
+        },
+        oof() {
+          tone(300, 0.28, 'sawtooth', 0.16, 75);
+        }
+      };
+
+      const TRACKS = {
+        kitchen: {
+          bpm: 122,
+          bass: [130, 0, 196, 0, 146, 0, 196, 0, 164, 0, 196, 0, 146, 164, 196, 0],
+          lead: [523, 0, 659, 587, 523, 0, 392, 0, 440, 523, 659, 0, 587, 523, 440, 392],
+          wave: 'triangle'
+        },
+        chase: {
+          bpm: 146,
+          bass: [146, 146, 220, 0, 164, 164, 246, 0, 174, 174, 261, 0, 196, 220, 246, 220],
+          lead: [587, 659, 784, 659, 880, 0, 784, 659, 698, 784, 880, 784, 987, 880, 784, 659],
+          wave: 'square'
+        },
+        disco: {
+          bpm: 132,
+          bass: [110, 220, 110, 220, 130, 261, 146, 293, 164, 329, 146, 293, 130, 261, 123, 246],
+          lead: [880, 0, 784, 880, 1046, 0, 880, 784, 659, 784, 880, 1046, 1174, 1046, 880, 784],
+          wave: 'sawtooth'
+        },
+        boss: {
+          bpm: 156,
+          bass: [110, 110, 130, 110, 146, 146, 164, 146, 110, 110, 164, 146, 130, 123, 110, 98],
+          lead: [440, 523, 659, 880, 784, 659, 587, 659, 880, 987, 1046, 987, 880, 784, 659, 523],
+          wave: 'sawtooth'
+        }
+      };
+
+      function playTrack(name) {
+        if (currentTrack === name && bgmTimer) return;
+        stopBgm();
+        currentTrack = name;
+        if (save.muted || !TRACKS[name]) return;
+        const tr = TRACKS[name];
+        const stepMs = (60 / tr.bpm / 2) * 1000;
+        stepIdx = 0;
+        bgmTimer = setInterval(() => {
+          if (save.muted || !ctx || ctx.state !== 'running') return;
+          const i = stepIdx % tr.bass.length;
+          const b = tr.bass[i];
+          const l = tr.lead[i];
+          if (b) tone(b, stepMs / 1200, 'triangle', 0.055);
+          if (l) tone(l, stepMs / 1400, tr.wave, 0.032);
+          if (i % 4 === 0) tone(68, 0.06, 'sine', 0.06, 36);
+          if (i % 4 === 2) noise(0.035, 0.03, 3200);
+          stepIdx++;
+        }, stepMs);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      }
+
+      return { ensure, SFX, playTrack, stopBgm, getTrack: () => currentTrack };
+    })();
+
+    // =========================================================================
+    // 5. WORLD, BOARD & RENDERING SETUP
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const WORLD_W = 1760;
+    const WORLD_H = 1040;
+    const BOARD = { x: 150, y: 115, w: 1460, h: 810, r: 34 };
+
+    // Persistent cutting board wood texture & scars/juice canvas
+    const woodCanvas = document.createElement('canvas');
+    woodCanvas.width = WORLD_W;
+    woodCanvas.height = WORLD_H;
+    const woodCtx = woodCanvas.getContext('2d');
+
+    const scarsCanvas = document.createElement('canvas');
+    scarsCanvas.width = WORLD_W;
+    scarsCanvas.height = WORLD_H;
+    const scarsCtx = scarsCanvas.getContext('2d');
+
+    function roundRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function bakeKitchenBoard(tint = '#d4a373') {
+      const c = woodCtx;
+      c.clearRect(0, 0, WORLD_W, WORLD_H);
+
+      // Warm dark izakaya walnut counter
+      const bgGrad = c.createRadialGradient(WORLD_W / 2, WORLD_H / 2, 120, WORLD_W / 2, WORLD_H / 2, WORLD_W * 0.72);
+      bgGrad.addColorStop(0, '#462817');
+      bgGrad.addColorStop(0.65, '#2b170d');
+      bgGrad.addColorStop(1, '#160b06');
+      c.fillStyle = bgGrad;
+      c.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Counter wood planks
+      c.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+      c.lineWidth = 3;
+      for (let y = 70; y < WORLD_H; y += 110) {
+        c.beginPath(); c.moveTo(0, y); c.lineTo(WORLD_W, y); c.stroke();
+      }
+
+      // Decorative kitchen props on counter perimeter (soy sauce dish, stainless bowl, towels)
+      // Top-left soy sauce dish
+      c.save();
+      c.translate(76, 210);
+      c.fillStyle = '#e2e8f0';
+      c.beginPath(); c.arc(0, 0, 44, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#29150b';
+      c.beginPath(); c.arc(0, 0, 32, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.22)';
+      c.beginPath(); c.ellipse(-10, -10, 10, 5, -0.5, 0, Math.PI * 2); c.fill();
+      c.restore();
+
+      // Top-right warm kitchen towel
+      c.save();
+      c.translate(WORLD_W - 86, 240);
+      c.rotate(0.08);
+      roundRectPath(c, -45, -90, 90, 180, 12);
+      c.fillStyle = '#fef3c7';
+      c.fill();
+      c.fillStyle = '#dc2626';
+      c.fillRect(-45, -62, 90, 16);
+      c.fillRect(-45, 42, 90, 16);
+      c.restore();
+
+      // Cutting board drop shadow
+      c.save();
+      c.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      c.shadowBlur = 38;
+      c.shadowOffsetY = 20;
+      roundRectPath(c, BOARD.x, BOARD.y, BOARD.w, BOARD.h, BOARD.r);
+      c.fillStyle = '#7c4a21';
+      c.fill();
+      c.restore();
+
+      // Cutting board side bevel thickness
+      roundRectPath(c, BOARD.x, BOARD.y + 14, BOARD.w, BOARD.h, BOARD.r);
+      c.fillStyle = '#8b572a';
+      c.fill();
+
+      // Hinoki wooden board surface
+      c.save();
+      roundRectPath(c, BOARD.x, BOARD.y, BOARD.w, BOARD.h, BOARD.r);
+      c.clip();
+
+      const boardGrad = c.createLinearGradient(BOARD.x, BOARD.y, BOARD.x, BOARD.y + BOARD.h);
+      boardGrad.addColorStop(0, '#ecc392');
+      boardGrad.addColorStop(0.5, tint);
+      boardGrad.addColorStop(1, '#c38c59');
+      c.fillStyle = boardGrad;
+      c.fillRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+
+      // Painterly wood grain rings
+      for (let i = 0; i < 65; i++) {
+        const gy = BOARD.y + (i / 65) * BOARD.h;
+        c.strokeStyle = i % 3 === 0 ? 'rgba(120, 63, 24, 0.14)' : 'rgba(255, 240, 215, 0.12)';
+        c.lineWidth = 1.5 + (i % 4) * 0.7;
+        c.beginPath();
+        c.moveTo(BOARD.x, gy);
+        for (let gx = BOARD.x; gx <= BOARD.x + BOARD.w; gx += 90) {
+          const wave = Math.sin(gx * 0.004 + i * 0.45) * 8 + Math.cos(gx * 0.011 - i) * 3;
+          c.lineTo(gx, gy + wave);
+        }
+        c.stroke();
+      }
+
+      // Recessed juice groove around board border
+      roundRectPath(c, BOARD.x + 28, BOARD.y + 28, BOARD.w - 56, BOARD.h - 56, 20);
+      c.strokeStyle = 'rgba(92, 48, 18, 0.34)';
+      c.lineWidth = 6;
+      c.stroke();
+      roundRectPath(c, BOARD.x + 30, BOARD.y + 30, BOARD.w - 60, BOARD.h - 60, 18);
+      c.strokeStyle = 'rgba(255, 245, 228, 0.25)';
+      c.lineWidth = 2;
+      c.stroke();
+
+      // Starfish kitchen carved watermark in bottom-right of board
+      c.save();
+      c.translate(BOARD.x + BOARD.w - 115, BOARD.y + BOARD.h - 92);
+      c.fillStyle = 'rgba(104, 57, 22, 0.18)';
+      c.font = '900 18px "Noto Sans TC", sans-serif';
+      c.textAlign = 'center';
+      c.fillText('★ 星光海產店 ★', 0, 26);
+      drawStarPath(c, 0, -14, 5, 20, 9);
+      c.fill();
+      c.restore();
+
+      c.restore();
+
+      // Top highlight rim
+      roundRectPath(c, BOARD.x + 1, BOARD.y + 1, BOARD.w - 2, BOARD.h - 2, BOARD.r);
+      c.strokeStyle = 'rgba(255, 243, 224, 0.45)';
+      c.lineWidth = 2.5;
+      c.stroke();
+    }
+
+    function drawStarPath(c, cx, cy, spikes, outerR, innerR) {
+      let rot = Math.PI / 2 * 3;
+      const step = Math.PI / spikes;
+      c.beginPath();
+      c.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        c.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        c.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      c.closePath();
+    }
+
+    function clearScars() {
+      scarsCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+    }
+
+    function addKnifeScar(x, y, angle, len = 76) {
+      if (x < BOARD.x + 20 || x > BOARD.x + BOARD.w - 20 || y < BOARD.y + 20 || y > BOARD.y + BOARD.h - 20) return;
+      scarsCtx.save();
+      scarsCtx.translate(x, y);
+      scarsCtx.rotate(angle);
+      scarsCtx.strokeStyle = 'rgba(72, 36, 12, 0.42)';
+      scarsCtx.lineWidth = 3;
+      scarsCtx.lineCap = 'round';
+      scarsCtx.beginPath();
+      scarsCtx.moveTo(-len * 0.5, 0);
+      scarsCtx.lineTo(len * 0.5, 0);
+      scarsCtx.stroke();
+      scarsCtx.strokeStyle = 'rgba(255, 244, 225, 0.25)';
+      scarsCtx.lineWidth = 1;
+      scarsCtx.beginPath();
+      scarsCtx.moveTo(-len * 0.46, 2);
+      scarsCtx.lineTo(len * 0.46, 2);
+      scarsCtx.stroke();
+      scarsCtx.restore();
+    }
+
+    function addJuiceSplatter(x, y, color, radius = 20) {
+      scarsCtx.save();
+      scarsCtx.fillStyle = color;
+      scarsCtx.globalAlpha = 0.42;
+      scarsCtx.beginPath();
+      scarsCtx.ellipse(x, y, radius, radius * 0.72, Math.random() * Math.PI, 0, Math.PI * 2);
+      scarsCtx.fill();
+      for (let i = 0; i < 4; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = radius * (0.7 + Math.random() * 0.9);
+        scarsCtx.beginPath();
+        scarsCtx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + Math.random() * 4, 0, Math.PI * 2);
+        scarsCtx.fill();
+      }
+      scarsCtx.restore();
+    }
+
+    // Try loading user's Vanillaware Starfish heroine portrait for the mascot badge!
+    (function loadMascotPortrait() {
+      const box = document.getElementById('mascotAvatar');
+      const img = new Image();
+      img.alt = 'Starfish Sous-Chef';
+      img.onload = () => { box.textContent = ''; box.appendChild(img); };
+      img.src = './assets/player/hero_starfish/asset_hero_starfish_girl_vanillaware_v1.png';
+    })();
+
+    // =========================================================================
+    // 6. GAME STATE
+    // =========================================================================
+    const state = {
+      screen: 'title', // 'title' | 'playing' | 'result'
+      mode: 'chef', // 'chef' | 'fish'
+      paused: false,
+      stageIndex: 0,
+      speedrun: false,
+      speedrunStartMs: 0,
+      stageTime: 0,
+      whiffs: 0,
+      mincedCount: 0,
+      coinsEarned: 0,
+      smugness: 0, // 0..100
+      showtimeTimer: 0,
+      activeShow: null,
+      hitstop: 0,
+      shake: 0,
+      time: 0,
+
+      // Camera
+      camX: WORLD_W / 2,
+      camY: WORLD_H / 2,
+      targetCamX: WORLD_W / 2,
+      targetCamY: WORLD_H / 2,
+      zoom: 1,
+
+      // Pointer & Input
+      mouseScreenX: 0,
+      mouseScreenY: 0,
+      mouseWorldX: WORLD_W / 2,
+      mouseWorldY: WORLD_H / 2,
+      keys: new Set(),
+      draggingCam: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragCamStartX: 0,
+      dragCamStartY: 0,
+      dragMoved: false,
+
+      // Chef Cleaver
+      cleaver: {
+        x: WORLD_W / 2,
+        y: WORLD_H / 2,
+        z: 92, // height above board
+        angle: -0.35,
+        swinging: false,
+        swingPhase: 0, // 0..1
+        cooldown: 0,
+        hitResolved: false,
+      },
+
+      // Entities
+      fishes: [],
+      garnishes: [],
+      particles: [],
+      inkBlots: [],
+      floatTexts: [],
+      slashEffects: [],
+
+      // Fish Mode (Player = Fish, AI = Angry Chef!)
+      playerFish: null,
+      aiChef: null,
+      fishScore: 0,
+      fishSurviveTime: 0,
+      chefRage: 1,
+    };
+
+    function getKnife() {
+      return KNIVES.find((k) => k.id === save.equippedKnife) || KNIVES[0];
+    }
+
+    function setMascot(zhMsg, enMsg) {
+      document.getElementById('mascotMsg').textContent = lang === 'zh' ? zhMsg : (enMsg || zhMsg);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // =========================================================================
+    // 7. GARNISHES (Choppable Scallions, Tomatoes, Chilies, Garlic, Lemons!)
+    // =========================================================================
+    const GARNISH_TYPES = [
+      { kind: 'scallion', color: '#22c55e', juice: '#4ade80', r: 19 },
+      { kind: 'tomato', color: '#ef4444', juice: '#dc2626', r: 17 },
+      { kind: 'chili', color: '#f97316', juice: '#ea580c', r: 18 },
+      { kind: 'garlic', color: '#fef3c7', juice: '#fde68a', r: 16 },
+      { kind: 'lemon', color: '#facc15', juice: '#fde047', r: 21 },
+      { kind: 'ginger', color: '#eab308', juice: '#ca8a04', r: 17 },
+    ];
+
+    function spawnGarnishes(count = 30) {
+      state.garnishes = [];
+      for (let i = 0; i < count; i++) {
+        const g = GARNISH_TYPES[i % GARNISH_TYPES.length];
+        state.garnishes.push({
+          kind: g.kind,
+          color: g.color,
+          juice: g.juice,
+          x: BOARD.x + 90 + Math.random() * (BOARD.w - 180),
+          y: BOARD.y + 80 + Math.random() * (BOARD.h - 160),
+          z: 0,
+          vx: 0, vy: 0, vz: 0,
+          rot: Math.random() * Math.PI * 2,
+          vrot: 0,
+          size: g.r,
+          level: 0, // 0 = whole, 1 = sliced, 2 = minced confetti!
+        });
+      }
+    }
+
+    function chopGarnishesAt(wx, wy, radius) {
+      let choppedAny = 0;
+      const toAdd = [];
+      for (let i = state.garnishes.length - 1; i >= 0; i--) {
+        const g = state.garnishes[i];
+        const dist = Math.hypot(g.x - wx, g.y - wy);
+        if (dist <= radius + g.size * 0.7) {
+          choppedAny++;
+          addJuiceSplatter(g.x, g.y, g.juice, g.size * (g.level === 0 ? 1.15 : 0.65));
+          spawnParticles(g.x, g.y, g.color, 6, 170);
+
+          if (g.level < 2 && state.garnishes.length + toAdd.length < 150) {
+            const pieces = g.level === 0 ? 3 : 2;
+            for (let p = 0; p < pieces; p++) {
+              const a = Math.random() * Math.PI * 2;
+              const spd = 70 + Math.random() * 140;
+              toAdd.push({
+                kind: g.kind,
+                color: g.color,
+                juice: g.juice,
+                x: g.x + Math.cos(a) * 6,
+                y: g.y + Math.sin(a) * 6,
+                z: 4,
+                vx: Math.cos(a) * spd,
+                vy: Math.sin(a) * spd,
+                vz: 110 + Math.random() * 110,
+                rot: Math.random() * Math.PI * 2,
+                vrot: (Math.random() - 0.5) * 14,
+                size: g.size * 0.62,
+                level: g.level + 1,
+              });
+            }
+            state.garnishes.splice(i, 1);
+          } else {
+            // Kick minced bits flying!
+            const a = Math.atan2(g.y - wy, g.x - wx) + (Math.random() - 0.5);
+            g.vx = Math.cos(a) * (120 + Math.random() * 120);
+            g.vy = Math.sin(a) * (120 + Math.random() * 120);
+            g.vz = 90 + Math.random() * 90;
+            g.vrot = (Math.random() - 0.5) * 16;
+          }
+        }
+      }
+      if (toAdd.length) state.garnishes.push(...toAdd);
+      if (choppedAny > 0) {
+        AudioEngine.SFX.sliceGarnish();
+        state.mincedCount += choppedAny;
+        save.totalGarnishes += choppedAny;
+        if (state.mode === 'chef') {
+          const bonus = Math.min(3, choppedAny);
+          state.coinsEarned += bonus;
+          save.coins += bonus;
+        }
+      }
+      return choppedAny;
+    }
+
+    // =========================================================================
+    // 8. FISH AI & ENTITIES (Chef Mode)
+    // =========================================================================
+    function createFishEntity(speciesId, idx, total) {
+      const sp = FISH_SPECIES[speciesId];
+      const spreadX = BOARD.x + BOARD.w * ((idx + 1) / (total + 1));
+      const spreadY = BOARD.y + BOARD.h * (0.45 + (Math.random() - 0.5) * 0.3);
+      return {
+        speciesId,
+        sp,
+        x: spreadX,
+        y: spreadY,
+        z: 0,
+        vx: (Math.random() - 0.5) * 180,
+        vy: (Math.random() - 0.5) * 140,
+        vz: 0,
+        facing: 1,
+        hp: sp.hp,
+        maxHp: sp.hp,
+        alive: true,
+        state: 'swim', // 'swim' | 'dodge' | 'fakedead' | 'puffed' | 'dancing' | 'stunned' | 'sliced'
+        stateTimer: 0,
+        dodgeCd: 0.4,
+        frostTimer: 0,
+        hurtFlash: 0,
+        wigglePhase: Math.random() * 10,
+        quip: '',
+        quipTimer: 0,
+        costume: null, // 'hat' | 'skirt' | 'shades' | 'crown'
+        afterimages: [],
+        feintQueued: false,
+      };
+    }
+
+    function fishSay(fish, text, duration = 2.0) {
+      fish.quip = text;
+      fish.quipTimer = duration;
+    }
+
+    function triggerShowtime(fishes) {
+      const living = fishes.filter((f) => f.alive);
+      if (!living.length) return;
+
+      const isDuo = living.length >= 2;
+      const leadFish = living[0];
+      const showId = isDuo ? 'duo_disco' : (leadFish.sp.showId || 'solo_hat');
+      const show = DANCE_SHOWS.find((s) => s.id === showId) || DANCE_SHOWS[0];
+
+      // Unlock show in persistent gallery
+      if (!save.discoveredShows.includes(show.id)) {
+        save.discoveredShows.push(show.id);
+        persistSave();
+        showToast(lang === 'zh' ? `✨ 解鎖收藏演出：${show.title.zh}！` : `✨ Unlocked Show: ${show.title.en}!`);
+      }
+
+      state.showtimeTimer = 3.6;
+      state.activeShow = show;
+      state.smugness = 0;
+      AudioEngine.SFX.showtime();
+      AudioEngine.playTrack(show.track || 'disco');
+
+      const banner = document.getElementById('showtimeBanner');
+      banner.textContent = `🕺✨ ${show.title[lang]} ✨💃`;
+      banner.classList.add('active');
+
+      // Position fish cleanly near center of board for comedy show
+      const cx = clamp(leadFish.x, BOARD.x + 260, BOARD.x + BOARD.w - 260);
+      const cy = clamp(leadFish.y, BOARD.y + 180, BOARD.y + BOARD.h - 180);
+      state.targetCamX = cx;
+      state.targetCamY = cy;
+
+      living.forEach((f, idx) => {
+        f.state = 'dancing';
+        f.stateTimer = 3.6;
+        f.vx = 0;
+        f.vy = 0;
+        f.z = 0;
+        f.costume = show.id === 'skirt_twirl' ? 'skirt' : (show.id === 'ink_rap' ? 'shades' : (show.id === 'broadway_finale' ? 'crown' : 'hat'));
+        if (isDuo && idx < 2) {
+          f.x = cx + (idx === 0 ? -78 : 78);
+          f.y = cy;
+          f.facing = idx === 0 ? 1 : -1;
+          fishSay(
+            f,
+            lang === 'zh'
+              ? (idx === 0 ? '兄弟這舞步太頂了吧！' : '過獎！廚師蔥切得也不錯！')
+              : (idx === 0 ? 'Bro, those moves are FIRE!' : 'Thx! Chef minces nice onions!'),
+            3.4
+          );
+        } else {
+          fishSay(
+            f,
+            lang === 'zh' ? '♪ 切不到～切不到～來跳舞吧！♪' : '♪ Can’t touch this! Let’s dance! ♪',
+            3.4
+          );
+        }
+      });
+
+      setMascot(
+        '天哪！！魚居然站在砧板上開演唱會了！！等牠跳完趁機砍！',
+        'OMG!! The fish is literally throwing a concert on the cutting board!!'
+      );
+    }
+
+    function updateChefFishes(dt) {
+      const living = state.fishes.filter((f) => f.alive);
+
+      if (state.showtimeTimer > 0) {
+        state.showtimeTimer -= dt;
+        if (state.showtimeTimer <= 0) {
+          document.getElementById('showtimeBanner').classList.remove('active');
+          const stage = STAGES[state.stageIndex];
+          AudioEngine.playTrack(stage ? stage.track : 'kitchen');
+        }
+      }
+
+      for (const f of state.fishes) {
+        if (!f.alive) {
+          f.z = Math.max(0, f.z + f.vz * dt);
+          f.vz -= 680 * dt;
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          f.vx *= 0.94;
+          f.vy *= 0.94;
+          continue;
+        }
+
+        f.wigglePhase += dt * (f.state === 'dancing' ? 14 : (f.frostTimer > 0 ? 4 : 9));
+        if (f.dodgeCd > 0) f.dodgeCd -= dt;
+        if (f.frostTimer > 0) f.frostTimer -= dt;
+        if (f.hurtFlash > 0) f.hurtFlash -= dt;
+        if (f.quipTimer > 0) f.quipTimer -= dt;
+
+        // Afterimage trail for Ribbon Mirage
+        if (f.sp.mirage && Math.hypot(f.vx, f.vy) > 220 && Math.random() < 0.45) {
+          f.afterimages.push({ x: f.x, y: f.y, z: f.z, facing: f.facing, alpha: 0.45 });
+        }
+        for (let i = f.afterimages.length - 1; i >= 0; i--) {
+          f.afterimages[i].alpha -= dt * 1.9;
+          if (f.afterimages[i].alpha <= 0) f.afterimages.splice(i, 1);
+        }
+
+        const slowMult = f.frostTimer > 0 ? 0.52 : 1.0;
+
+        // Dancing state
+        if (f.state === 'dancing') {
+          f.stateTimer -= dt;
+          f.z = Math.abs(Math.sin(f.wigglePhase * 0.7)) * 22;
+          if (Math.random() < 0.16) {
+            spawnParticles(f.x + (Math.random() - 0.5) * 60, f.y - 40, ['#f472b6', '#fde047', '#38bdf8', '#a855f7'][Math.floor(Math.random() * 4)], 1, 70);
+          }
+          if (f.stateTimer <= 0) {
+            f.state = 'swim';
+            f.costume = null;
+            f.z = 0;
+            f.vz = 140;
+            fishSay(f, lang === 'zh' ? '跳完了，來切我呀！' : 'Show’s over! Try again!', 1.6);
+          }
+          continue;
+        }
+
+        // Stunned state
+        if (f.state === 'stunned') {
+          f.stateTimer -= dt;
+          f.vx *= 0.9; f.vy *= 0.9;
+          f.x += f.vx * dt; f.y += f.vy * dt;
+          if (f.stateTimer <= 0) f.state = 'swim';
+          clampFishToBoard(f);
+          continue;
+        }
+
+        // Fake death state (Drama Tilapia & Boss)
+        if (f.state === 'fakedead') {
+          f.stateTimer -= dt;
+          f.vx *= 0.85; f.vy *= 0.85;
+          const distCleaver = Math.hypot(f.x - state.cleaver.x, f.y - state.cleaver.y);
+          if (state.cleaver.swinging && distCleaver < 175 && f.dodgeCd <= 0) {
+            performFishDodge(f, state.cleaver.x, state.cleaver.y, 1.35);
+            fishSay(f, lang === 'zh' ? '哈！裝死你也信！' : 'HA! Played dead!', 1.7);
+            addSmugness(22);
+          } else if (f.stateTimer <= 0) {
+            f.state = 'swim';
+            fishSay(f, lang === 'zh' ? '演累了起來活動一下' : 'Done acting!', 1.4);
+          }
+          continue;
+        }
+
+        // Puffed state (Puffer Guard)
+        if (f.state === 'puffed') {
+          f.stateTimer -= dt;
+          f.vx *= 0.92; f.vy *= 0.92;
+          f.x += f.vx * dt; f.y += f.vy * dt;
+          clampFishToBoard(f);
+          if (f.stateTimer <= 0) {
+            f.state = 'swim';
+            fishSay(f, lang === 'zh' ? '呼～洩氣了…快逃！' : 'Phew, deflated!', 1.3);
+          }
+          continue;
+        }
+
+        // Normal swim & reactive dodge AI
+        const distToBlade = Math.hypot(f.x - state.cleaver.x, f.y - state.cleaver.y);
+
+        // Reactive dodge when cleaver is descending nearby OR hovering too close
+        if (f.dodgeCd <= 0) {
+          if (f.sp.puffer && distToBlade < 145 && Math.random() < 0.045) {
+            f.state = 'puffed';
+            f.stateTimer = 2.1;
+            AudioEngine.SFX.bounce();
+            fishSay(f, lang === 'zh' ? '鼓氣防彈模式！' : 'PUFF ARMOR!', 1.6);
+            continue;
+          }
+          if (f.sp.fakeDeath && distToBlade > 220 && Math.random() < 0.008) {
+            f.state = 'fakedead';
+            f.stateTimer = 3.2;
+            fishSay(f, lang === 'zh' ? 'X_X 我已經是一條鹹魚了…' : 'X_X Totally dead...', 2.4);
+            continue;
+          }
+          if (state.cleaver.swinging && state.cleaver.swingPhase < 0.45 && distToBlade < f.sp.dodgeDist * slowMult) {
+            performFishDodge(f, state.cleaver.x, state.cleaver.y, 1.0);
+            addSmugness(14);
+            continue;
+          }
+          if (distToBlade < 98 && Math.random() < 0.055 * slowMult) {
+            performFishDodge(f, state.cleaver.x, state.cleaver.y, 0.9);
+            continue;
+          }
+        }
+
+        // Feint snap-back!
+        if (f.feintQueued && f.stateTimer <= 0.12) {
+          f.feintQueued = false;
+          f.vx = -f.vx * 1.15;
+          f.vy = -f.vy * 1.15;
+          f.vz = 150;
+          AudioEngine.SFX.fishDodge();
+          fishSay(f, lang === 'zh' ? '回馬槍！' : 'FEINT!!', 1.3);
+        }
+
+        if (f.state === 'dodge') {
+          f.stateTimer -= dt;
+          if (f.stateTimer <= 0) f.state = 'swim';
+        } else {
+          // Slippery wandering + subtle evasion from blade
+          const angleAway = Math.atan2(f.y - state.cleaver.y, f.x - state.cleaver.x);
+          const wander = Math.sin(state.time * 2.2 + f.wigglePhase * 0.15) * 1.4;
+          const desiredSpd = f.sp.speed * 0.72 * slowMult;
+          const steerAngle = distToBlade < 260 ? angleAway + wander * 0.55 : Math.atan2(f.vy, f.vx) + wander * dt * 2.2;
+          f.vx += (Math.cos(steerAngle) * desiredSpd - f.vx) * Math.min(1, dt * 3.8);
+          f.vy += (Math.sin(steerAngle) * desiredSpd - f.vy) * Math.min(1, dt * 3.8);
+          if (f.sp.mirage) {
+            f.vx += Math.cos(state.time * 6) * 260 * dt;
+            f.vy += Math.sin(state.time * 5.2) * 260 * dt;
+          }
+        }
+
+        // Gravity & hop arc
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        if (f.z > 0 || f.vz !== 0) {
+          f.z += f.vz * dt;
+          f.vz -= 980 * dt;
+          if (f.z <= 0) {
+            f.z = 0;
+            f.vz = 0;
+            spawnParticles(f.x, f.y, '#e0f2fe', 3, 75);
+          }
+        }
+        if (Math.abs(f.vx) > 12) f.facing = f.vx >= 0 ? 1 : -1;
+        clampFishToBoard(f);
+      }
+
+      // Check smugness trigger for Dance Showtime!
+      if (state.smugness >= 100 && state.showtimeTimer <= 0 && living.length > 0) {
+        triggerShowtime(living);
+      }
+    }
+
+    function performFishDodge(f, threatX, threatY, power = 1.0) {
+      const away = Math.atan2(f.y - threatY, f.x - threatX);
+      const side = (Math.random() < 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.6);
+      let angle = away + side;
+
+      // Avoid dodging straight into board corners
+      if (f.x < BOARD.x + 210) angle = (Math.random() - 0.5) * 1.1;
+      else if (f.x > BOARD.x + BOARD.w - 210) angle = Math.PI + (Math.random() - 0.5) * 1.1;
+      if (f.y < BOARD.y + 170) angle = Math.PI * 0.5 + (Math.random() - 0.5) * 1.0;
+      else if (f.y > BOARD.y + BOARD.h - 170) angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.0;
+
+      const slowMult = f.frostTimer > 0 ? 0.58 : 1.0;
+      const spd = f.sp.speed * 1.65 * power * slowMult;
+      f.vx = Math.cos(angle) * spd;
+      f.vy = Math.sin(angle) * spd;
+      f.vz = 230 + Math.random() * 90;
+      f.state = 'dodge';
+      f.stateTimer = 0.34;
+      f.dodgeCd = f.sp.dodgeCd * (f.frostTimer > 0 ? 1.45 : 1.0);
+      f.feintQueued = Boolean(f.sp.feint && Math.random() < 0.58);
+
+      if (f.sp.ink && Math.random() < 0.68) {
+        state.inkBlots.push({ x: f.x, y: f.y, r: 95 + Math.random() * 35, alpha: 0.92, life: 4.5 });
+        AudioEngine.SFX.ink();
+      } else {
+        AudioEngine.SFX.fishDodge();
+      }
+
+      spawnParticles(f.x, f.y, '#bae6fd', 7, 150);
+      const qList = f.sp.quips[lang] || f.sp.quips.zh;
+      fishSay(f, qList[Math.floor(Math.random() * qList.length)], 1.5);
+    }
+
+    function clampFishToBoard(f) {
+      const pad = 64;
+      if (f.x < BOARD.x + pad) { f.x = BOARD.x + pad; f.vx = Math.abs(f.vx) * 0.85; }
+      if (f.x > BOARD.x + BOARD.w - pad) { f.x = BOARD.x + BOARD.w - pad; f.vx = -Math.abs(f.vx) * 0.85; }
+      if (f.y < BOARD.y + pad) { f.y = BOARD.y + pad; f.vy = Math.abs(f.vy) * 0.85; }
+      if (f.y > BOARD.y + BOARD.h - pad) { f.y = BOARD.y + BOARD.h - pad; f.vy = -Math.abs(f.vy) * 0.85; }
+    }
+
+    function addSmugness(amount) {
+      if (state.mode !== 'chef' || state.showtimeTimer > 0) return;
+      state.smugness = Math.min(100, state.smugness + amount);
+    }
+
+    // =========================================================================
+    // 9. CHEF CLEAVER SWING & HIT RESOLUTION
+    // =========================================================================
+    function triggerChefChop() {
+      if (state.screen !== 'playing' || state.paused || state.mode !== 'chef') return;
+      const cl = state.cleaver;
+      if (cl.swinging || cl.cooldown > 0) return;
+      AudioEngine.ensure();
+      cl.swinging = true;
+      cl.swingPhase = 0;
+      cl.hitResolved = false;
+    }
+
+    function resolveCleaverImpact(cx, cy) {
+      const knife = getKnife();
+      const strikePoints = [{ x: cx, y: cy }];
+      if (knife.doubleHit) {
+        strikePoints[0] = { x: cx - 38, y: cy };
+        strikePoints.push({ x: cx + 38, y: cy });
+      } else if (knife.tripleWave) {
+        strikePoints.push({ x: cx - 64, y: cy - 16 }, { x: cx + 64, y: cy + 16 });
+      }
+
+      let hitFishCount = 0;
+      let bounced = false;
+      let garnishesHit = 0;
+
+      for (const pt of strikePoints) {
+        addKnifeScar(pt.x, pt.y, -0.2 + (Math.random() - 0.5) * 0.35, knife.radius * 1.45);
+        state.slashEffects.push({
+          x: pt.x, y: pt.y, r: knife.radius,
+          life: 0.22, maxLife: 0.22,
+          color: knife.rainbow ? `hsl(${(state.time * 220) % 360}, 95%, 68%)` : (knife.lightning ? '#fde047' : (knife.frost ? '#7dd3fc' : '#ffffff'))
+        });
+        garnishesHit += chopGarnishesAt(pt.x, pt.y, knife.radius * 1.05);
+
+        for (const f of state.fishes) {
+          if (!f.alive) continue;
+          const dist = Math.hypot(f.x - pt.x, f.y - pt.y);
+          const hitDist = knife.radius + f.sp.size * 0.65;
+
+          // Frost aura slows nearby fish even on a near-miss!
+          if (knife.frost && dist < hitDist + 95) {
+            f.frostTimer = 2.6;
+            spawnParticles(f.x, f.y, '#7dd3fc', 6, 100);
+          }
+
+          if (dist <= hitDist && f.z < 52) {
+            // Invincible during first part of Showtime dance
+            if (f.state === 'dancing' && f.stateTimer > 1.0) {
+              bounced = true;
+              addFloatText(f.x, f.y - 44, lang === 'zh' ? '🕺 演出無敵中！' : '🕺 SHOWTIME!', '#f472b6');
+              AudioEngine.SFX.bounce();
+              continue;
+            }
+            // Puffer puffed deflection (unless piercing knife)
+            if (f.state === 'puffed' && !knife.pierce) {
+              bounced = true;
+              AudioEngine.SFX.bounce();
+              addFloatText(f.x, f.y - 38, lang === 'zh' ? '彈開！等牠洩氣！' : 'BOUNCED!', '#facc15');
+              state.shake = Math.max(state.shake, 10);
+              continue;
+            }
+            // Tuna armored head check
+            if (f.sp.armoredHead && !knife.pierce) {
+              const headX = f.x + f.facing * f.sp.size * 0.45;
+              if (Math.hypot(pt.x - headX, pt.y - f.y) < 34) {
+                bounced = true;
+                AudioEngine.SFX.bounce();
+                spawnParticles(headX, f.y, '#fde047', 10, 220);
+                addFloatText(headX, f.y - 36, lang === 'zh' ? '鐵頭！砍身體/尾巴！' : 'IRON HEAD! Hit tail!', '#93c5fd');
+                continue;
+              }
+            }
+
+            // SUCCESSFUL HIT!
+            hitFishCount++;
+            f.hp -= 1;
+            f.hurtFlash = 0.25;
+            state.hitstop = 0.045;
+            state.shake = 14;
+            AudioEngine.SFX.fishHit();
+            spawnParticles(f.x, f.y, f.sp.bodyA, 16, 260);
+            spawnParticles(f.x, f.y, '#fef08a', 10, 220);
+
+            if (f.hp <= 0) {
+              f.alive = false;
+              f.state = 'sliced';
+              f.vz = 260;
+              f.vx = (Math.random() - 0.5) * 240;
+              f.vy = (Math.random() - 0.5) * 180;
+              const coinGain = Math.round(25 * knife.coinMult);
+              state.coinsEarned += coinGain;
+              save.coins += coinGain;
+              addFloatText(f.x, f.y - 34, lang === 'zh' ? `💥 斬殺！+${coinGain}🪙` : `💥 SLICED! +${coinGain}🪙`, '#fde047');
+              if (!save.discoveredFish.includes(f.speciesId)) {
+                save.discoveredFish.push(f.speciesId);
+                persistSave();
+              }
+            } else {
+              f.state = 'stunned';
+              f.stateTimer = knife.bonk ? 0.95 : 0.48;
+              f.vx = (f.x - pt.x) * 3.5;
+              f.vy = (f.y - pt.y) * 3.5;
+              addFloatText(f.x, f.y - 36, `HIT! HP ${f.hp}/${f.maxHp}`, '#fb7185');
+              fishSay(f, lang === 'zh' ? '痛痛痛！！認真了喔！' : 'OUCH!! Getting serious!', 1.4);
+            }
+          }
+        }
+      }
+
+      if (hitFishCount === 0) {
+        AudioEngine.SFX.chopWood();
+        state.shake = Math.max(state.shake, 5);
+        spawnParticles(cx, cy, '#f5deb3', 6, 120);
+        if (!bounced) {
+          state.whiffs++;
+          addSmugness(16);
+          if (state.whiffs === 4) {
+            setMascot('配菜都快切完啦，魚卻還在旁邊散步！試著預判牠的落點～', 'All the veggies are getting minced! Predict where the fish lands!');
+          } else if (state.whiffs === 9) {
+            setMascot('小心！魚的囂張值快滿了，牠要開始表演了！', 'Watch out! The fish’s smugness is almost full!');
+          }
+        }
+        if (garnishesHit >= 3) {
+          addFloatText(cx, cy - 28, lang === 'zh' ? `🧅 配菜暴擊 ×${garnishesHit}!` : `🧅 Veggie Combo ×${garnishesHit}!`, '#86efac');
+        }
+      }
+
+      // Check stage clear
+      if (state.fishes.every((f) => !f.alive)) {
+        setTimeout(() => {
+          if (state.screen === 'playing' && state.mode === 'chef') completeChefStage();
+        }, 520);
+      }
+    }
+
+    // =========================================================================
+    // 10. FISH MODE (PLAY AS THE FISH! — Dodge Chef & Dance to Refill Stamina!)
+    // =========================================================================
+    function startFishMode() {
+      AudioEngine.ensure();
+      state.screen = 'playing';
+      state.mode = 'fish';
+      state.paused = false;
+      state.speedrun = false;
+      state.stageTime = 0;
+      state.fishSurviveTime = 0;
+      state.fishScore = 0;
+      state.chefRage = 1;
+      state.mincedCount = 0;
+      state.inkBlots = [];
+      state.particles = [];
+      state.floatTexts = [];
+      state.slashEffects = [];
+
+      bakeKitchenBoard('#d6a471');
+      clearScars();
+      spawnGarnishes(28);
+
+      state.playerFish = {
+        x: WORLD_W / 2,
+        y: WORLD_H / 2 + 80,
+        z: 0,
+        vx: 0, vy: 0, vz: 0,
+        facing: 1,
+        hp: 3,
+        maxHp: 3,
+        stamina: 100,
+        dashTimer: 0,
+        dashCd: 0,
+        taunting: false,
+        tauntTimer: 0,
+        invuln: 0.6,
+        wiggle: 0,
+        quip: lang === 'zh' ? '來切我呀主廚！' : 'Catch me, Chef!',
+        quipTimer: 2.0,
+      };
+
+      state.aiChef = {
+        x: WORLD_W / 2,
+        y: WORLD_H / 2 - 140,
+        targetX: WORLD_W / 2,
+        targetY: WORLD_H / 2,
+        phase: 'track', // 'track' | 'telegraph' | 'slam' | 'recover'
+        timer: 1.0,
+        cleaverZ: 100,
+        comboLeft: 0,
+      };
+
+      state.camX = WORLD_W / 2;
+      state.camY = WORLD_H / 2;
+      state.targetCamX = WORLD_W / 2;
+      state.targetCamY = WORLD_H / 2;
+
+      document.getElementById('titleOverlay').classList.add('hidden');
+      document.getElementById('resultOverlay').classList.add('hidden');
+      document.getElementById('fishControls').classList.add('visible');
+      document.getElementById('showtimeBanner').classList.remove('active');
+      AudioEngine.playTrack('chase');
+      setMascot('按 WASD/滑鼠移動，Space 閃避，按 E 立正尬舞能急速回復體力＋狂加分！', 'Move with WASD/Mouse, Space to Dash, E to Dance & refill stamina!');
+      updateHUD();
+    }
+
+    function triggerFishDash() {
+      const pf = state.playerFish;
+      if (!pf || state.mode !== 'fish' || state.screen !== 'playing' || state.paused) return;
+      if (pf.dashCd > 0 || pf.stamina < 24) {
+        if (pf.stamina < 24) {
+          addFloatText(pf.x, pf.y - 36, lang === 'zh' ? '沒體力！快按 E 尬舞！' : 'No Stamina! Press E to Dance!', '#fb7185');
+        }
+        return;
+      }
+      pf.taunting = false;
+      pf.tauntTimer = 0;
+      pf.stamina = Math.max(0, pf.stamina - 24);
+      pf.dashTimer = 0.24;
+      pf.dashCd = 0.36;
+      pf.invuln = Math.max(pf.invuln, 0.28);
+      pf.vz = 220;
+
+      // Dash direction from input or away from chef
+      let dx = 0, dy = 0;
+      if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) dx -= 1;
+      if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) dx += 1;
+      if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) dy -= 1;
+      if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) dy += 1;
+      if (dx === 0 && dy === 0) {
+        dx = pf.x - state.aiChef.x;
+        dy = pf.y - state.aiChef.y;
+      }
+      const len = Math.hypot(dx, dy) || 1;
+      pf.vx = (dx / len) * 680;
+      pf.vy = (dy / len) * 680;
+      AudioEngine.SFX.fishDodge();
+      spawnParticles(pf.x, pf.y, '#7dd3fc', 10, 180);
+    }
+
+    function triggerFishTaunt() {
+      const pf = state.playerFish;
+      if (!pf || state.mode !== 'fish' || state.screen !== 'playing' || state.paused) return;
+      if (pf.taunting) return;
+      pf.taunting = true;
+      pf.tauntTimer = 0.95;
+      pf.vx *= 0.2;
+      pf.vy *= 0.2;
+      AudioEngine.SFX.showtime();
+      pf.quip = lang === 'zh' ? '🕺 切不到～補滿體力！' : '🕺 Dance Refill!!';
+      pf.quipTimer = 1.2;
+    }
+
+    function updateFishMode(dt) {
+      const pf = state.playerFish;
+      const chef = state.aiChef;
+      if (!pf || !chef) return;
+
+      state.fishSurviveTime += dt;
+      state.chefRage = 1 + Math.floor(state.fishSurviveTime / 12);
+      state.fishScore += dt * 10 * state.chefRage;
+
+      pf.wiggle += dt * (pf.taunting ? 16 : 10);
+      if (pf.dashCd > 0) pf.dashCd -= dt;
+      if (pf.invuln > 0) pf.invuln -= dt;
+      if (pf.quipTimer > 0) pf.quipTimer -= dt;
+
+      if (pf.taunting) {
+        pf.tauntTimer -= dt;
+        pf.stamina = Math.min(100, pf.stamina + 62 * dt);
+        state.fishScore += 85 * dt;
+        pf.z = Math.abs(Math.sin(pf.wiggle * 0.8)) * 20;
+        if (Math.random() < 0.25) {
+          spawnParticles(pf.x + (Math.random() - 0.5) * 44, pf.y - 35, ['#f472b6', '#fde047', '#34d399'][Math.floor(Math.random() * 3)], 1, 70);
+        }
+        if (pf.tauntTimer <= 0) {
+          pf.taunting = false;
+          pf.z = 0;
+          addFloatText(pf.x, pf.y - 40, lang === 'zh' ? '✨ 挑釁成功！+120 分' : '✨ TAUNT BONUS +120!', '#c084fc');
+          state.fishScore += 120;
+        }
+      } else if (pf.dashTimer > 0) {
+        pf.dashTimer -= dt;
+        pf.x += pf.vx * dt;
+        pf.y += pf.vy * dt;
+      } else {
+        // Passive very slow stamina recovery (encourages dancing!)
+        pf.stamina = Math.min(100, pf.stamina + 5.5 * dt);
+        let mx = 0, my = 0;
+        if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) mx -= 1;
+        if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) mx += 1;
+        if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) my -= 1;
+        if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) my += 1;
+
+        if (mx !== 0 || my !== 0) {
+          const len = Math.hypot(mx, my);
+          pf.vx += ((mx / len) * 340 - pf.vx) * Math.min(1, dt * 10);
+          pf.vy += ((my / len) * 340 - pf.vy) * Math.min(1, dt * 10);
+        } else {
+          // Gentle mouse follow if cursor is inside board
+          const dx = state.mouseWorldX - pf.x;
+          const dy = state.mouseWorldY - pf.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 24) {
+            const spd = Math.min(320, d * 2.2);
+            pf.vx += ((dx / d) * spd - pf.vx) * Math.min(1, dt * 6);
+            pf.vy += ((dy / d) * spd - pf.vy) * Math.min(1, dt * 6);
+          } else {
+            pf.vx *= 0.85;
+            pf.vy *= 0.85;
+          }
+        }
+        pf.x += pf.vx * dt;
+        pf.y += pf.vy * dt;
+      }
+
+      if (pf.z > 0 || pf.vz !== 0) {
+        pf.z += pf.vz * dt;
+        pf.vz -= 980 * dt;
+        if (pf.z <= 0) { pf.z = 0; pf.vz = 0; }
+      }
+      if (Math.abs(pf.vx) > 14) pf.facing = pf.vx >= 0 ? 1 : -1;
+      clampFishToBoard(pf);
+
+      // Camera softly tracks player fish
+      state.targetCamX = pf.x;
+      state.targetCamY = pf.y;
+
+      // AI Chef State Machine!
+      const rageSpeed = 1 + (state.chefRage - 1) * 0.16;
+      if (chef.phase === 'track') {
+        // Predictive aiming toward player
+        const leadX = clamp(pf.x + pf.vx * 0.18, BOARD.x + 80, BOARD.x + BOARD.w - 80);
+        const leadY = clamp(pf.y + pf.vy * 0.18, BOARD.y + 80, BOARD.y + BOARD.h - 80);
+        chef.x += (leadX - chef.x) * Math.min(1, dt * 4.5 * rageSpeed);
+        chef.y += (leadY - chef.y) * Math.min(1, dt * 4.5 * rageSpeed);
+        chef.cleaverZ = 105 + Math.sin(state.time * 5) * 6;
+        chef.timer -= dt;
+        if (chef.timer <= 0 || Math.hypot(chef.x - pf.x, chef.y - pf.y) < 120) {
+          chef.phase = 'telegraph';
+          chef.targetX = clamp(pf.x + pf.vx * 0.12, BOARD.x + 70, BOARD.x + BOARD.w - 70);
+          chef.targetY = clamp(pf.y + pf.vy * 0.12, BOARD.y + 70, BOARD.y + BOARD.h - 70);
+          chef.timer = Math.max(0.28, 0.56 - state.chefRage * 0.04);
+          chef.comboLeft = state.chefRage >= 3 && Math.random() < 0.45 ? 1 : 0;
+        }
+      } else if (chef.phase === 'telegraph') {
+        chef.x += (chef.targetX - chef.x) * Math.min(1, dt * 14);
+        chef.y += (chef.targetY - chef.y) * Math.min(1, dt * 14);
+        chef.cleaverZ = 135;
+        chef.timer -= dt;
+        if (chef.timer <= 0) {
+          chef.phase = 'slam';
+          chef.timer = 0.10;
+        }
+      } else if (chef.phase === 'slam') {
+        chef.cleaverZ = Math.max(0, chef.cleaverZ - 1400 * dt);
+        chef.timer -= dt;
+        if (chef.timer <= 0) {
+          // Impact!
+          addKnifeScar(chef.targetX, chef.targetY, -0.22, 110);
+          chopGarnishesAt(chef.targetX, chef.targetY, 78);
+          state.slashEffects.push({ x: chef.targetX, y: chef.targetY, r: 82, life: 0.24, maxLife: 0.24, color: '#fb7185' });
+          state.shake = 10;
+
+          const hitDist = Math.hypot(pf.x - chef.targetX, pf.y - chef.targetY);
+          if (hitDist < 84 && pf.invuln <= 0) {
+            pf.hp -= 1;
+            pf.invuln = 1.25;
+            pf.taunting = false;
+            AudioEngine.SFX.oof();
+            spawnParticles(pf.x, pf.y, '#fb7185', 18, 260);
+            addFloatText(pf.x, pf.y - 38, lang === 'zh' ? '💥 挨了一刀！' : '💥 OUCH!', '#fb7185');
+            if (pf.hp <= 0) {
+              finishFishMode();
+              return;
+            }
+          } else {
+            AudioEngine.SFX.chopWood();
+            if (hitDist < 155) {
+              state.fishScore += 60;
+              addFloatText(pf.x, pf.y - 38, lang === 'zh' ? '✨ 擦身閃避！+60' : '✨ CLOSE CALL! +60', '#34d399');
+            }
+          }
+
+          if (chef.comboLeft > 0) {
+            chef.comboLeft--;
+            chef.phase = 'telegraph';
+            chef.targetX = clamp(pf.x, BOARD.x + 70, BOARD.x + BOARD.w - 70);
+            chef.targetY = clamp(pf.y, BOARD.y + 70, BOARD.y + BOARD.h - 70);
+            chef.timer = 0.34;
+          } else {
+            chef.phase = 'recover';
+            chef.timer = Math.max(0.24, 0.52 - state.chefRage * 0.03);
+          }
+        }
+      } else if (chef.phase === 'recover') {
+        chef.cleaverZ += (105 - chef.cleaverZ) * Math.min(1, dt * 8);
+        chef.timer -= dt;
+        if (chef.timer <= 0) {
+          chef.phase = 'track';
+          chef.timer = Math.max(0.42, 1.05 - state.chefRage * 0.07);
+        }
+      }
+    }
+
+    function finishFishMode() {
+      state.screen = 'result';
+      AudioEngine.stopBgm();
+      AudioEngine.SFX.oof();
+      const finalScore = Math.round(state.fishScore);
+      const rewardCoins = Math.max(15, Math.round(finalScore / 22));
+      save.coins += rewardCoins;
+      const isNewBest = finalScore > save.fishBestScore;
+      if (isNewBest) save.fishBestScore = finalScore;
+      persistSave();
+      applyI18n();
+
+      document.getElementById('resBadge').textContent = isNewBest ? '🏆 NEW RECORD!' : '🐟 FISH MODE OVER';
+      document.getElementById('resTitle').textContent = t('fishOver');
+      document.getElementById('resSub').textContent = lang === 'zh'
+        ? `你在暴走主廚（怒氣 Lv.${state.chefRage}）手下撐了 ${state.fishSurviveTime.toFixed(1)} 秒，獲得 ${rewardCoins} 星光金幣！`
+        : `You survived ${state.fishSurviveTime.toFixed(1)}s against Rage Lv.${state.chefRage} Chef and earned ${rewardCoins} coins!`;
+
+      document.getElementById('resStats').innerHTML = `
+        <div class="stat-tile"><div class="k">${lang === 'zh' ? '生存分數' : 'Score'}</div><div class="v">${finalScore}</div></div>
+        <div class="stat-tile"><div class="k">${lang === 'zh' ? '存活時間' : 'Survived'}</div><div class="v">${state.fishSurviveTime.toFixed(1)}s</div></div>
+        <div class="stat-tile"><div class="k">${lang === 'zh' ? '賺取金幣' : 'Coins'}</div><div class="v">+${rewardCoins} 🪙</div></div>
+      `;
+
+      document.getElementById('resActions').innerHTML = `
+        <button type="button" class="btn-mint btn-lg" id="resRetryFish">🕺 ${t('replay')}</button>
+        <button type="button" id="resToMenu">🏠 ${t('backMenu')}</button>
+      `;
+      document.getElementById('resRetryFish').onclick = () => startFishMode();
+      document.getElementById('resToMenu').onclick = () => showTitleScreen();
+      document.getElementById('resultOverlay').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 11. STAGE MANAGEMENT (CHEF MODE)
+    // =========================================================================
+    function startChefStage(stageIdx, isSpeedrun = false) {
+      AudioEngine.ensure();
+      state.screen = 'playing';
+      state.mode = 'chef';
+      state.paused = false;
+      state.stageIndex = clamp(stageIdx, 0, STAGES.length - 1);
+      if (isSpeedrun && stageIdx === 0) {
+        state.speedrun = true;
+        state.speedrunStartMs = performance.now();
+      } else if (!isSpeedrun) {
+        state.speedrun = false;
+      }
+
+      const stage = STAGES[state.stageIndex];
+      state.stageTime = 0;
+      state.whiffs = 0;
+      state.mincedCount = 0;
+      state.coinsEarned = 0;
+      state.smugness = 0;
+      state.showtimeTimer = 0;
+      state.activeShow = null;
+      state.inkBlots = [];
+      state.particles = [];
+      state.floatTexts = [];
+      state.slashEffects = [];
+
+      bakeKitchenBoard(stage.bgTint);
+      clearScars();
+      spawnGarnishes(30);
+
+      state.fishes = stage.fish.map((id, i) => createFishEntity(id, i, stage.fish.length));
+
+      state.camX = WORLD_W / 2;
+      state.camY = WORLD_H / 2;
+      state.targetCamX = WORLD_W / 2;
+      state.targetCamY = WORLD_H / 2;
+      state.cleaver.x = WORLD_W / 2;
+      state.cleaver.y = WORLD_H / 2;
+      state.cleaver.swinging = false;
+      state.cleaver.cooldown = 0;
+
+      document.getElementById('titleOverlay').classList.add('hidden');
+      document.getElementById('resultOverlay').classList.add('hidden');
+      document.getElementById('fishControls').classList.remove('visible');
+      document.getElementById('showtimeBanner').classList.remove('active');
+
+      AudioEngine.playTrack(stage.track || 'kitchen');
+      const leadSp = FISH_SPECIES[stage.fish[0]];
+      setMascot(
+        `第 ${stage.id} 關「${stage.name.zh}」— ${leadSp.name.zh}：${leadSp.bio.zh}`,
+        `Stage ${stage.id} "${stage.name.en}" — ${leadSp.name.en}: ${leadSp.bio.en}`
+      );
+      updateHUD();
+    }
+
+    function completeChefStage() {
+      const stage = STAGES[state.stageIndex];
+      const knife = getKnife();
+      const stageBonus = Math.round(stage.reward * knife.coinMult);
+      state.coinsEarned += stageBonus;
+      save.coins += stageBonus;
+
+      if (!save.clearedStages.includes(stage.id)) save.clearedStages.push(stage.id);
+      if (save.unlockedStage < Math.min(STAGES.length, stage.id + 1)) {
+        save.unlockedStage = Math.min(STAGES.length, stage.id + 1);
+      }
+
+      // Speedrun flow: stages 1 -> 5 consecutively
+      if (state.speedrun && stage.id < 5) {
+        persistSave();
+        AudioEngine.SFX.coin();
+        showToast(lang === 'zh' ? `⚡ 第 ${stage.id} 關完成！火速進入下一關！` : `⚡ Stage ${stage.id} Clear! Next!`);
+        startChefStage(state.stageIndex + 1, true);
+        return;
+      }
+
+      let speedrunTotalMs = null;
+      if (state.speedrun && stage.id === 5) {
+        speedrunTotalMs = performance.now() - state.speedrunStartMs;
+        if (!save.bestSpeedrunMs || speedrunTotalMs < save.bestSpeedrunMs) {
+          save.bestSpeedrunMs = speedrunTotalMs;
+        }
+        state.speedrun = false;
+      }
+
+      persistSave();
+      applyI18n();
+      state.screen = 'result';
+      AudioEngine.SFX.victory();
+
+      document.getElementById('resBadge').textContent = speedrunTotalMs ? '⚡ 5-STAGE SPEEDRUN!' : `🎉 STAGE ${stage.id} CLEAR!`;
+      document.getElementById('resTitle').textContent = speedrunTotalMs ? t('speedrunDone') : t('stageClear');
+      document.getElementById('resSub').textContent = speedrunTotalMs
+        ? (lang === 'zh' ? `前 5 關連闖總耗時 ${formatTime(speedrunTotalMs)}！太神啦主廚！` : `5-Stage Speedrun finished in ${formatTime(speedrunTotalMs)}!`)
+        : (lang === 'zh' ? `「${stage.name.zh}」通關！你總共剁碎了 ${state.mincedCount} 份配菜才抓到牠！` : `"${stage.name.en}" cleared! You minced ${state.mincedCount} veggies along the way!`);
+
+      document.getElementById('resStats').innerHTML = `
+        <div class="stat-tile"><div class="k">${lang === 'zh' ? '耗時' : 'Time'}</div><div class="v">${formatTime((speedrunTotalMs || state.stageTime * 1000))}</div></div>
+        <div class="stat-tile"><div class="k">${lang === 'zh' ? '揮空次數' : 'Whiffs'}</div><div class="v">${state.whiffs}</div></div>
+        <div class="stat-tile"><div class="k">${lang === 'zh' ? '配菜慘案' : 'Minced'}</div><div class="v">${state.mincedCount} 🧅</div></div>
+        <div class="stat-tile"><div class="k">${lang === 'zh' ? '金幣進帳' : 'Coins'}</div><div class="v">+${state.coinsEarned} 🪙</div></div>
+      `;
+
+      const hasNext = state.stageIndex + 1 < STAGES.length;
+      document.getElementById('resActions').innerHTML = `
+        ${hasNext ? `<button type="button" class="btn-gold btn-lg" id="resNext">${t('nextStage')}</button>` : ''}
+        <button type="button" class="btn-mint" id="resReplay">🔄 ${t('replay')}</button>
+        <button type="button" id="resShop">🗡️ ${t('knives')}</button>
+        <button type="button" id="resMenu">🏠 ${t('backMenu')}</button>
+      `;
+      if (hasNext) document.getElementById('resNext').onclick = () => startChefStage(state.stageIndex + 1);
+      document.getElementById('resReplay').onclick = () => startChefStage(state.stageIndex);
+      document.getElementById('resShop').onclick = () => openShopDialog();
+      document.getElementById('resMenu').onclick = () => showTitleScreen();
+      document.getElementById('resultOverlay').classList.remove('hidden');
+    }
+
+    function showTitleScreen() {
+      state.screen = 'title';
+      state.paused = false;
+      AudioEngine.stopBgm();
+      document.getElementById('titleOverlay').classList.remove('hidden');
+      document.getElementById('resultOverlay').classList.add('hidden');
+      document.getElementById('fishControls').classList.remove('visible');
+      document.getElementById('showtimeBanner').classList.remove('active');
+      applyI18n();
+    }
+
+    // =========================================================================
+    // 12. PARTICLES & FLOAT TEXTS
+    // =========================================================================
+    function spawnParticles(x, y, color, count = 8, speed = 160) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = speed * (0.35 + Math.random() * 0.75);
+        state.particles.push({
+          x, y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s - 40,
+          r: 2.5 + Math.random() * 4.5,
+          color,
+          life: 0.35 + Math.random() * 0.35,
+          maxLife: 0.65,
+        });
+      }
+    }
+
+    function addFloatText(x, y, text, color = '#fde047') {
+      state.floatTexts.push({ x, y, text, color, life: 1.15, maxLife: 1.15 });
+    }
+
+    // =========================================================================
+    // 13. MAIN SIMULATION UPDATE LOOP
+    // =========================================================================
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    function formatTime(ms) {
+      const totalSec = ms / 1000;
+      const mins = Math.floor(totalSec / 60);
+      const secs = (totalSec % 60).toFixed(1).padStart(4, '0');
+      return `${String(mins).padStart(2, '0')}:${secs}`;
+    }
+
+    function update(dt) {
+      state.time += dt;
+      if (state.screen !== 'playing' || state.paused) return;
+
+      if (state.hitstop > 0) {
+        state.hitstop -= dt;
+        return;
+      }
+
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 45);
+      state.stageTime += dt;
+
+      // Camera keyboard pan in Chef Mode
+      if (state.mode === 'chef') {
+        const panSpd = 680 * dt;
+        if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) state.targetCamX -= panSpd;
+        if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) state.targetCamX += panSpd;
+        if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) state.targetCamY -= panSpd;
+        if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) state.targetCamY += panSpd;
+
+        // Gentle edge scroll with mouse cursor
+        const edge = 75;
+        if (!state.draggingCam && state.mouseScreenX > 0) {
+          if (state.mouseScreenX < edge) state.targetCamX -= 420 * dt;
+          if (state.mouseScreenX > canvas.clientWidth - edge) state.targetCamX += 420 * dt;
+          if (state.mouseScreenY < edge) state.targetCamY -= 420 * dt;
+          if (state.mouseScreenY > canvas.clientHeight - edge) state.targetCamY += 420 * dt;
+        }
+      }
+
+      // Clamp & smooth camera
+      const halfViewW = (canvas.clientWidth / state.zoom) * 0.5;
+      const halfViewH = (canvas.clientHeight / state.zoom) * 0.5;
+      const minCamX = Math.min(WORLD_W / 2, halfViewW);
+      const maxCamX = Math.max(WORLD_W / 2, WORLD_W - halfViewW);
+      const minCamY = Math.min(WORLD_H / 2, halfViewH);
+      const maxCamY = Math.max(WORLD_H / 2, WORLD_H - halfViewH);
+      state.targetCamX = clamp(state.targetCamX, minCamX, maxCamX);
+      state.targetCamY = clamp(state.targetCamY, minCamY, maxCamY);
+      state.camX += (state.targetCamX - state.camX) * Math.min(1, dt * 8.5);
+      state.camY += (state.targetCamY - state.camY) * Math.min(1, dt * 8.5);
+
+      updateMouseWorld();
+
+      // Update Chef Cleaver
+      if (state.mode === 'chef') {
+        const cl = state.cleaver;
+        const knife = getKnife();
+        if (cl.cooldown > 0) cl.cooldown -= dt;
+        cl.x += (state.mouseWorldX - cl.x) * Math.min(1, dt * 26);
+        cl.y += (state.mouseWorldY - cl.y) * Math.min(1, dt * 26);
+
+        if (cl.swinging) {
+          cl.swingPhase += dt / 0.17;
+          if (cl.swingPhase < 0.45) {
+            cl.z = 92 + (cl.swingPhase / 0.45) * 44;
+            cl.angle = -0.35 - (cl.swingPhase / 0.45) * 0.42;
+          } else {
+            const p = (cl.swingPhase - 0.45) / 0.55;
+            cl.z = Math.max(0, 136 * (1 - p * 2.2));
+            cl.angle = -0.77 + p * 0.95;
+            if (!cl.hitResolved && cl.z <= 12) {
+              cl.hitResolved = true;
+              resolveCleaverImpact(cl.x, cl.y);
+            }
+          }
+          if (cl.swingPhase >= 1) {
+            cl.swinging = false;
+            cl.z = 92;
+            cl.angle = -0.35;
+            cl.cooldown = knife.cooldown;
+          }
+        } else {
+          cl.z = 92 + Math.sin(state.time * 4.2) * 5;
+        }
+
+        updateChefFishes(dt);
+      } else {
+        updateFishMode(dt);
+      }
+
+      // Update garnishes physics
+      for (const g of state.garnishes) {
+        if (g.z > 0 || g.vz !== 0 || Math.abs(g.vx) > 1 || Math.abs(g.vy) > 1) {
+          g.x += g.vx * dt;
+          g.y += g.vy * dt;
+          g.z += g.vz * dt;
+          g.vz -= 780 * dt;
+          g.rot += g.vrot * dt;
+          if (g.z <= 0) {
+            g.z = 0;
+            g.vz = Math.abs(g.vz) > 90 ? -g.vz * 0.35 : 0;
+            g.vx *= 0.72;
+            g.vy *= 0.72;
+            g.vrot *= 0.65;
+          }
+          g.x = clamp(g.x, BOARD.x + 32, BOARD.x + BOARD.w - 32);
+          g.y = clamp(g.y, BOARD.y + 32, BOARD.y + BOARD.h - 32);
+        }
+      }
+
+      // Update ink blots
+      for (let i = state.inkBlots.length - 1; i >= 0; i--) {
+        state.inkBlots[i].life -= dt;
+        if (state.inkBlots[i].life < 1.2) state.inkBlots[i].alpha = Math.max(0, state.inkBlots[i].life / 1.2);
+        if (state.inkBlots[i].life <= 0) state.inkBlots.splice(i, 1);
+      }
+
+      // Update particles & effects
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 380 * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.slashEffects.length - 1; i >= 0; i--) {
+        state.slashEffects[i].life -= dt;
+        if (state.slashEffects[i].life <= 0) state.slashEffects.splice(i, 1);
+      }
+      for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatTexts[i];
+        ft.y -= 42 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) state.floatTexts.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hudCoins').textContent = save.coins;
+      document.getElementById('hudGarnish').textContent = state.mincedCount;
+      if (state.mode === 'chef') {
+        const st = STAGES[state.stageIndex] || STAGES[0];
+        document.getElementById('hudStageIcon').textContent = state.speedrun ? '⚡' : '🔪';
+        document.getElementById('hudStageText').textContent = `Stage ${st.id}: ${st.name[lang]}`;
+        document.getElementById('hudTargetIcon').textContent = '🐟';
+        const alive = state.fishes.filter((f) => f.alive).length;
+        document.getElementById('hudTargetText').textContent = `${alive}/${state.fishes.length}`;
+        document.getElementById('hudTimerIcon').textContent = '⏱️';
+        const elapsedMs = state.speedrun ? (performance.now() - state.speedrunStartMs) : state.stageTime * 1000;
+        document.getElementById('hudTimer').textContent = formatTime(elapsedMs);
+      } else {
+        document.getElementById('hudStageIcon').textContent = '💢';
+        document.getElementById('hudStageText').textContent = lang === 'zh'
+          ? `怒氣主廚 Lv.${state.chefRage}`
+          : `Angry Chef Lv.${state.chefRage}`;
+        document.getElementById('hudTargetIcon').textContent = '🐟';
+        const hp = state.playerFish ? state.playerFish.hp : 0;
+        document.getElementById('hudTargetText').textContent = '❤️'.repeat(Math.max(0, hp)) || '💀';
+        document.getElementById('hudTimerIcon').textContent = '🏆';
+        document.getElementById('hudTimer').textContent = `${Math.round(state.fishScore)} pts`;
+      }
+      updateMeterUI();
+    }
+
+    function updateMeterUI() {
+      const title = document.getElementById('meterTitle');
+      const val = document.getElementById('meterVal');
+      const fill = document.getElementById('meterFill');
+      if (state.mode === 'chef') {
+        title.textContent = t('smugMeter');
+        const pct = Math.round(state.smugness);
+        val.textContent = `${pct}%`;
+        fill.style.width = `${pct}%`;
+        fill.className = 'meter-fill smug';
+      } else {
+        title.textContent = t('staminaMeter');
+        const pct = Math.round(state.playerFish ? state.playerFish.stamina : 100);
+        val.textContent = `${pct}%`;
+        fill.style.width = `${pct}%`;
+        fill.className = 'meter-fill stamina';
+      }
+    }
+
+    // =========================================================================
+    // 14. PAINTERLY CANVAS RENDERER
+    // =========================================================================
+    function render() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * devicePixelRatio) || canvas.height !== Math.round(h * devicePixelRatio)) {
+        canvas.width = Math.round(w * devicePixelRatio);
+        canvas.height = Math.round(h * devicePixelRatio);
+      }
+
+      // Compute responsive zoom so cutting board feels spacious yet readable on all screens
+      state.zoom = clamp(Math.min(w / 1280, h / 760), 0.62, 1.15);
+
+      ctx.save();
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+
+      // Camera transform + shake
+      const sx = state.shake ? (Math.random() - 0.5) * state.shake : 0;
+      const sy = state.shake ? (Math.random() - 0.5) * state.shake : 0;
+      ctx.translate(w / 2 + sx, h / 2 + sy);
+      ctx.scale(state.zoom, state.zoom);
+      ctx.translate(-state.camX, -state.camY);
+
+      // 1. Kitchen counter + wooden board + permanent knife scars & veggie juices
+      ctx.drawImage(woodCanvas, 0, 0);
+      ctx.drawImage(scarsCanvas, 0, 0);
+
+      // 2. Choppable Garnishes
+      for (const g of state.garnishes) drawGarnish(g);
+
+      // 3. Squid Ink Blots
+      for (const ink of state.inkBlots) {
+        ctx.save();
+        ctx.globalAlpha = ink.alpha * 0.88;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(ink.x, ink.y, ink.r, 0, Math.PI * 2);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2 + 0.3;
+          ctx.arc(ink.x + Math.cos(a) * ink.r * 0.72, ink.y + Math.sin(a) * ink.r * 0.72, ink.r * 0.38, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. Disco Showtime Spotlight Overlay on Board!
+      if (state.showtimeTimer > 0 || (state.mode === 'fish' && state.playerFish && state.playerFish.taunting)) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 6, 30, 0.34)';
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        const spotTargets = state.mode === 'chef'
+          ? state.fishes.filter((f) => f.alive && f.state === 'dancing')
+          : [state.playerFish];
+        for (const f of spotTargets) {
+          const hue = (state.time * 160 + f.x) % 360;
+          const grad = ctx.createRadialGradient(f.x, f.y - 10, 15, f.x, f.y - 10, 180);
+          grad.addColorStop(0, `hsla(${hue}, 100%, 72%, 0.45)`);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y - 10, 180, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 5. Fish Entities (or Player Fish + AI Chef in Fish Mode)
+      if (state.mode === 'chef') {
+        for (const f of state.fishes) drawFishEntity(f, state.cleaver.x, state.cleaver.y);
+      } else if (state.playerFish && state.aiChef) {
+        drawAiChefDangerZone(state.aiChef);
+        drawPlayerFish(state.playerFish, state.aiChef.x, state.aiChef.y);
+      }
+
+      // 6. Slash Arc Effects
+      for (const s of state.slashEffects) {
+        const p = s.life / s.maxLife;
+        ctx.save();
+        ctx.globalAlpha = p;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 5 * p;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * (1.2 - p * 0.3), -Math.PI * 0.75, Math.PI * 0.35);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. Particles
+      for (const p of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 8. Cleaver / Weapon (Chef or AI Chef)
+      if (state.mode === 'chef') {
+        drawCleaver(state.cleaver.x, state.cleaver.y, state.cleaver.z, state.cleaver.angle, getKnife(), true);
+      } else if (state.aiChef) {
+        const ang = state.aiChef.phase === 'telegraph' ? -0.78 : (state.aiChef.phase === 'slam' ? 0.16 : -0.35);
+        drawCleaver(state.aiChef.x, state.aiChef.y, state.aiChef.cleaverZ, ang, KNIVES[2], false);
+      }
+
+      // 9. Floating Combat Texts
+      for (const ft of state.floatTexts) {
+        ctx.save();
+        ctx.globalAlpha = clamp(ft.life / ft.maxLife, 0, 1);
+        ctx.font = '900 20px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#1c1008';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // 10. Screen-space Off-screen Fish Radar Arrows (Chef Mode)
+      if (state.mode === 'chef' && state.screen === 'playing') {
+        drawOffscreenIndicators(w, h);
+      }
+    }
+
+    function drawGarnish(g) {
+      ctx.save();
+      ctx.translate(g.x, g.y - g.z);
+      ctx.rotate(g.rot);
+      const r = g.size;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, g.z + r * 0.45, r * 0.8, r * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (g.kind === 'scallion') {
+        if (g.level === 0) {
+          ctx.fillStyle = '#16a34a';
+          roundRectPath(ctx, -r * 1.4, -r * 0.28, r * 2.8, r * 0.56, 4);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          roundRectPath(ctx, -r * 1.4, -r * 0.28, r * 0.75, r * 0.56, 4);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#16a34a';
+          ctx.fillStyle = '#dcfce7';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      } else if (g.kind === 'tomato') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.25, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        if (g.level === 0) {
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath(); ctx.arc(0, -r * 0.62, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (g.kind === 'chili') {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.15, r * 0.38, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (g.kind === 'lemon') {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.9, 0, Math.PI * (g.level === 0 ? 1.15 : 0.8));
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#fef9c3';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.85, r * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawFishEntity(f, lookX, lookY) {
+      // Draw Mirage Afterimages
+      for (const im of f.afterimages) {
+        ctx.save();
+        ctx.globalAlpha = im.alpha * 0.5;
+        drawFishBody(im.x, im.y, im.z, im.facing, f.sp, f.wigglePhase, 'swim', null, lookX, lookY, 0, false);
+        ctx.restore();
+      }
+
+      drawFishBody(
+        f.x, f.y, f.z, f.facing, f.sp, f.wigglePhase,
+        f.alive ? f.state : 'sliced',
+        f.costume, lookX, lookY, f.hurtFlash, f.frostTimer > 0
+      );
+
+      // HP Pips for multi-HP fish
+      if (f.alive && f.maxHp > 1) {
+        const bw = f.maxHp * 16;
+        for (let i = 0; i < f.maxHp; i++) {
+          ctx.fillStyle = i < f.hp ? '#fb7185' : 'rgba(0,0,0,0.45)';
+          ctx.strokeStyle = '#1c1008';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(f.x - bw / 2 + i * 16 + 8, f.y - f.z - f.sp.size - 14, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      // Speech Bubble Quip
+      if (f.alive && f.quipTimer > 0 && f.quip) {
+        drawSpeechBubble(f.x, f.y - f.z - f.sp.size - (f.state === 'dancing' ? 54 : 30), f.quip);
+      }
+    }
+
+    function drawPlayerFish(pf, chefX, chefY) {
+      ctx.save();
+      if (pf.invuln > 0 && Math.floor(state.time * 18) % 2 === 0) ctx.globalAlpha = 0.55;
+      const sp = FISH_SPECIES.mackerel;
+      drawFishBody(
+        pf.x, pf.y, pf.z, pf.facing, sp, pf.wiggle,
+        pf.taunting ? 'dancing' : 'swim',
+        pf.taunting ? 'hat' : null,
+        chefX, chefY, 0, false
+      );
+      ctx.restore();
+      if (pf.quipTimer > 0 && pf.quip) {
+        drawSpeechBubble(pf.x, pf.y - pf.z - 84, pf.quip);
+      }
+    }
+
+    function drawFishBody(x, y, z, facing, sp, wiggle, fState, costume, lookX, lookY, hurtFlash, frosted) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Ground contact shadow
+      const shadowScale = clamp(1 - z / 280, 0.45, 1);
+      ctx.fillStyle = 'rgba(28, 14, 6, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(0, 14, sp.size * 0.85 * shadowScale, sp.size * 0.34 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(0, -z);
+
+      const isDancing = fState === 'dancing';
+      const isDeadFake = fState === 'fakedead';
+      const isPuffed = fState === 'puffed';
+      const isSliced = fState === 'sliced';
+
+      if (isDancing) {
+        // Stand upright on tail fin and groove!
+        ctx.translate(0, -sp.size * 0.45);
+        ctx.rotate(-Math.PI * 0.5 + Math.sin(wiggle) * 0.24);
+        const s = 1 + Math.sin(wiggle * 2) * 0.08;
+        ctx.scale(s, 1 / s);
+      } else if (isDeadFake) {
+        ctx.scale(facing, -1);
+      } else {
+        ctx.scale(facing, 1);
+        ctx.rotate(Math.sin(wiggle) * 0.08);
+      }
+
+      if (isPuffed) ctx.scale(1.42, 1.42);
+
+      // Sliced in two halves comedy!
+      if (isSliced) {
+        drawFishHalf(sp, -14, -0.35);
+        drawFishHalf(sp, 14, 0.35);
+        ctx.restore();
+        return;
+      }
+
+      const len = sp.size * (sp.shape === 'ribbon' ? 1.42 : (sp.shape === 'slim' ? 1.18 : 1.0));
+      const h = sp.size * (sp.shape === 'puffer' || sp.shape === 'round' ? 0.68 : (sp.shape === 'ribbon' ? 0.34 : 0.52));
+
+      // Animated Tail Fin
+      const tailWag = Math.sin(wiggle * 1.4) * 14;
+      ctx.fillStyle = frosted ? '#7dd3fc' : sp.fin;
+      ctx.strokeStyle = '#1c1008';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-len * 0.72, 0);
+      ctx.quadraticCurveTo(-len * 1.15, -h * 0.85 + tailWag, -len * 1.25, -h * 0.55 + tailWag);
+      ctx.lineTo(-len * 0.96, tailWag * 0.3);
+      ctx.lineTo(-len * 1.25, h * 0.55 + tailWag);
+      ctx.quadraticCurveTo(-len * 1.15, h * 0.85 + tailWag, -len * 0.72, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Dorsal Fin
+      ctx.beginPath();
+      ctx.moveTo(-len * 0.35, -h * 0.75);
+      ctx.quadraticCurveTo(0, -h * 1.45, len * 0.32, -h * 0.72);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Painterly Main Fish Body
+      const grad = ctx.createLinearGradient(0, -h, 0, h);
+      grad.addColorStop(0, hurtFlash > 0 ? '#ffffff' : (frosted ? '#38bdf8' : sp.bodyA));
+      grad.addColorStop(0.55, hurtFlash > 0 ? '#fecdd3' : (frosted ? '#bae6fd' : sp.bodyB));
+      grad.addColorStop(1, '#fff7ed');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, len * 0.88, h, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tuna armored helmet plate
+      if (sp.armoredHead) {
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(len * 0.42, 0, h * 0.88, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Puffer spikes when puffed
+      if (isPuffed) {
+        ctx.fillStyle = '#fef08a';
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * len * 0.82, Math.sin(a) * h * 0.92);
+          ctx.lineTo(Math.cos(a) * len * 1.12, Math.sin(a) * h * 1.24);
+          ctx.lineTo(Math.cos(a + 0.18) * len * 0.82, Math.sin(a + 0.18) * h * 0.92);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      // Glossy highlight & scales shimmer
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(len * 0.05, -h * 0.38, len * 0.45, h * 0.22, -0.06, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+
+      // Pectoral side fin
+      ctx.fillStyle = sp.fin;
+      ctx.strokeStyle = '#1c1008';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(len * 0.06, h * 0.28, len * 0.24, h * 0.2, 0.4 + Math.sin(wiggle * 1.8) * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Expressive Anime Eye (tracks cleaver!)
+      const eyeX = len * 0.44;
+      const eyeY = -h * 0.16;
+      if (isDeadFake) {
+        ctx.strokeStyle = '#1c1008';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(eyeX - 6, eyeY - 6); ctx.lineTo(eyeX + 6, eyeY + 6);
+        ctx.moveTo(eyeX + 6, eyeY - 6); ctx.lineTo(eyeX - 6, eyeY + 6);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#1c1008';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(eyeX, eyeY, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        const lookAng = Math.atan2(lookY - y, (lookX - x) * facing);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(eyeX + Math.cos(lookAng) * 3.5, eyeY + Math.sin(lookAng) * 3.5, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(eyeX + 2, eyeY - 2, 1.8, 0, Math.PI * 2); ctx.fill();
+
+        // Smug eyebrow
+        ctx.strokeStyle = '#1c1008';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(eyeX - 9, eyeY - 12);
+        ctx.lineTo(eyeX + 9, eyeY - (isDancing ? 15 : 8));
+        ctx.stroke();
+      }
+
+      // Cheeky Mouth
+      ctx.strokeStyle = '#1c1008';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(len * 0.68, h * 0.14, 7, 0.2, Math.PI * 0.85);
+      ctx.stroke();
+
+      // Costumes during Showtime / Boss Crown!
+      if (sp.crown || costume === 'crown') {
+        ctx.save();
+        ctx.translate(len * 0.35, -h * 0.98);
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-14, 6); ctx.lineTo(-16, -12); ctx.lineTo(-6, -3);
+        ctx.lineTo(0, -16); ctx.lineTo(6, -3); ctx.lineTo(16, -12); ctx.lineTo(14, 6);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      if (costume === 'hat') {
+        ctx.save();
+        ctx.translate(len * 0.56, -h * 0.82);
+        ctx.rotate(0.25);
+        ctx.fillStyle = '#1e1b4b';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-18, -2, 36, 7);
+        ctx.fillRect(-12, -26, 24, 24);
+        ctx.fillStyle = '#ec4899';
+        ctx.fillRect(-12, -8, 24, 6);
+        ctx.restore();
+      } else if (costume === 'shades') {
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.fillRect(eyeX - 11, eyeY - 7, 22, 13);
+        ctx.strokeRect(eyeX - 11, eyeY - 7, 22, 13);
+        ctx.restore();
+      } else if (costume === 'skirt') {
+        ctx.save();
+        ctx.fillStyle = '#f472b6';
+        ctx.strokeStyle = '#9d174d';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.2, -h * 0.9);
+        ctx.lineTo(-len * 0.58, -h * 1.35);
+        ctx.lineTo(-len * 0.58, h * 1.35);
+        ctx.lineTo(-len * 0.2, h * 0.9);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawFishHalf(sp, offsetX, rot) {
+      ctx.save();
+      ctx.translate(offsetX, 0);
+      ctx.rotate(rot);
+      ctx.fillStyle = sp.bodyA;
+      ctx.strokeStyle = '#1c1008';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sp.size * 0.48, sp.size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.ellipse(-offsetX * 0.35, 0, sp.size * 0.14, sp.size * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSpeechBubble(x, y, text) {
+      ctx.save();
+      ctx.font = '800 14px "Noto Sans TC", sans-serif';
+      const padX = 12;
+      const tw = ctx.measureText(text).width + padX * 2;
+      const th = 30;
+      const bx = x - tw / 2;
+      const by = y - th;
+
+      roundRectPath(ctx, bx, by, tw, th, 12);
+      ctx.fillStyle = 'rgba(255, 251, 235, 0.96)';
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1c1008';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, by + th / 2 + 1);
+      ctx.restore();
+    }
+
+    function drawAiChefDangerZone(chef) {
+      if (chef.phase !== 'telegraph' && chef.phase !== 'slam') return;
+      ctx.save();
+      const pulse = 0.5 + 0.5 * Math.sin(state.time * 32);
+      ctx.fillStyle = `rgba(244, 63, 94, ${0.18 + pulse * 0.22})`;
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(chef.targetX, chef.targetY, 82, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCleaver(x, y, z, angle, knife, showReticle) {
+      ctx.save();
+
+      // Strike reticle + blade shadow directly on board!
+      if (showReticle) {
+        ctx.strokeStyle = 'rgba(255, 251, 235, 0.42)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(x, y, knife.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = 'rgba(24, 12, 5, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(x + 6, y + 6, knife.radius * 0.72, 16, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Actual 2.5D floating blade
+      ctx.translate(x, y - z);
+      ctx.rotate(angle);
+
+      if (knife.style === 'tuna') {
+        // Comedic Giant Frozen Tuna weapon!
+        ctx.fillStyle = '#3b82f6';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(18, -14, 68, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath(); ctx.ellipse(18, -22, 42, 8, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Wooden / Styled Handle
+        ctx.fillStyle = knife.accent;
+        ctx.strokeStyle = '#1c1008';
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, 42, -32, 54, 18, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Blade Body
+        const bw = knife.style === 'slim' || knife.style === 'katana' ? 116 : (knife.style === 'heavy' || knife.style === 'spatula' ? 98 : 90);
+        const bh = knife.style === 'slim' || knife.style === 'katana' ? 22 : (knife.style === 'heavy' || knife.style === 'spatula' ? 54 : 44);
+        const bGrad = ctx.createLinearGradient(-46, -bh, -46, 8);
+        bGrad.addColorStop(0, knife.color);
+        bGrad.addColorStop(0.75, '#f8fafc');
+        bGrad.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = bGrad;
+        roundRectPath(ctx, 46 - bw, -bh, bw, bh, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Razor edge gleam
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(50 - bw, -5, bw - 8, 4);
+
+        // Cleaver hanging hole
+        if (knife.style === 'cleaver' || knife.style === 'heavy' || knife.style === 'gold') {
+          ctx.fillStyle = '#1c1008';
+          ctx.beginPath(); ctx.arc(62 - bw, -bh + 12, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Starfish emblem on gold/god cleavers
+        if (knife.style === 'gold' || knife.style === 'god') {
+          ctx.fillStyle = '#f59e0b';
+          drawStarPath(ctx, 0, -bh * 0.5, 5, 11, 5);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawOffscreenIndicators(w, h) {
+      for (const f of state.fishes) {
+        if (!f.alive) continue;
+        const sx = (f.x - state.camX) * state.zoom + w / 2;
+        const sy = (f.y - state.camY) * state.zoom + h / 2;
+        if (sx >= 24 && sx <= w - 24 && sy >= 60 && sy <= h - 24) continue;
+
+        const ang = Math.atan2(sy - h / 2, sx - w / 2);
+        const ix = clamp(sx, 48, w - 48);
+        const iy = clamp(sy, 84, h - 72);
+
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.94)';
+        ctx.strokeStyle = '#1c1008';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.rotate(ang);
+        ctx.fillStyle = '#1c1008';
+        ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(4, -7); ctx.lineTo(4, 7); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 15. INPUT HANDLING (Mouse, Keyboard, Touch)
+    // =========================================================================
+    function updateMouseWorld() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      state.mouseWorldX = (state.mouseScreenX - w / 2) / state.zoom + state.camX;
+      state.mouseWorldY = (state.mouseScreenY - h / 2) / state.zoom + state.camY;
+    }
+
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    canvas.addEventListener('pointerdown', (e) => {
+      AudioEngine.ensure();
+      const rect = canvas.getBoundingClientRect();
+      state.mouseScreenX = e.clientX - rect.left;
+      state.mouseScreenY = e.clientY - rect.top;
+      updateMouseWorld();
+
+      if (state.screen !== 'playing' || state.paused) return;
+
+      if (state.mode === 'fish') {
+        if (e.button === 2) triggerFishTaunt();
+        else triggerFishDash();
+        return;
+      }
+
+      if (e.button === 2) {
+        state.draggingCam = true;
+        state.dragMoved = false;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.dragCamStartX = state.targetCamX;
+        state.dragCamStartY = state.targetCamY;
+      } else if (e.pointerType === 'touch') {
+        state.draggingCam = true;
+        state.dragMoved = false;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.dragCamStartX = state.targetCamX;
+        state.dragCamStartY = state.targetCamY;
+      } else {
+        triggerChefChop();
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      state.mouseScreenX = e.clientX - rect.left;
+      state.mouseScreenY = e.clientY - rect.top;
+
+      if (state.draggingCam && state.mode === 'chef') {
+        const dx = e.clientX - state.dragStartX;
+        const dy = e.clientY - state.dragStartY;
+        if (Math.hypot(dx, dy) > 8) state.dragMoved = true;
+        state.targetCamX = state.dragCamStartX - dx / state.zoom;
+        state.targetCamY = state.dragCamStartY - dy / state.zoom;
+      }
+      updateMouseWorld();
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (state.draggingCam) {
+        const wasTap = e.pointerType === 'touch' && !state.dragMoved;
+        state.draggingCam = false;
+        if (wasTap && state.mode === 'chef') triggerChefChop();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (document.querySelector('dialog[open]')) return;
+      state.keys.add(e.code);
+
+      if (state.screen !== 'playing') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.mode === 'chef') triggerChefChop();
+        else triggerFishDash();
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        if (state.mode === 'fish') triggerFishDash();
+      } else if (e.code === 'KeyE' || e.code === 'KeyQ') {
+        if (state.mode === 'fish') triggerFishTaunt();
+      } else if (e.code === 'KeyF') {
+        focusNearestFish();
+      } else if (e.code === 'KeyR') {
+        if (state.mode === 'chef') startChefStage(state.stageIndex, state.speedrun);
+        else startFishMode();
+      } else if (e.code === 'KeyP') {
+        state.paused = !state.paused;
+        showToast(state.paused ? '⏸️ 已暫停 (按 P 繼續)' : '▶️ 繼續切魚！');
+      }
+    });
+
+    window.addEventListener('keyup', (e) => state.keys.delete(e.code));
+
+    function focusNearestFish() {
+      if (state.mode !== 'chef') return;
+      const alive = state.fishes.find((f) => f.alive);
+      if (alive) {
+        state.targetCamX = alive.x;
+        state.targetCamY = alive.y;
+        addFloatText(alive.x, alive.y - 48, '🎯 FOUND!', '#fde047');
+      }
+    }
+
+    // =========================================================================
+    // 16. DIALOGS: STAGES, KNIFE SHOP, COLLECTION & JUKEBOX
+    // =========================================================================
+    function openStagesDialog() {
+      const grid = document.getElementById('stageGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < STAGES.length; i++) {
+        const st = STAGES[i];
+        const unlocked = st.id <= save.unlockedStage;
+        const cleared = save.clearedStages.includes(st.id);
+        const card = document.createElement('div');
+        card.className = `item-card ${cleared ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}`;
+        const fishNames = st.fish.map((fid) => FISH_SPECIES[fid].name[lang]).join(' + ');
+        card.innerHTML = `
+          <div class="item-top">
+            <span>Stage ${st.id}</span>
+            <span class="tag ${cleared ? 'mint' : ''}">${cleared ? t('cleared') : (unlocked ? `+${st.reward}🪙` : t('locked'))}</span>
+          </div>
+          <div style="font-weight:800; color:#fef3c7;">${st.name[lang]}</div>
+          <div class="item-desc">🐟 ${fishNames}</div>
+          <button type="button" class="${unlocked ? 'btn-gold' : ''}" ${unlocked ? '' : 'disabled'}>${unlocked ? t('play') : '🔒'}</button>
+        `;
+        if (unlocked) {
+          card.querySelector('button').onclick = () => {
+            document.getElementById('dlgStages').close();
+            startChefStage(i, false);
+          };
+        }
+        grid.appendChild(card);
+      }
+      document.getElementById('dlgStages').showModal();
+    }
+
+    function openShopDialog() {
+      document.getElementById('shopCoins').textContent = save.coins;
+      const grid = document.getElementById('knifeGrid');
+      grid.innerHTML = '';
+      for (const k of KNIVES) {
+        const owned = save.ownedKnives.includes(k.id);
+        const equipped = save.equippedKnife === k.id;
+        const card = document.createElement('div');
+        card.className = `item-card ${equipped ? 'equipped' : ''}`;
+        card.innerHTML = `
+          <div class="item-top">
+            <span style="color:${k.color};">${k.name[lang]}</span>
+            <span class="tag ${equipped ? 'mint' : ''}">${equipped ? t('equipped') : (owned ? '✔' : `${k.price}🪙`)}</span>
+          </div>
+          <div class="item-desc">${k.desc[lang]}</div>
+          <div style="font-size:11px; color:#fde68a;">📏 範圍 ${k.radius} • ⚡ 冷卻 ${k.cooldown}s • 🪙 ×${k.coinMult}</div>
+          <button type="button" class="${equipped ? 'btn-mint' : (owned ? '' : 'btn-gold')}">
+            ${equipped ? t('equipped') : (owned ? t('equip') : `${t('buy')} (${k.price}🪙)`)}
+          </button>
+        `;
+        card.querySelector('button').onclick = () => {
+          if (owned) {
+            save.equippedKnife = k.id;
+            persistSave();
+            AudioEngine.SFX.coin();
+            openShopDialog();
+          } else if (save.coins >= k.price) {
+            save.coins -= k.price;
+            save.ownedKnives.push(k.id);
+            save.equippedKnife = k.id;
+            persistSave();
+            AudioEngine.SFX.victory();
+            showToast(lang === 'zh' ? `🗡️ 已解鎖並裝備：${k.name.zh}！` : `🗡️ Unlocked: ${k.name.en}!`);
+            openShopDialog();
+            updateHUD();
+          } else {
+            showToast(lang === 'zh' ? '🪙 星光金幣還不夠喔！多切幾條魚吧～' : '🪙 Not enough coins yet!');
+          }
+        };
+        grid.appendChild(card);
+      }
+      document.getElementById('dlgShop').showModal();
+    }
+
+    function openCollectionDialog() {
+      // Jukebox
+      const juke = document.getElementById('jukeboxRow');
+      const trackMeta = [
+        { id: 'kitchen', label: { zh: '🍲 居酒屋砧板進行曲', en: '🍲 Izakaya Kitchen' } },
+        { id: 'chase', label: { zh: '🔪 狂奔追魚圓舞曲', en: '🔪 Fever Chase' } },
+        { id: 'disco', label: { zh: '🕺 雙魚尬舞電音 EDM', en: '🕺 Fish Disco EDM' } },
+        { id: 'boss', label: { zh: '👑 星光魚王大決戰', en: '👑 Boss Showdown' } },
+      ];
+      juke.innerHTML = '';
+      for (const tm of trackMeta) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = AudioEngine.getTrack() === tm.id ? 'btn-violet' : '';
+        b.textContent = `▶ ${tm.label[lang]}`;
+        b.onclick = () => {
+          save.muted = false;
+          AudioEngine.ensure();
+          AudioEngine.playTrack(tm.id);
+          document.getElementById('btnAudio').textContent = '🔊';
+          openCollectionDialog();
+        };
+        juke.appendChild(b);
+      }
+
+      // Dance Shows
+      const showGrid = document.getElementById('showGrid');
+      showGrid.innerHTML = '';
+      for (const sh of DANCE_SHOWS) {
+        const found = save.discoveredShows.includes(sh.id);
+        const card = document.createElement('div');
+        card.className = `item-card ${found ? 'equipped' : 'locked'}`;
+        card.innerHTML = `
+          <div class="item-top">
+            <span>${found ? sh.title[lang] : '？？？'}</span>
+            <span class="tag violet">${found ? '★ 已收藏' : '未發現'}</span>
+          </div>
+          <div class="item-desc">${found ? sh.desc[lang] : (lang === 'zh' ? '在關卡中多揮空幾次，讓魚囂張值集滿就會觸發演出！' : 'Whiff near fish to fill Smugness and trigger this show!')}</div>
+          ${found ? `<button type="button" class="btn-violet">🕺 ${lang === 'zh' ? '播放演出音樂' : 'Play Show Track'}</button>` : ''}
+        `;
+        if (found) {
+          card.querySelector('button').onclick = () => {
+            AudioEngine.ensure();
+            AudioEngine.playTrack(sh.track || 'disco');
+            AudioEngine.SFX.showtime();
+            showToast(`🕺 ${sh.title[lang]}!`);
+          };
+        }
+        showGrid.appendChild(card);
+      }
+
+      // Fish Encyclopedia
+      const dex = document.getElementById('fishDexGrid');
+      dex.innerHTML = '';
+      for (const sp of Object.values(FISH_SPECIES)) {
+        const caught = save.discoveredFish.includes(sp.id);
+        const card = document.createElement('div');
+        card.className = `item-card ${caught ? 'equipped' : ''}`;
+        card.innerHTML = `
+          <div class="item-top">
+            <span style="color:${sp.bodyA};">🐟 ${sp.name[lang]}</span>
+            <span class="tag ${caught ? 'mint' : ''}">${caught ? '✔ 已捕獲' : `HP ${sp.hp}`}</span>
+          </div>
+          <div class="item-desc">${sp.bio[lang]}</div>
+        `;
+        dex.appendChild(card);
+      }
+      document.getElementById('dlgCollection').showModal();
+    }
+
+    // =========================================================================
+    // 17. WIRE UP BUTTONS & START LOOP
+    // =========================================================================
+    document.getElementById('btnPlayChef').onclick = () => startChefStage(Math.min(save.unlockedStage - 1, STAGES.length - 1), false);
+    document.getElementById('btnPlaySpeedrun').onclick = () => startChefStage(0, true);
+    document.getElementById('btnPlayFish').onclick = () => startFishMode();
+    document.getElementById('btnHome').onclick = () => showTitleScreen();
+    document.getElementById('btnFindFish').onclick = () => focusNearestFish();
+    document.getElementById('btnRetry').onclick = () => {
+      if (state.screen !== 'playing') return;
+      if (state.mode === 'chef') startChefStage(state.stageIndex, state.speedrun);
+      else startFishMode();
+    };
+    document.getElementById('btnStages').onclick = openStagesDialog;
+    document.getElementById('btnTitleStages').onclick = openStagesDialog;
+    document.getElementById('btnShop').onclick = openShopDialog;
+    document.getElementById('btnTitleShop').onclick = openShopDialog;
+    document.getElementById('btnCollection').onclick = openCollectionDialog;
+    document.getElementById('btnTitleCollection').onclick = openCollectionDialog;
+    document.getElementById('btnHelp').onclick = () => document.getElementById('dlgHelp').showModal();
+    document.getElementById('btnTitleHelp').onclick = () => document.getElementById('dlgHelp').showModal();
+    document.getElementById('btnFishDash').onclick = triggerFishDash;
+    document.getElementById('btnFishTaunt').onclick = triggerFishTaunt;
+
+    document.getElementById('btnUnlockAllStages').onclick = () => {
+      save.unlockedStage = STAGES.length;
+      persistSave();
+      openStagesDialog();
+      showToast(lang === 'zh' ? '🔓 已解鎖全部 12 個關卡！' : '🔓 All 12 stages unlocked!');
+    };
+
+    document.getElementById('btnAudio').onclick = () => {
+      save.muted = !save.muted;
+      persistSave();
+      document.getElementById('btnAudio').textContent = save.muted ? '🔇' : '🔊';
+      if (save.muted) AudioEngine.stopBgm();
+      else if (state.screen === 'playing') {
+        AudioEngine.ensure();
+        AudioEngine.playTrack(state.mode === 'fish' ? 'chase' : STAGES[state.stageIndex].track);
+      }
+    };
+
+    document.getElementById('btnLang').onclick = () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      applyI18n();
+      updateHUD();
+    };
+
+    // Init
+    bakeKitchenBoard('#d4a373');
+    spawnGarnishes(26);
+    document.getElementById('btnAudio').textContent = save.muted ? '🔇' : '🔊';
+    applyI18n();
+
+    let lastTs = performance.now();
+    function frame(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

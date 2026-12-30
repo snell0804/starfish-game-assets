@@ -2,11 +2,21 @@
 
 這個公開 GitHub 儲存庫是 **星光街機引擎 (Starfish Arcade Studio)** 與其他跨平台遊戲引擎（HTML5 Canvas、Phaser、PixiJS、Unity、Godot、Construct 等）共用的 **AI 像素美術素材中心**。
 
+## 內建原創可玩遊戲 / Built-in Playable Games
+
+- **🔪 《剁爆那條魚！星光海產店》(Slice That Catch! — Starfish Kitchen)**
+  - 線上直接開玩（GitHub Pages）：`https://snell0804.github.io/starfish-game-assets/slice-that-starfish.html`
+  - 單檔原創 HTML5 遊戲：[`slice-that-starfish.html`](./slice-that-starfish.html)
+  - 玩法拆解與設計文件（GDD）：[`docs/slice-that-fish-inspired-gdd.md`](./docs/slice-that-fish-inspired-gdd.md)
+  - 特色：12 關卡、10 種會閃避／裝死／回馬槍／噴墨汁／立正戴禮帽尬舞的魔性海鮮、可剁碎成泥的蔥蒜番茄配菜、12 把解鎖刀具、前 5 關速通計時、**我當廚師 vs 我當那條魚** 雙模式、中英雙語與內建 Web Audio 電音合成器。
+
 ## 目錄結構 / Repository Layout
 
 ```text
 assets-manifest.json                 # 全平台共用版本化素材清單 (CORS Friendly)
 index.html                           # 免後端單檔 AI 素材生成與發布工具 (可開 GitHub Pages)
+slice-that-starfish.html             # 原創 HTML5 動作喜劇小遊戲《剁爆那條魚！星光海產店》
+docs/slice-that-fish-inspired-gdd.md # 遊戲玩法拆解與原創設計文件 (GDD)
 assets/
   reference/
     starfish-style-ref.png           # 海星國小 16-bit HD 風格參考基準圖
