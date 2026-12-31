@@ -1,0 +1,2468 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>星海繪卷：黃昏與星光之章 — 香草社手繪風 2.5D 橫向卷軸動作 RPG</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23231826' stroke='%23e5c16c' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' fill='%23f6d87a'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #120d16;
+    --velvet: #1b1320;
+    --velvet-2: #281c2e;
+    --parchment: #f4ead2;
+    --parchment-dim: #d8c8a4;
+    --gold: #e5c16c;
+    --gold-hi: #fff0b8;
+    --gold-deep: #9c7432;
+    --emerald: #2e8b57;
+    --crimson: #b83344;
+    --amber: #e68a3c;
+    --indigo: #4f64a8;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 18%, #2d1f35 0%, #130d18 68%, #09060c 100%);
+    color: var(--parchment);
+    font-family: 'Noto Serif TC', 'Georgia', serif;
+  }
+
+  .shell {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px 12px; gap: 6px;
+  }
+
+  /* Ornate Storybook Top Bar */
+  .topbar {
+    width: min(1220px, 100%);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 6px 14px;
+    background: linear-gradient(180deg, rgba(44,31,52,0.92), rgba(24,16,30,0.95));
+    border: 1.5px solid var(--gold-deep);
+    box-shadow: inset 0 1px 0 rgba(255,240,184,0.28), 0 6px 20px rgba(0,0,0,0.55);
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .crest {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 35% 30%, #fff0b8, #c8943a 65%, #5b3b12 100%);
+    border: 1.5px solid #fff3c4;
+    display: grid; place-items: center; color: #24140a; font-weight: 900; font-size: 16px;
+    box-shadow: 0 0 12px rgba(229,193,108,0.45);
+  }
+  .brand-title {
+    font-size: 15px; font-weight: 900; letter-spacing: 0.06em; color: var(--gold-hi);
+    text-shadow: 0 2px 6px rgba(0,0,0,0.8); white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 11px; color: var(--parchment-dim); letter-spacing: 0.04em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  @media (max-width: 1050px) { .brand-sub { display: none; } }
+
+  .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .btn-vw {
+    background: linear-gradient(180deg, #3c2a47, #24182b);
+    color: var(--parchment);
+    border: 1px solid var(--gold-deep);
+    border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 700;
+    font-family: inherit; cursor: pointer; white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255,240,184,0.22);
+    transition: filter 0.14s, transform 0.08s, border-color 0.14s;
+  }
+  .btn-vw:hover { filter: brightness(1.16); border-color: var(--gold); }
+  .btn-vw:active { transform: translateY(1px); }
+  .btn-vw.gold {
+    background: linear-gradient(180deg, #f3d482, #b88432);
+    color: #1e1209; border-color: #fff2c2;
+  }
+  .btn-vw.active { border-color: var(--gold-hi); box-shadow: 0 0 10px rgba(229,193,108,0.38); }
+
+  /* Storybook Stage Frame (Fits 1280x712 cleanly without vertical overflow!) */
+  .stage-frame {
+    position: relative;
+    width: min(1220px, 100%, calc((100vh - 118px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    background: #100a14;
+    border-radius: 12px;
+    border: 2px solid var(--gold);
+    box-shadow:
+      0 0 0 4px rgba(32,20,38,0.9),
+      0 0 0 5.5px rgba(156,116,50,0.65),
+      0 18px 48px rgba(0,0,0,0.78);
+    overflow: hidden;
+  }
+  #gameCanvas {
+    width: 100%; height: 100%; display: block;
+    background: #0e0912;
+    outline: none;
+  }
+
+  /* Subtle painterly parchment vignette frame corners */
+  .frame-corner {
+    position: absolute; width: 26px; height: 26px; pointer-events: none; z-index: 4;
+    border-color: rgba(255,240,184,0.75); border-style: solid;
+  }
+  .fc-tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+  .fc-tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+  .fc-bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+  .fc-br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+  /* Controls Hint Footer */
+  .controls-bar {
+    width: min(1220px, 100%);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 5px 14px; font-size: 11.5px; color: var(--parchment-dim);
+    background: rgba(22, 15, 27, 0.85);
+    border: 1px solid rgba(156,116,50,0.45);
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .controls-bar kbd {
+    display: inline-block; padding: 1px 6px; margin: 0 2px;
+    background: #2f2138; border: 1px solid var(--gold-deep);
+    border-radius: 4px; color: var(--gold-hi); font-family: monospace; font-size: 11px; font-weight: 700;
+  }
+
+  /* Touch Overlay */
+  .touch-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 8; display: none;
+  }
+  .touch-layer.show { display: block; }
+  .touch-pad {
+    position: absolute; left: 16px; bottom: 16px; width: 138px; height: 138px;
+    pointer-events: auto;
+  }
+  .t-btn {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(34,22,42,0.72); border: 1.5px solid rgba(229,193,108,0.75);
+    color: var(--gold-hi); font-weight: 900; font-size: 14px;
+    display: grid; place-items: center; cursor: pointer; touch-action: none;
+  }
+  .t-btn.pressed { background: rgba(229,193,108,0.85); color: #1b1120; transform: scale(0.94); }
+  .touch-acts {
+    position: absolute; right: 16px; bottom: 14px; width: 224px; height: 138px;
+    pointer-events: auto;
+  }
+  .t-act {
+    position: absolute; width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(34,22,42,0.78); border: 1.5px solid var(--gold);
+    color: var(--gold-hi); font-weight: 900; font-size: 12px;
+    display: grid; place-items: center; cursor: pointer; touch-action: none;
+  }
+  .t-act.pressed { background: var(--gold); color: #1b1120; transform: scale(0.93); }
+
+  /* Parchment Modal (Asset Hub & Move List & Feast Gallery) */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(8, 5, 12, 0.78); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    width: min(880px, 96vw); max-height: 86vh; overflow-y: auto;
+    background: linear-gradient(180deg, #271b2e, #18101e);
+    border: 2px solid var(--gold);
+    border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(229,193,108,0.3); padding-bottom: 8px;
+  }
+  .modal-hdr h2 { margin: 0; font-size: 17px; color: var(--gold-hi); }
+  .asset-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px;
+  }
+  .asset-card {
+    background: rgba(16, 11, 22, 0.85); border: 1px solid rgba(156,116,50,0.5);
+    border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .asset-thumb {
+    height: 104px; border-radius: 7px; overflow: hidden;
+    background: repeating-conic-gradient(#261c2e 0% 25%, #1a1220 0% 50%) 50%/14px 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .asset-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .asset-name { font-size: 12px; font-weight: 700; color: var(--gold-hi); }
+  .asset-meta { font-size: 10.5px; color: var(--parchment-dim); }
+  .move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 680px) { .move-grid { grid-template-columns: 1fr; } }
+  .move-box {
+    background: rgba(16, 11, 22, 0.82); border: 1px solid rgba(156,116,50,0.45);
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.65;
+  }
+  .move-box h3 { margin: 0 0 6px; font-size: 14px; color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="crest">✦</div>
+      <div style="min-width:0;">
+        <div class="brand-title">星海繪卷：黃昏與星光之章</div>
+        <div class="brand-sub">香草社（Vanillaware）油畫水彩厚塗 × 五層視差 × 雙主角即時切換 × 傳說「香草飯」2.5D 動作卷軸 RPG</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select class="btn-vw" id="chapterJump" title="切換繪本章節或直戰 Boss" style="background:#2a1c34;color:#f5ebd6;">
+        <option value="">📖 切換章節</option>
+        <option value="0">第一章：黃昏海星校門</option>
+        <option value="1">第二章：奧丁精靈古森</option>
+        <option value="2">第三章：暮光鐘樓迴廊</option>
+        <option value="boss">🔥 直戰：鐘樓古龍 Boss</option>
+      </select>
+      <button class="btn-vw gold" id="btnFeastQuick" title="立即開啟星光繪本食堂享用香草飯">🍽️ 香草飯</button>
+      <button class="btn-vw" id="btnAssets">🎨 美術素材庫 (<span id="assetLoadedCnt">0</span>)</button>
+      <button class="btn-vw" id="btnHelp">📜 奧義出招表</button>
+      <button class="btn-vw active" id="btnAudio">🎵 音樂開</button>
+      <button class="btn-vw" id="btnTouch">📱 觸控</button>
+      <button class="btn-vw" id="btnFull">⛶ 全螢幕</button>
+    </div>
+  </header>
+
+  <div class="stage-frame" id="stageFrame">
+    <canvas id="gameCanvas" width="1280" height="720" tabindex="0"></canvas>
+    <div class="frame-corner fc-tl"></div>
+    <div class="frame-corner fc-tr"></div>
+    <div class="frame-corner fc-bl"></div>
+    <div class="frame-corner fc-br"></div>
+
+    <!-- Mobile / Tablet Touch Controls -->
+    <div class="touch-layer" id="touchLayer">
+      <div class="touch-pad">
+        <button class="t-btn" style="left:47px;top:0" data-act="up">▲</button>
+        <button class="t-btn" style="left:47px;bottom:0" data-act="down">▼</button>
+        <button class="t-btn" style="left:0;top:47px" data-act="left">◀</button>
+        <button class="t-btn" style="right:0;top:47px" data-act="right">▶</button>
+      </div>
+      <div class="touch-acts">
+        <button class="t-act" style="right:68px;bottom:8px" data-act="light">連斬</button>
+        <button class="t-act" style="right:6px;bottom:34px" data-act="heavy">重擊</button>
+        <button class="t-act" style="right:132px;bottom:14px" data-act="jump">跳躍</button>
+        <button class="t-act" style="right:126px;top:6px" data-act="dash">閃避</button>
+        <button class="t-act" style="right:64px;top:2px" data-act="special">星技</button>
+        <button class="t-act" style="right:2px;top:22px;border-color:#fff0b8" data-act="swap">換人</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="controls-bar">
+    <div>
+      移動 <kbd>WASD</kbd>/<kbd>↑↓←→</kbd> ·
+      輕連段 <kbd>J</kbd> ·
+      重擊破防 <kbd>K</kbd> ·
+      跳躍 <kbd>Space</kbd> ·
+      閃避無敵 <kbd>L</kbd>/<kbd>Shift</kbd> ·
+      星光秘技 <kbd>U</kbd> ·
+      超必殺奧義 <kbd>O</kbd> ·
+      <b>雙主角切換</b> <kbd>Q</kbd>/<kbd>Tab</kbd> ·
+      <b>享用香草飯</b> <kbd>E</kbd>
+    </div>
+    <div id="gpStatus" style="color:var(--gold);">🎮 支援藍牙手把 · 繪本畫質模式</div>
+  </footer>
+</div>
+
+<!-- MODAL: VANILLAWARE ASSET STUDIO HUB -->
+<div class="modal-bg" id="assetModal">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <h2>🎨 香草社美術升級工作室（即時讀取 assets-manifest.json · 獨立版本不覆蓋）</h2>
+      <button class="btn-vw" id="closeAssetModal">✕ 關閉</button>
+    </div>
+    <div style="font-size:12px;color:var(--parchment-dim);line-height:1.55;">
+      本遊戲自動套用你在 <code>snell0804/starfish-game-assets</code> 建立的所有香草社手繪厚塗素材（含海星女主角、海星男主角、十三機兵黃昏街景、奧丁領域古森、暮光鐘樓、敵人、古龍頭目與傳說香草飯）。你可以隨時點選下方任一槽位匯入本地新畫作做即時替換預覽！
+    </div>
+    <div class="asset-grid" id="assetGrid"></div>
+  </div>
+</div>
+
+<!-- MODAL: MOVE LIST -->
+<div class="modal-bg" id="helpModal">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <h2>📜 星海繪卷・香草社動作系統與出招手冊</h2>
+      <button class="btn-vw" id="closeHelpModal">✕ 關閉</button>
+    </div>
+    <div class="move-grid">
+      <div class="move-box">
+        <h3>✦ 雙主角即時切換（Tag-Team Swap）</h3>
+        • 隨時按 <kbd>Q</kbd> 或 <kbd>Tab</kbd> 瞬間切換 <b>海星少女・小星</b>（高機動星光連斬）與 <b>海星少年・阿海</b>（剛猛破防重擊）！<br/>
+        • 切換瞬間自帶<b>無敵星光衝擊波</b>，待命中的夥伴會隨時間緩慢回復體力。
+      </div>
+      <div class="move-box">
+        <h3>⚔️ 奧丁領域風・流暢連段與閃避</h3>
+        • <b>4 段繪卷連斬</b>：連按 <kbd>J</kbd> 打出四段弧光斬擊，終結段可將敵人挑空擊飛！<br/>
+        • <b>重擊破甲</b>：按 <kbd>K</kbd> 施展厚重蓄力斬，打破赤甲蟹騎士防禦並觸發強烈頓幀（Hitstop）。<br/>
+        • <b>星光幻影閃避</b>：按 <kbd>L</kbd> 或 <kbd>Shift</kbd> 化作半透明油畫殘影高速無敵穿身！
+      </div>
+      <div class="move-box">
+        <h3>🌟 星光秘技 &amp; 繪卷超必殺奧義</h3>
+        • <b>星光秘技 (<kbd>U</kbd>)</b>：消耗 35 SP，綻放廣域繪本魔法斬擊與星塵氣浪。<br/>
+        • <b>繪卷超必殺 (<kbd>O</kbd>)</b>：SP 達 100 時發動全畫面暗幕＋香草社式油畫立繪特寫切入！
+      </div>
+      <div class="move-box">
+        <h3>🍗 傳說中的「香草飯」三階段進食系統</h3>
+        • 場上掉落的<b>海星食堂饗宴盤</b>或通關幕間的<b>星光繪本食堂</b>，按 <kbd>E</kbd>（或點擊料理盤）逐口享用！<br/>
+        • 完整呈現 <b>滿盤 → 2/3 → 1/3 → 光盤完食</b> 的熱氣、果凍高光與 Q 彈物理演出，完食再賦予「飽足星光祝福（攻擊力＋25%）」！
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. CONSTANTS & VANILLAWARE ASSET REGISTRY
+  // =========================================================================
+  const W = 1280;
+  const H = 720;
+  const Z_MIN = 458; // 2.5D walkable lane top
+  const Z_MAX = 668; // 2.5D walkable lane bottom
+  const GRAVITY = 2150;
+  const FIXED_DT = 1 / 60;
+  const GH_RAW = 'https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/';
+
+  // All real user-created + matching Vanillaware assets (local relative path first, GitHub raw fallback!)
+  const ASSET_CATALOG = [
+    { key: 'hero_girl', label: '海星女主角・小星（香草社去背）', path: 'assets/player/hero_starfish/asset_hero_starfish_girl_vanillaware_v1.png' },
+    { key: 'hero_boy', label: '海星男主角・阿海（香草社去背）', path: 'assets/player/hero_starfish_boy/asset_hero_starfish_boy_vanillaware_v1.png' },
+    { key: 'hero_duo', label: '海星雙主角合照（香草社去背）', path: 'assets/player/hero_starfish_duo/asset_hero_starfish_duo_vanillaware_v1.png' },
+    { key: 'title_13s', label: '主視覺：十三機兵黃昏校門概念', path: 'assets/background/stage_starfish_sunset_gate/asset_bg_starfish_13s_sunset_v1.png' },
+    { key: 'interlude_os', label: '繪本過場：奧丁領域童話森林', path: 'assets/background/stage_starfish_fairy_forest/asset_bg_starfish_os_forest_v1.png' },
+    { key: 'ref_rpg', label: '香草社羊皮紙立繪風格基準', path: 'assets/reference/starfish-vanillaware-rpg-ref.png' },
+    { key: 'bg_stage1', label: '第一章：黃昏海星校門老街', path: 'assets/vanillaware/bg_stage1_sunset_gate.jpg' },
+    { key: 'bg_stage2', label: '第二章：奧丁星光精靈古森', path: 'assets/vanillaware/bg_stage2_fairy_forest.jpg' },
+    { key: 'bg_stage3', label: '最終章：暮光星辰鐘樓迴廊', path: 'assets/vanillaware/bg_stage3_twilight_hall.jpg' },
+    { key: 'enemy_crab', label: '敵人：赤甲蟹騎士（尺劍衛兵）', path: 'assets/vanillaware/enemy_crab_knight.png' },
+    { key: 'enemy_imp', label: '敵人：荊棘提燈妖精', path: 'assets/vanillaware/enemy_thorn_sprite.png' },
+    { key: 'boss_dragon', label: '頭目：鐘樓書包古龍機兵', path: 'assets/vanillaware/boss_clockwork_dragon.png' },
+    { key: 'prop_feast', label: '傳說「香草飯」海星饗宴盤', path: 'assets/vanillaware/prop_vanillaware_feast.png' }
+  ];
+
+  const assets = {};
+  let loadedCount = 0;
+
+  function loadSingleAsset(entry) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      let triedFallback = false;
+      img.onload = () => {
+        assets[entry.key] = img;
+        loadedCount = Object.keys(assets).length;
+        const el = document.getElementById('assetLoadedCnt');
+        if (el) el.textContent = loadedCount;
+        renderAssetGrid();
+        resolve(img);
+      };
+      img.onerror = () => {
+        if (!triedFallback) {
+          triedFallback = true;
+          img.src = GH_RAW + entry.path;
+        } else {
+          resolve(null);
+        }
+      };
+      img.src = './' + entry.path;
+    });
+  }
+
+  function preloadAllAssets() {
+    ASSET_CATALOG.forEach(loadSingleAsset);
+  }
+
+  // =========================================================================
+  // 2. HEROES, ENEMIES & 3 STORYBOOK CHAPTERS
+  // =========================================================================
+  const HERO_DEFS = [
+    {
+      id: 'girl',
+      name: '海星少女・小星',
+      enTitle: 'Starlight Ribbon Dancer',
+      assetKey: 'hero_girl',
+      maxHp: 140,
+      speedX: 310,
+      speedZ: 185,
+      atkMul: 1.0,
+      accent: '#f6d87a',
+      accent2: '#63d2c6',
+      spName: '星辰彩帶・綻放圓舞',
+      ultName: '星海繪卷・天穹流星雨',
+      quote: '「黃昏的鐘聲響起前，我們一定能守護海星！」'
+    },
+    {
+      id: 'boy',
+      name: '海星少年・阿海',
+      enTitle: 'Twilight Vanguard Striker',
+      assetKey: 'hero_boy',
+      maxHp: 165,
+      speedX: 285,
+      speedZ: 175,
+      atkMul: 1.24,
+      accent: '#f49d56',
+      accent2: '#f6d87a',
+      spName: '暮光烈風・破甲衝擊',
+      ultName: '十三機兵致敬・蒼穹破曉斬',
+      quote: '「交給我吧！一鼓作氣把前面的魔偶全清乾淨！」'
+    }
+  ];
+
+  const ENEMY_DEFS = {
+    crab_knight: {
+      id: 'crab_knight', name: '赤甲蟹騎士', assetKey: 'enemy_crab',
+      hp: 82, speed: 148, dmg: 11, score: 350, drawH: 158, kind: 'melee',
+      tint: null, accent: '#f59e0b'
+    },
+    crab_elite: {
+      id: 'crab_elite', name: '金飾百夫長蟹將', assetKey: 'enemy_crab',
+      hp: 132, speed: 132, dmg: 15, score: 580, drawH: 186, kind: 'guard',
+      tint: 'rgba(251, 191, 36, 0.24)', accent: '#facc15'
+    },
+    thorn_imp: {
+      id: 'thorn_imp', name: '荊棘提燈妖精', assetKey: 'enemy_imp',
+      hp: 68, speed: 172, dmg: 10, score: 420, drawH: 154, kind: 'ranged',
+      floatY: 26, tint: null, accent: '#c084fc'
+    },
+    boss_dragon: {
+      id: 'boss_dragon', name: '鐘樓書包古龍機兵', assetKey: 'boss_dragon',
+      hp: 620, speed: 142, dmg: 19, score: 5000, drawH: 285, kind: 'boss',
+      isBoss: true, tint: null, accent: '#f6d87a'
+    }
+  };
+
+  const CHAPTERS = [
+    {
+      num: 'CHAPTER I',
+      title: '第一章：黃昏海星校門老街',
+      subtitle: '13 Sentinels Golden-Hour Backlit Street',
+      quote: '「夕陽把紅磚校門染成琥珀色，放學後的街道忽然出現了不屬於這世界的鐘聲……」',
+      bgKey: 'bg_stage1',
+      interludeKey: 'title_13s',
+      length: 3000,
+      mood: 'sunset',
+      rayColor: 'rgba(255, 206, 128, 0.20)',
+      bloomColor: 'rgba(255, 146, 72, 0.24)',
+      vignetteTint: '#1f1018',
+      particleKind: 'embers',
+      fgKind: 'railing',
+      feastDrops: [1050, 2120],
+      zones: [
+        { lockX: 460, waves: [
+          [{ type: 'crab_knight', side: 1, z: 530 }, { type: 'crab_knight', side: 1, z: 620 }, { type: 'thorn_imp', side: -1, z: 560 }]
+        ]},
+        { lockX: 1380, waves: [
+          [{ type: 'crab_knight', side: 1, z: 500 }, { type: 'crab_elite', side: 1, z: 590 }, { type: 'thorn_imp', side: 1, z: 545 }],
+          [{ type: 'crab_knight', side: -1, z: 540 }, { type: 'thorn_imp', side: 1, z: 620 }]
+        ]},
+        { lockX: 1720, miniBoss: true, waves: [
+          [{ type: 'crab_elite', side: 1, z: 565 }, { type: 'crab_elite', side: -1, z: 620 }, { type: 'thorn_imp', side: 1, z: 510 }]
+        ]}
+      ]
+    },
+    {
+      num: 'CHAPTER II',
+      title: '第二章：奧丁領域・星光精靈古森',
+      subtitle: 'Odin Sphere Luminous Storybook Forest',
+      quote: '「穿過老街盡頭的樹洞，眼前展開宛如童話繪本般的翡翠古森，發光孢子在林間飛舞……」',
+      bgKey: 'bg_stage2',
+      interludeKey: 'interlude_os',
+      length: 3200,
+      mood: 'forest',
+      rayColor: 'rgba(220, 255, 170, 0.19)',
+      bloomColor: 'rgba(130, 230, 160, 0.16)',
+      vignetteTint: '#0d1a14',
+      particleKind: 'spores',
+      fgKind: 'ferns',
+      feastDrops: [1100, 2240],
+      zones: [
+        { lockX: 500, waves: [
+          [{ type: 'thorn_imp', side: 1, z: 520 }, { type: 'thorn_imp', side: 1, z: 620 }, { type: 'crab_knight', side: -1, z: 575 }]
+        ]},
+        { lockX: 1480, waves: [
+          [{ type: 'crab_elite', side: 1, z: 545 }, { type: 'thorn_imp', side: 1, z: 500 }, { type: 'thorn_imp', side: -1, z: 625 }],
+          [{ type: 'crab_knight', side: 1, z: 520 }, { type: 'crab_elite', side: -1, z: 610 }]
+        ]},
+        { lockX: 1920, miniBoss: true, waves: [
+          [{ type: 'crab_elite', side: 1, z: 560 }, { type: 'thorn_imp', side: -1, z: 510 }, { type: 'thorn_imp', side: 1, z: 630 }, { type: 'crab_knight', side: -1, z: 590 }]
+        ]}
+      ]
+    },
+    {
+      num: 'FINAL CHAPTER',
+      title: '最終章：暮光星辰鐘樓迴廊',
+      subtitle: 'GrimGrimoire × Dragon\'s Crown Twilight Spire',
+      quote: '「巨大的黃銅齒輪在月光彩繪玻璃下轟鳴——守護時光書包的古龍機兵就在前方！」',
+      bgKey: 'bg_stage3',
+      interludeKey: 'ref_rpg',
+      length: 3000,
+      mood: 'twilight',
+      rayColor: 'rgba(160, 185, 255, 0.18)',
+      bloomColor: 'rgba(245, 195, 95, 0.22)',
+      vignetteTint: '#110e22',
+      particleKind: 'stardust',
+      fgKind: 'pillars',
+      feastDrops: [1200],
+      zones: [
+        { lockX: 520, waves: [
+          [{ type: 'crab_elite', side: 1, z: 540 }, { type: 'thorn_imp', side: 1, z: 620 }, { type: 'crab_knight', side: -1, z: 575 }]
+        ]},
+        { lockX: 1720, bossZone: true, waves: [
+          [{ type: 'boss_dragon', side: 1, z: 575 }, { type: 'thorn_imp', side: -1, z: 505 }, { type: 'crab_knight', side: 1, z: 635 }]
+        ]}
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 3. ORCHESTRAL / MUSIC-BOX WEB AUDIO ENGINE (Vanillaware Storybook Mood)
+  // =========================================================================
+  class StorybookAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.timer = null;
+      this.step = 0;
+      this.mode = 'title';
+    }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
+    toggle() {
+      this.enabled = !this.enabled;
+      if (!this.enabled) this.stopBgm();
+      else this.startBgm(this.mode);
+      return this.enabled;
+    }
+    tone(freq, dur, type = 'triangle', vol = 0.06, slideTo = null) {
+      const c = this.ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(now); o.stop(now + dur + 0.03);
+    }
+    sfx(kind) {
+      if (!this.enabled) return;
+      if (kind === 'slash') {
+        this.tone(540, 0.09, 'triangle', 0.07, 190);
+      } else if (kind === 'heavy') {
+        this.tone(240, 0.16, 'sawtooth', 0.09, 72);
+        this.tone(680, 0.12, 'sine', 0.06, 220);
+      } else if (kind === 'hit') {
+        this.tone(185, 0.09, 'square', 0.08, 64);
+        this.tone(420, 0.06, 'triangle', 0.05, 160);
+      } else if (kind === 'dash') {
+        this.tone(360, 0.12, 'sine', 0.06, 780);
+      } else if (kind === 'swap') {
+        this.tone(523, 0.12, 'triangle', 0.08, 784);
+        setTimeout(() => this.tone(784, 0.18, 'sine', 0.07, 1046), 55);
+      } else if (kind === 'bite') {
+        this.tone(280, 0.08, 'triangle', 0.09, 140);
+        setTimeout(() => this.tone(660, 0.16, 'sine', 0.07, 990), 65);
+      } else if (kind === 'feast_done') {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, 'triangle', 0.075), i * 85));
+      } else if (kind === 'sp' || kind === 'ult') {
+        [440, 554, 659, 880, 1174].forEach((f, i) => setTimeout(() => this.tone(f, 0.24, 'triangle', 0.08), i * 55));
+      } else if (kind === 'hurt') {
+        this.tone(160, 0.16, 'sawtooth', 0.08, 70);
+      } else if (kind === 'boss_bell') {
+        this.tone(196, 0.65, 'triangle', 0.11, 192);
+        this.tone(392, 0.55, 'sine', 0.07, 388);
+      }
+    }
+    startBgm(mode) {
+      this.mode = mode;
+      this.stopBgm();
+      if (!this.enabled) return;
+      // Gentle Vanillaware harp/waltz arpeggio for exploration, intense baroque minor for boss!
+      const scales = {
+        sunset: [293.66, 369.99, 440.00, 554.37, 587.33, 440.00, 329.63, 493.88],
+        forest: [329.63, 392.00, 493.88, 587.33, 659.25, 493.88, 392.00, 440.00],
+        twilight: [261.63, 311.13, 392.00, 466.16, 523.25, 392.00, 311.13, 349.23],
+        boss: [220.00, 261.63, 329.63, 440.00, 311.13, 246.94, 220.00, 196.00],
+        feast: [349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00]
+      };
+      const tempo = mode === 'boss' ? 190 : 285;
+      this.timer = setInterval(() => {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        const notes = scales[mode] || scales.sunset;
+        const n = notes[this.step % notes.length];
+        this.tone(n, mode === 'boss' ? 0.22 : 0.42, 'triangle', mode === 'boss' ? 0.036 : 0.028);
+        if (this.step % 4 === 0) {
+          this.tone(n * 0.5, 0.55, 'sine', 0.03);
+        }
+        this.step++;
+      }, tempo);
+    }
+    stopBgm() {
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    }
+  }
+  const audio = new StorybookAudio();
+
+  // =========================================================================
+  // 4. INPUT SYSTEM (Keyboard + Gamepad + Touch)
+  // =========================================================================
+  const input = {
+    held: { left: false, right: false, up: false, down: false },
+    buffer: [],
+    gpPrev: {},
+    trigger(act) { this.buffer.push({ act, ttl: 0.20 }); },
+    consume(act) {
+      const i = this.buffer.findIndex(b => b.act === act);
+      if (i >= 0) { this.buffer.splice(i, 1); return true; }
+      return false;
+    },
+    tick(dt) {
+      for (let i = this.buffer.length - 1; i >= 0; i--) {
+        this.buffer[i].ttl -= dt;
+        if (this.buffer[i].ttl <= 0) this.buffer.splice(i, 1);
+      }
+      this.pollGamepad();
+    },
+    pollGamepad() {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      let pad = null;
+      for (const p of pads) { if (p && p.connected) { pad = p; break; } }
+      const st = document.getElementById('gpStatus');
+      if (!pad) return;
+      if (st && st.dataset.on !== '1') { st.dataset.on = '1'; st.textContent = '🎮 手把已連線 · 繪本畫質模式'; }
+      const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+      const b = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed);
+      this.held.left = ax < -0.45 || b(14) || this._kL;
+      this.held.right = ax > 0.45 || b(15) || this._kR;
+      this.held.up = ay < -0.45 || b(12) || this._kU;
+      this.held.down = ay > 0.45 || b(13) || this._kD;
+      const edge = (k, v, act) => { if (v && !this.gpPrev[k]) this.trigger(act); this.gpPrev[k] = v; };
+      edge('l', b(2) || b(0), 'light');
+      edge('h', b(3), 'heavy');
+      edge('j', b(1), 'jump');
+      edge('d', b(4) || b(5), 'dash');
+      edge('s', b(6), 'special');
+      edge('u', b(7), 'ultimate');
+      edge('sw', b(8), 'swap');
+      edge('st', b(9), 'start');
+    }
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (document.querySelector('.modal-bg.open')) {
+      if (e.code === 'Escape') closeModals();
+      return;
+    }
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
+    audio.ensure();
+    if (e.repeat) return;
+    const c = e.code;
+    if (c === 'ArrowLeft' || c === 'KeyA') { input._kL = true; input.held.left = true; }
+    if (c === 'ArrowRight' || c === 'KeyD') { input._kR = true; input.held.right = true; }
+    if (c === 'ArrowUp' || c === 'KeyW') { input._kU = true; input.held.up = true; }
+    if (c === 'ArrowDown' || c === 'KeyS') { input._kD = true; input.held.down = true; }
+    if (c === 'KeyJ' || c === 'KeyZ') input.trigger('light');
+    if (c === 'KeyK' || c === 'KeyX') input.trigger('heavy');
+    if (c === 'Space' || c === 'KeyC') input.trigger('jump');
+    if (c === 'KeyL' || c === 'ShiftLeft' || c === 'ShiftRight') input.trigger('dash');
+    if (c === 'KeyU' || c === 'KeyV') input.trigger('special');
+    if (c === 'KeyO' || c === 'KeyB') input.trigger('ultimate');
+    if (c === 'KeyQ' || c === 'Tab') input.trigger('swap');
+    if (c === 'KeyE') input.trigger('eat');
+    if (c === 'Enter') input.trigger('start');
+    if (c === 'KeyP' || c === 'Escape') input.trigger('pause');
+  });
+  window.addEventListener('keyup', (e) => {
+    const c = e.code;
+    if (c === 'ArrowLeft' || c === 'KeyA') { input._kL = false; input.held.left = false; }
+    if (c === 'ArrowRight' || c === 'KeyD') { input._kR = false; input.held.right = false; }
+    if (c === 'ArrowUp' || c === 'KeyW') { input._kU = false; input.held.up = false; }
+    if (c === 'ArrowDown' || c === 'KeyS') { input._kD = false; input.held.down = false; }
+  });
+
+  // =========================================================================
+  // 5. GAME STATE & CORE MECHANICS
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  const game = {
+    screen: 'title', // title | interlude | playing | feast | paused | victory | gameover
+    chapterIdx: 0,
+    time: 0,
+    interludeTimer: 0,
+    score: 0,
+    camX: 0,
+    lockMinX: 0,
+    lockMaxX: 3000,
+    activeZoneIdx: -1,
+    zoneWaveIdx: 0,
+    zoneCleared: [],
+    goTimer: 0,
+    hitstop: 0,
+    shakeTime: 0,
+    shakeMag: 0,
+    ultFlash: 0,
+    ultHeroIdx: 0,
+    ultTitle: '',
+    combo: 0,
+    comboTimer: 0,
+    maxCombo: 0,
+    koCount: 0,
+    feastBuffTimer: 0,
+    // Iconic Vanillaware 3-stage dining table state
+    dining: { bitesLeft: 3, jiggle: 0, msg: '', done: false, returnTo: 'next_chapter' },
+    // Tag-team heroes state (share world position on swap!)
+    activeHeroIdx: 0,
+    heroesHp: [140, 165],
+    player: null,
+    enemies: [],
+    feasts: [],
+    slashes: [],
+    projectiles: [],
+    particles: [],
+    ghosts: [],
+    popups: []
+  };
+
+  function createPlayer(heroIdx = 0) {
+    const def = HERO_DEFS[heroIdx];
+    return {
+      heroIdx,
+      def,
+      x: 240, z: 575, y: 0,
+      vx: 0, vz: 0, vy: 0,
+      facing: 1,
+      hp: game.heroesHp[heroIdx],
+      maxHp: def.maxHp,
+      trailHp: game.heroesHp[heroIdx],
+      sp: 55,
+      maxSp: 100,
+      state: 'idle', // idle | walk | jump | attack | dash | sp | ult | hurt
+      stateTimer: 0,
+      animTime: 0,
+      comboStep: 0,
+      comboWindow: 0,
+      attack: null,
+      hitSet: new Set(),
+      invuln: 0,
+      swapCooldown: 0,
+      flash: 0
+    };
+  }
+
+  function startNewAdventure(startHeroIdx = 0) {
+    audio.ensure();
+    game.score = 0;
+    game.combo = 0;
+    game.maxCombo = 0;
+    game.koCount = 0;
+    game.feastBuffTimer = 0;
+    game.activeHeroIdx = startHeroIdx;
+    game.heroesHp = [HERO_DEFS[0].maxHp, HERO_DEFS[1].maxHp];
+    game.chapterIdx = 0;
+    beginChapterInterlude(0);
+  }
+
+  function beginChapterInterlude(idx) {
+    game.chapterIdx = idx;
+    game.screen = 'interlude';
+    game.interludeTimer = 2.8;
+    audio.sfx('swap');
+    audio.startBgm(CHAPTERS[idx].mood);
+  }
+
+  function loadChapterPlay(idx) {
+    const ch = CHAPTERS[idx];
+    game.chapterIdx = idx;
+    game.screen = 'playing';
+    game.camX = 0;
+    game.lockMinX = 0;
+    game.lockMaxX = ch.length;
+    game.activeZoneIdx = -1;
+    game.zoneWaveIdx = 0;
+    game.zoneCleared = ch.zones.map(() => false);
+    game.goTimer = 0;
+    game.enemies = [];
+    game.slashes = [];
+    game.projectiles = [];
+    game.particles = [];
+    game.ghosts = [];
+    game.popups = [];
+    game.feasts = ch.feastDrops.map((fx, i) => ({
+      x: fx, z: i % 2 === 0 ? 525 : 625, bites: 3, jiggle: 0, bob: i * 1.5
+    }));
+    const prevSp = game.player ? game.player.sp : 55;
+    game.player = createPlayer(game.activeHeroIdx);
+    game.player.sp = Math.max(45, prevSp);
+    audio.startBgm(ch.mood);
+  }
+
+  function openDiningInterlude(returnTo = 'next_chapter') {
+    game.screen = 'feast';
+    game.dining = {
+      bitesLeft: 3,
+      jiggle: 1.0,
+      msg: '點選料理盤或按 E / J 逐口享用傳說「香草飯」！（炒麵麵包 × 焦糖烤雞腿 × 星光卡士達塔）',
+      done: false,
+      returnTo
+    };
+    audio.startBgm('feast');
+  }
+
+  function takeDiningBite() {
+    const d = game.dining;
+    if (d.done) {
+      if (d.returnTo === 'resume') {
+        game.screen = 'playing';
+        audio.startBgm(CHAPTERS[game.chapterIdx].mood);
+      } else if (game.chapterIdx + 1 < CHAPTERS.length) {
+        beginChapterInterlude(game.chapterIdx + 1);
+      } else {
+        game.screen = 'victory';
+      }
+      return;
+    }
+    d.bitesLeft = Math.max(0, d.bitesLeft - 1);
+    d.jiggle = 1.0;
+    audio.sfx('bite');
+    for (let i = 0; i < 2; i++) {
+      game.heroesHp[i] = Math.min(HERO_DEFS[i].maxHp, game.heroesHp[i] + 35);
+    }
+    if (game.player) {
+      game.player.hp = game.heroesHp[game.activeHeroIdx];
+      game.player.sp = Math.min(100, game.player.sp + 22);
+    }
+    if (d.bitesLeft === 2) d.msg = '😋 第一口：焦糖烤雞腿多汁滑嫩！雙主角全體回復 +35 HP · +22 SP！';
+    else if (d.bitesLeft === 1) d.msg = '😍 第二口：十三機兵風炒麵麵包濃郁焦香！再回復 +35 HP · +22 SP！';
+    else {
+      d.done = true;
+      game.feastBuffTimer = 45;
+      audio.sfx('feast_done');
+      d.msg = '✨ 光盤完食！獲得「星光飽足祝福（45 秒攻擊力 +25%）」！按 Enter / 任意鍵啟程前往下一章！';
+    }
+  }
+
+  function spawnWave(waveList, lockX) {
+    for (const s of waveList) {
+      const def = ENEMY_DEFS[s.type];
+      if (!def) continue;
+      const sx = s.side > 0 ? lockX + W + 70 + Math.random() * 90 : lockX - 70 - Math.random() * 90;
+      game.enemies.push({
+        id: 'en_' + Math.random().toString(36).slice(2, 8),
+        def,
+        x: sx, z: s.z, y: def.isBoss ? 220 : 0,
+        vx: 0, vz: 0, vy: 0,
+        facing: s.side > 0 ? -1 : 1,
+        hp: def.hp, maxHp: def.hp, trailHp: def.hp,
+        state: 'spawn', stateTimer: def.isBoss ? 0.85 : 0.45,
+        animTime: Math.random() * 6,
+        aiCd: 0.65 + Math.random() * 0.5,
+        windup: 0, dealtHit: false, flash: 0, dead: false, koTimer: 0,
+        phase: 1
+      });
+    }
+  }
+
+  function triggerShake(mag, dur) {
+    game.shakeMag = Math.max(game.shakeMag, mag);
+    game.shakeTime = Math.max(game.shakeTime, dur);
+  }
+
+  function spawnParticles(x, z, y, color, count = 10, spd = 220) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = spd * (0.35 + Math.random() * 0.85);
+      game.particles.push({
+        x, z, y,
+        vx: Math.cos(a) * sp,
+        vy: 120 + Math.random() * 240,
+        vz: Math.sin(a) * sp * 0.25,
+        size: 3 + Math.random() * 5,
+        color,
+        life: 0.35 + Math.random() * 0.35,
+        maxLife: 0.7
+      });
+    }
+  }
+
+  function spawnSlash(x, z, y, facing, color, color2, radius = 98, arc = 1.65, life = 0.24) {
+    game.slashes.push({ x, z, y, facing, color, color2, radius, arc, life, maxLife: life });
+  }
+
+  function spawnPopup(text, x, y, color = '#fff0b8', size = 22) {
+    game.popups.push({ text, x, y, vy: -58, color, size, life: 0.9, maxLife: 0.9 });
+  }
+
+  // =========================================================================
+  // 6. UPDATE LOOP (Combat Feel, Tag-Swap, Vanillaware Feast, Boss Phases)
+  // =========================================================================
+  function update(dt) {
+    game.time += dt;
+    input.tick(dt);
+
+    if (game.shakeTime > 0) game.shakeTime = Math.max(0, game.shakeTime - dt);
+    if (game.ultFlash > 0) game.ultFlash = Math.max(0, game.ultFlash - dt);
+
+    if (game.screen === 'title') {
+      if (input.consume('start') || input.consume('light')) startNewAdventure(game.activeHeroIdx);
+      if (input.consume('swap')) {
+        game.activeHeroIdx = (game.activeHeroIdx + 1) % 2;
+        audio.sfx('swap');
+      }
+      return;
+    }
+    if (game.screen === 'interlude') {
+      game.interludeTimer -= dt;
+      if (game.interludeTimer <= 0 || input.consume('start') || input.consume('light')) {
+        loadChapterPlay(game.chapterIdx);
+      }
+      return;
+    }
+    if (game.screen === 'feast') {
+      game.dining.jiggle = Math.max(0, game.dining.jiggle - dt * 2.4);
+      if (input.consume('eat') || input.consume('light') || input.consume('start')) takeDiningBite();
+      return;
+    }
+    if (game.screen === 'paused') {
+      if (input.consume('pause') || input.consume('start')) game.screen = 'playing';
+      return;
+    }
+    if (game.screen === 'victory' || game.screen === 'gameover') {
+      if (input.consume('start') || input.consume('light')) {
+        game.screen = 'title';
+        audio.startBgm('sunset');
+      }
+      return;
+    }
+
+    if (input.consume('pause')) { game.screen = 'paused'; return; }
+
+    if (game.hitstop > 0) {
+      game.hitstop = Math.max(0, game.hitstop - dt);
+      return;
+    }
+
+    if (game.feastBuffTimer > 0) game.feastBuffTimer = Math.max(0, game.feastBuffTimer - dt);
+    if (game.comboTimer > 0) {
+      game.comboTimer -= dt;
+      if (game.comboTimer <= 0) game.combo = 0;
+    }
+    if (game.goTimer > 0) game.goTimer = Math.max(0, game.goTimer - dt);
+
+    // Passive bench hero healing (Vanillaware tag-team warmth!)
+    const benchIdx = (game.activeHeroIdx + 1) % 2;
+    if (game.heroesHp[benchIdx] > 0 && game.heroesHp[benchIdx] < HERO_DEFS[benchIdx].maxHp) {
+      game.heroesHp[benchIdx] = Math.min(HERO_DEFS[benchIdx].maxHp, game.heroesHp[benchIdx] + 3.2 * dt);
+    }
+
+    updatePlayer(dt);
+    updateEnemies(dt);
+    updateFeasts(dt);
+    updateProjectiles(dt);
+    updateFx(dt);
+    updateCameraAndZones();
+  }
+
+  function swapActiveHero() {
+    const p = game.player;
+    if (!p || p.swapCooldown > 0) return;
+    const nextIdx = (game.activeHeroIdx + 1) % 2;
+    if (game.heroesHp[nextIdx] <= 0) return;
+    game.heroesHp[game.activeHeroIdx] = p.hp;
+    game.activeHeroIdx = nextIdx;
+    const ndef = HERO_DEFS[nextIdx];
+    p.heroIdx = nextIdx;
+    p.def = ndef;
+    p.hp = game.heroesHp[nextIdx];
+    p.maxHp = ndef.maxHp;
+    p.trailHp = p.hp;
+    p.swapCooldown = 0.65;
+    p.invuln = Math.max(p.invuln, 0.45);
+    audio.sfx('swap');
+    spawnParticles(p.x, p.z, p.y + 70, ndef.accent, 22, 260);
+    spawnSlash(p.x, p.z, p.y + 78, p.facing, ndef.accent, ndef.accent2, 130, Math.PI * 2, 0.30);
+    spawnPopup('✦ 切換：' + ndef.name, p.x, p.z - p.y - 175, '#fff0b8', 22);
+    // Tag-in shockwave knocks nearby foes slightly back!
+    for (const e of game.enemies) {
+      if (!e.dead && Math.abs(e.x - p.x) < 135 && Math.abs(e.z - p.z) < 62) {
+        damageEnemy(e, 14, Math.sign(e.x - p.x || p.facing) * 240, 170, false);
+      }
+    }
+  }
+
+  function updatePlayer(dt) {
+    const p = game.player;
+    if (!p) return;
+    p.animTime += dt;
+    if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+    if (p.swapCooldown > 0) p.swapCooldown = Math.max(0, p.swapCooldown - dt);
+    if (p.flash > 0) p.flash = Math.max(0, p.flash - dt);
+    if (p.comboWindow > 0) p.comboWindow = Math.max(0, p.comboWindow - dt);
+    p.trailHp += (p.hp - p.trailHp) * Math.min(1, dt * 6);
+    p.sp = Math.min(p.maxSp, p.sp + 2.5 * dt);
+
+    if (input.consume('swap')) swapActiveHero();
+
+    // Eat nearby battlefield Vanillaware feast plate!
+    if (input.consume('eat')) {
+      for (const f of game.feasts) {
+        if (f.bites > 0 && Math.abs(f.x - p.x) < 105 && Math.abs(f.z - p.z) < 55) {
+          eatFieldFeast(f, p);
+          break;
+        }
+      }
+    }
+
+    // Ultimate (O)
+    if (input.consume('ultimate') && p.sp >= 100 && p.state !== 'hurt') {
+      p.sp = 0;
+      p.state = 'ult';
+      p.stateTimer = 0.85;
+      p.invuln = 1.25;
+      game.ultFlash = 1.15;
+      game.ultHeroIdx = p.heroIdx;
+      game.ultTitle = p.def.ultName;
+      audio.sfx('ult');
+      triggerShake(12, 0.55);
+      spawnParticles(p.x, p.z, 80, p.def.accent, 36, 360);
+      for (const e of game.enemies) {
+        if (!e.dead && Math.abs(e.x - p.x) < 620) {
+          damageEnemy(e, Math.round(68 * p.def.atkMul * (game.feastBuffTimer > 0 ? 1.25 : 1)), Math.sign(e.x - p.x || p.facing) * 380, 320, true);
+        }
+      }
+      return;
+    }
+
+    // Starlight Special (U)
+    if (input.consume('special') && p.sp >= 35 && p.state !== 'hurt' && p.state !== 'ult') {
+      p.sp -= 35;
+      p.state = 'sp';
+      p.stateTimer = 0.48;
+      p.invuln = 0.55;
+      audio.sfx('sp');
+      triggerShake(7, 0.25);
+      spawnSlash(p.x + p.facing * 20, p.z, p.y + 82, p.facing, p.def.accent, p.def.accent2, 165, Math.PI * 1.9, 0.34);
+      spawnParticles(p.x, p.z, p.y + 72, p.def.accent2, 24, 300);
+      spawnPopup('✦ ' + p.def.spName, p.x, p.z - p.y - 175, p.def.accent, 21);
+      for (const e of game.enemies) {
+        if (!e.dead && Math.abs(e.x - p.x) < 195 && Math.abs(e.z - p.z) < 75) {
+          damageEnemy(e, Math.round(34 * p.def.atkMul * (game.feastBuffTimer > 0 ? 1.25 : 1)), Math.sign(e.x - p.x || p.facing) * 340, 260, true);
+        }
+      }
+      return;
+    }
+
+    // Dash / Painterly Evade (L / Shift)
+    if (input.consume('dash') && p.state !== 'dash' && p.state !== 'hurt' && p.state !== 'ult') {
+      p.state = 'dash';
+      p.stateTimer = 0.24;
+      p.invuln = Math.max(p.invuln, 0.30);
+      const dirX = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0);
+      if (dirX !== 0) p.facing = dirX;
+      p.vx = p.facing * 680;
+      p.vz = ((input.held.down ? 1 : 0) - (input.held.up ? 1 : 0)) * 220;
+      audio.sfx('dash');
+      spawnParticles(p.x, p.z, p.y + 42, p.def.accent, 8, 160);
+    }
+
+    if (p.state === 'dash') {
+      p.stateTimer -= dt;
+      p.x += p.vx * dt;
+      p.z += p.vz * dt;
+      if (Math.random() < 0.72) {
+        game.ghosts.push({ assetKey: p.def.assetKey, x: p.x, z: p.z, y: p.y, facing: p.facing, alpha: 0.55, tint: p.def.accent });
+      }
+      if (p.stateTimer <= 0) { p.state = 'idle'; p.vx = 0; p.vz = 0; }
+    } else if (p.state === 'ult' || p.state === 'sp') {
+      p.stateTimer -= dt;
+      if (p.stateTimer <= 0) p.state = 'idle';
+    } else if (p.state === 'hurt') {
+      p.stateTimer -= dt;
+      p.x += p.vx * dt;
+      p.vx *= Math.pow(0.08, dt);
+      if (p.stateTimer <= 0) p.state = 'idle';
+    } else if (p.state === 'attack') {
+      p.stateTimer -= dt;
+      p.x += p.vx * dt;
+      p.vx *= Math.pow(0.06, dt);
+      if (p.attack) {
+        const elapsed = p.attack.dur - p.stateTimer;
+        if (elapsed >= p.attack.hitAt && !p.attack.fired) {
+          p.attack.fired = true;
+          spawnSlash(p.x + p.facing * 44, p.z, p.y + 84, p.facing, p.def.accent, p.def.accent2, p.attack.reach, p.attack.arc, 0.22);
+          audio.sfx(p.attack.heavy ? 'heavy' : 'slash');
+          const buff = game.feastBuffTimer > 0 ? 1.25 : 1.0;
+          for (const e of game.enemies) {
+            if (e.dead || p.hitSet.has(e.id)) continue;
+            const dx = (e.x - p.x) * p.facing;
+            if (dx >= -28 && dx <= p.attack.reach + 36 && Math.abs(e.z - p.z) <= 56) {
+              p.hitSet.add(e.id);
+              damageEnemy(e, Math.round(p.attack.dmg * p.def.atkMul * buff), p.facing * p.attack.kbX, p.attack.kbY, p.attack.knockdown);
+              p.sp = Math.min(p.maxSp, p.sp + (p.attack.heavy ? 11 : 7));
+            }
+          }
+        }
+      }
+      if (p.stateTimer <= 0) { p.state = 'idle'; p.attack = null; }
+    } else {
+      // Movement & Jump & Attack Start
+      const mx = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0);
+      const mz = (input.held.down ? 1 : 0) - (input.held.up ? 1 : 0);
+      if (mx !== 0) p.facing = mx;
+      const len = Math.hypot(mx, mz) || 1;
+      p.x += (mx / len) * p.def.speedX * (mx !== 0 || mz !== 0 ? 1 : 0) * dt;
+      p.z += (mz / len) * p.def.speedZ * (mx !== 0 || mz !== 0 ? 1 : 0) * dt;
+      p.state = (mx !== 0 || mz !== 0) ? 'walk' : 'idle';
+
+      if (input.consume('jump') && p.y === 0) {
+        p.vy = 760;
+        audio.sfx('dash');
+      }
+      if (input.consume('light')) {
+        p.comboStep = p.comboWindow > 0 ? ((p.comboStep + 1) % 4) : 0;
+        p.comboWindow = 0.56;
+        const isFinisher = p.comboStep === 3;
+        p.state = 'attack';
+        p.stateTimer = isFinisher ? 0.34 : 0.24;
+        p.vx = p.facing * (isFinisher ? 220 : 120);
+        p.hitSet.clear();
+        p.attack = {
+          dmg: isFinisher ? 26 : 15 + p.comboStep * 3,
+          reach: isFinisher ? 132 : 108,
+          arc: isFinisher ? 2.4 : 1.55,
+          dur: p.stateTimer,
+          hitAt: 0.05,
+          kbX: isFinisher ? 340 : 110,
+          kbY: isFinisher ? 260 : 0,
+          knockdown: isFinisher,
+          heavy: isFinisher,
+          fired: false
+        };
+      } else if (input.consume('heavy')) {
+        p.state = 'attack';
+        p.stateTimer = 0.38;
+        p.vx = p.facing * 240;
+        p.hitSet.clear();
+        p.attack = {
+          dmg: 32, reach: 140, arc: 2.3, dur: 0.38, hitAt: 0.09,
+          kbX: 380, kbY: 280, knockdown: true, heavy: true, fired: false
+        };
+      }
+    }
+
+    // Gravity
+    if (p.y > 0 || p.vy !== 0) {
+      p.vy -= GRAVITY * dt;
+      p.y += p.vy * dt;
+      if (p.y <= 0) { p.y = 0; p.vy = 0; }
+    }
+    p.z = clamp(p.z, Z_MIN, Z_MAX);
+    p.x = clamp(p.x, game.lockMinX + 46, game.lockMaxX - 46);
+    game.heroesHp[game.activeHeroIdx] = p.hp;
+  }
+
+  function eatFieldFeast(f, p) {
+    f.bites = Math.max(0, f.bites - 1);
+    f.jiggle = 1.0;
+    audio.sfx(f.bites === 0 ? 'feast_done' : 'bite');
+    const heal = f.bites === 0 ? 48 : 30;
+    p.hp = Math.min(p.maxHp, p.hp + heal);
+    p.sp = Math.min(p.maxSp, p.sp + 20);
+    game.heroesHp[game.activeHeroIdx] = p.hp;
+    spawnParticles(f.x, f.z, 36, '#fff0b8', 16, 190);
+    if (f.bites === 0) {
+      game.feastBuffTimer = Math.max(game.feastBuffTimer, 30);
+      spawnPopup('🍽️ 香草飯完食！+' + heal + ' HP · 攻擊強化！', f.x, f.z - 86, '#fff0b8', 20);
+    } else {
+      spawnPopup('🍗 香草飯美味！+' + heal + ' HP (剩 ' + f.bites + ' 口)', f.x, f.z - 76, '#a7f3d0', 18);
+    }
+  }
+
+  function damageEnemy(e, dmg, kbX, kbY, knock) {
+    if (e.dead) return;
+    e.hp = Math.max(0, e.hp - dmg);
+    e.flash = 0.16;
+    e.vx = kbX;
+    if (kbY > 0 && !e.def.isBoss) e.vy = kbY;
+    game.combo++;
+    game.comboTimer = 2.6;
+    game.maxCombo = Math.max(game.maxCombo, game.combo);
+    game.hitstop = knock ? 0.055 : 0.032;
+    triggerShake(knock ? 7 : 3.5, knock ? 0.18 : 0.09);
+    audio.sfx('hit');
+    spawnParticles(e.x, e.z, e.y + 74, '#fff0b8', knock ? 14 : 8, knock ? 270 : 180);
+    spawnPopup('-' + dmg, e.x + (Math.random() - 0.5) * 24, e.z - e.y - 125, knock ? '#f6d87a' : '#ffffff', knock ? 26 : 20);
+
+    if (e.hp <= 0) {
+      e.dead = true;
+      e.koTimer = 0.72;
+      game.koCount++;
+      game.score += e.def.score + game.combo * 15;
+      spawnParticles(e.x, e.z, e.y + 68, e.def.accent, 22, 290);
+      if (e.def.isBoss) {
+        audio.sfx('boss_bell');
+        triggerShake(14, 0.5);
+      }
+    } else if (!e.def.isBoss || knock) {
+      e.state = 'hurt';
+      e.stateTimer = knock ? 0.42 : 0.24;
+    }
+  }
+
+  function damagePlayer(dmg, srcX) {
+    const p = game.player;
+    if (!p || p.invuln > 0) return;
+    p.hp = Math.max(0, p.hp - dmg);
+    game.heroesHp[game.activeHeroIdx] = p.hp;
+    p.invuln = 0.75;
+    p.flash = 0.25;
+    p.state = 'hurt';
+    p.stateTimer = 0.26;
+    p.vx = Math.sign(p.x - srcX || -p.facing) * 240;
+    audio.sfx('hurt');
+    triggerShake(7, 0.22);
+    spawnPopup('-' + dmg, p.x, p.z - p.y - 150, '#fb7185', 22);
+    if (p.hp <= 0) {
+      const other = (game.activeHeroIdx + 1) % 2;
+      if (game.heroesHp[other] > 0) {
+        p.swapCooldown = 0;
+        swapActiveHero();
+        spawnPopup('✦ 夥伴緊急救援接替！', p.x, p.z - 190, '#fff0b8', 22);
+      } else {
+        game.screen = 'gameover';
+        audio.stopBgm();
+      }
+    }
+  }
+
+  function updateEnemies(dt) {
+    const p = game.player;
+    let attackers = game.enemies.filter(e => !e.dead && (e.state === 'attack' || e.state === 'boss_bell')).length;
+
+    for (let i = game.enemies.length - 1; i >= 0; i--) {
+      const e = game.enemies[i];
+      e.animTime += dt;
+      if (e.flash > 0) e.flash = Math.max(0, e.flash - dt);
+      e.trailHp += (e.hp - e.trailHp) * Math.min(1, dt * 5);
+
+      if (e.dead) {
+        e.koTimer -= dt;
+        e.x += e.vx * dt;
+        e.vx *= Math.pow(0.12, dt);
+        if (e.koTimer <= 0) game.enemies.splice(i, 1);
+        continue;
+      }
+
+      if (e.y > 0 || e.vy !== 0) {
+        e.vy -= GRAVITY * dt;
+        e.y += e.vy * dt;
+        if (e.y <= 0) {
+          e.y = 0; e.vy = 0;
+          if (e.def.isBoss && e.state === 'spawn') {
+            audio.sfx('boss_bell');
+            triggerShake(11, 0.35);
+            spawnParticles(e.x, e.z, 12, '#f6d87a', 24, 280);
+          }
+        }
+      }
+
+      if (e.state === 'spawn') {
+        e.stateTimer -= dt;
+        const target = clamp(e.x, game.camX + 110, game.camX + W - 110);
+        e.x += Math.sign(target - e.x) * Math.min(Math.abs(target - e.x), e.def.speed * 1.5 * dt);
+        if (e.stateTimer <= 0 && e.y === 0) e.state = 'idle';
+        continue;
+      }
+
+      if (e.state === 'hurt') {
+        e.stateTimer -= dt;
+        e.x += e.vx * dt;
+        e.vx *= Math.pow(0.08, dt);
+        if (e.stateTimer <= 0 && e.y === 0) e.state = 'idle';
+        continue;
+      }
+
+      if (e.state === 'boss_bell') {
+        e.stateTimer -= dt;
+        if (e.windup > 0) {
+          e.windup -= dt;
+          if (e.windup <= 0) {
+            audio.sfx('boss_bell');
+            triggerShake(10, 0.35);
+            for (let k = -1; k <= 1; k++) {
+              game.projectiles.push({
+                x: e.x + e.facing * 65, z: clamp(e.z + k * 48, Z_MIN + 10, Z_MAX - 10), y: 62,
+                vx: e.facing * 380, dmg: e.def.dmg, color: '#f6d87a', life: 2.4
+              });
+            }
+          }
+        }
+        if (e.stateTimer <= 0) { e.state = 'idle'; e.aiCd = 1.25; }
+        continue;
+      }
+
+      if (e.state === 'attack') {
+        e.stateTimer -= dt;
+        if (e.windup > 0) {
+          e.windup -= dt;
+          if (e.windup <= 0) {
+            if (e.def.kind === 'ranged') {
+              audio.sfx('slash');
+              game.projectiles.push({
+                x: e.x + e.facing * 45, z: e.z, y: 78,
+                vx: e.facing * 340, dmg: e.def.dmg, color: '#c084fc', life: 2.3
+              });
+            } else {
+              audio.sfx('heavy');
+              spawnSlash(e.x + e.facing * 48, e.z, 76, e.facing, e.def.accent, '#ffffff', e.def.isBoss ? 145 : 96, 1.5, 0.22);
+              const reach = e.def.isBoss ? 148 : 102;
+              const dx = (p.x - e.x) * e.facing;
+              if (dx >= -20 && dx <= reach && Math.abs(p.z - e.z) <= 44 && p.y < 64) {
+                damagePlayer(e.def.dmg, e.x);
+              }
+            }
+          }
+        }
+        if (e.stateTimer <= 0) { e.state = 'idle'; e.aiCd = 0.85 + Math.random() * 0.55; }
+        continue;
+      }
+
+      // AI Movement
+      e.aiCd = Math.max(0, e.aiCd - dt);
+      const dx = p.x - e.x, dz = p.z - e.z;
+      e.facing = dx >= 0 ? 1 : -1;
+      if (e.def.isBoss && e.hp < e.maxHp * 0.5 && e.phase === 1) {
+        e.phase = 2;
+        audio.sfx('boss_bell');
+        spawnPopup('⚡ 古龍齒輪超載狂暴！', e.x, e.z - 255, '#f6d87a', 24);
+      }
+
+      const desired = e.def.kind === 'ranged' ? 300 : (e.def.isBoss ? 120 : 84);
+      const slot = ((i % 2 === 0) ? 1 : -1) * desired;
+      const tx = clamp(p.x + slot, game.camX + 60, game.camX + W - 60);
+      const tz = p.z + ((i % 3) - 1) * 16;
+      const mdx = tx - e.x, mdz = tz - e.z;
+      const spd = e.def.speed * (e.phase === 2 ? 1.22 : 1.0);
+      if (Math.abs(mdx) > 18 || Math.abs(mdz) > 14) {
+        e.state = 'walk';
+        const len = Math.hypot(mdx, mdz) || 1;
+        e.x += (mdx / len) * spd * dt;
+        e.z += (mdz / len) * spd * 0.72 * dt;
+      } else {
+        e.state = 'idle';
+      }
+      e.z = clamp(e.z, Z_MIN, Z_MAX);
+
+      if (e.aiCd <= 0 && attackers < 2) {
+        if (e.def.isBoss && Math.abs(dx) > 145 && Math.random() < 0.52) {
+          e.state = 'boss_bell';
+          e.windup = 0.52;
+          e.stateTimer = 1.05;
+          spawnPopup('🔔 鐘樓古龍・星鐘震波！', e.x, e.z - 245, '#fff0b8', 19);
+          attackers++;
+        } else if (e.def.kind === 'ranged' && Math.abs(dx) < 420 && Math.abs(dz) < 38) {
+          e.state = 'attack'; e.windup = 0.38; e.stateTimer = 0.72; attackers++;
+        } else if (Math.abs(dx) < (e.def.isBoss ? 140 : 102) && Math.abs(dz) < 38) {
+          e.state = 'attack'; e.windup = e.def.isBoss ? 0.38 : 0.30; e.stateTimer = 0.68; attackers++;
+        }
+      }
+    }
+  }
+
+  function updateFeasts(dt) {
+    for (const f of game.feasts) {
+      f.bob += dt * 2.5;
+      if (f.jiggle > 0) f.jiggle = Math.max(0, f.jiggle - dt * 2.8);
+    }
+  }
+
+  function updateProjectiles(dt) {
+    const p = game.player;
+    for (let i = game.projectiles.length - 1; i >= 0; i--) {
+      const pr = game.projectiles[i];
+      pr.life -= dt;
+      pr.x += pr.vx * dt;
+      if (p && Math.abs(p.x - pr.x) < 42 && Math.abs(p.z - pr.z) < 34 && p.y < 68) {
+        damagePlayer(pr.dmg, pr.x);
+        game.projectiles.splice(i, 1);
+        continue;
+      }
+      if (pr.life <= 0 || pr.x < game.camX - 100 || pr.x > game.camX + W + 100) game.projectiles.splice(i, 1);
+    }
+  }
+
+  function updateFx(dt) {
+    for (let i = game.slashes.length - 1; i >= 0; i--) {
+      game.slashes[i].life -= dt;
+      if (game.slashes[i].life <= 0) game.slashes.splice(i, 1);
+    }
+    for (let i = game.ghosts.length - 1; i >= 0; i--) {
+      game.ghosts[i].alpha -= dt * 2.1;
+      if (game.ghosts[i].alpha <= 0) game.ghosts.splice(i, 1);
+    }
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const pt = game.particles[i];
+      pt.life -= dt;
+      pt.vy -= GRAVITY * 0.45 * dt;
+      pt.x += pt.vx * dt; pt.z += pt.vz * dt; pt.y = Math.max(0, pt.y + pt.vy * dt);
+      if (pt.life <= 0) game.particles.splice(i, 1);
+    }
+    for (let i = game.popups.length - 1; i >= 0; i--) {
+      const pp = game.popups[i];
+      pp.life -= dt; pp.y += pp.vy * dt; pp.vy *= 0.94;
+      if (pp.life <= 0) game.popups.splice(i, 1);
+    }
+  }
+
+  function updateCameraAndZones() {
+    const ch = CHAPTERS[game.chapterIdx];
+    const p = game.player;
+    if (game.activeZoneIdx === -1) {
+      const desired = clamp(p.x - W * 0.34, game.camX, ch.length - W);
+      game.camX += (desired - game.camX) * 0.12;
+      for (let zi = 0; zi < ch.zones.length; zi++) {
+        if (game.zoneCleared[zi]) continue;
+        const z = ch.zones[zi];
+        if (game.camX >= z.lockX - 10) {
+          game.camX = z.lockX;
+          game.lockMinX = z.lockX;
+          game.lockMaxX = z.lockX + W;
+          game.activeZoneIdx = zi;
+          game.zoneWaveIdx = 0;
+          if (z.bossZone) { audio.startBgm('boss'); audio.sfx('boss_bell'); }
+          spawnWave(z.waves[0], z.lockX);
+          break;
+        }
+      }
+    } else {
+      if (game.enemies.length === 0) {
+        const z = ch.zones[game.activeZoneIdx];
+        if (game.zoneWaveIdx + 1 < z.waves.length) {
+          game.zoneWaveIdx++;
+          spawnWave(z.waves[game.zoneWaveIdx], z.lockX);
+        } else {
+          game.zoneCleared[game.activeZoneIdx] = true;
+          const isEnd = game.activeZoneIdx === ch.zones.length - 1;
+          game.activeZoneIdx = -1;
+          game.lockMaxX = ch.length;
+          if (isEnd) {
+            if (game.chapterIdx + 1 < CHAPTERS.length) {
+              openDiningInterlude('next_chapter');
+            } else {
+              game.screen = 'victory';
+              audio.sfx('feast_done');
+            }
+          } else {
+            game.goTimer = 3.2;
+            audio.sfx('swap');
+          }
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 7. VANILLAWARE PAINTERLY RENDERER (5+ Parallax Layers, Bloom, God Rays, UI)
+  // =========================================================================
+  function render() {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    if (game.shakeTime > 0) {
+      ctx.translate((Math.random() - 0.5) * game.shakeMag * 2, (Math.random() - 0.5) * game.shakeMag * 2);
+    }
+
+    if (game.screen === 'title') { drawTitleScreen(); ctx.restore(); return; }
+    if (game.screen === 'interlude') { drawChapterInterlude(); ctx.restore(); return; }
+    if (game.screen === 'feast') { drawDiningCeremony(); ctx.restore(); return; }
+
+    const ch = CHAPTERS[game.chapterIdx];
+
+    // 1. MULTI-LAYER VANILLAWARE PARALLAX BACKGROUND
+    drawVanillawareBackdrop(ch, game.camX);
+
+    // Ultimate Dramatic Cut-In Backdrop
+    if (game.ultFlash > 0) {
+      ctx.fillStyle = `rgba(14, 8, 26, ${Math.min(0.76, game.ultFlash * 0.8)})`;
+      ctx.fillRect(0, 0, W, H);
+      drawUltimateCutIn();
+    }
+
+    // 2. DEPTH-SORTED ENTITIES (Painter's Algorithm by Z)
+    const drawList = [];
+    for (const f of game.feasts) {
+      if (f.bites > 0) drawList.push({ z: f.z, fn: () => drawFieldFeast(f) });
+    }
+    for (const g of game.ghosts) {
+      drawList.push({ z: g.z - 1, fn: () => drawDashGhost(g) });
+    }
+    for (const e of game.enemies) {
+      drawList.push({ z: e.z, fn: () => drawEnemyActor(e) });
+    }
+    if (game.player) {
+      drawList.push({ z: game.player.z, fn: () => drawPlayerActor(game.player) });
+    }
+    for (const sl of game.slashes) {
+      drawList.push({ z: sl.z + 4, fn: () => drawPainterlySlash(sl) });
+    }
+    for (const pr of game.projectiles) {
+      drawList.push({ z: pr.z + 3, fn: () => drawProjectile(pr) });
+    }
+    for (const pt of game.particles) {
+      drawList.push({ z: pt.z + 5, fn: () => drawParticle(pt) });
+    }
+    drawList.sort((a, b) => a.z - b.z);
+    for (const item of drawList) item.fn();
+
+    // 3. VOLUMETRIC GOD RAYS + BLOOM + AMBIENT SPORES/EMBERS
+    drawAtmosphericLighting(ch, game.camX);
+
+    // 4. FAST-PARALLAX DARK FOREGROUND STORYBOOK SILHOUETTES (1.28x)
+    drawForegroundSilhouettes(ch, game.camX);
+
+    // 5. FLOATING DAMAGE & CALLIGRAPHY POPUPS
+    for (const pp of game.popups) {
+      ctx.save();
+      ctx.globalAlpha = clamp(pp.life / pp.maxLife, 0, 1);
+      ctx.font = `900 ${pp.size}px "Noto Serif TC", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(18, 10, 22, 0.9)';
+      ctx.strokeText(pp.text, pp.x - game.camX, pp.y);
+      ctx.fillStyle = pp.color;
+      ctx.fillText(pp.text, pp.x - game.camX, pp.y);
+      ctx.restore();
+    }
+
+    // 6. ORNATE VANILLAWARE HUD
+    drawStorybookHUD(ch);
+
+    if (game.screen === 'paused') drawCenterBanner('暫停 PAUSED', '按 P 或 Enter 繼續繪卷冒險');
+    if (game.screen === 'victory') drawVictoryOverlay();
+    if (game.screen === 'gameover') drawCenterBanner('旅程暫歇', '按 Enter 或點擊畫面重新踏上黃昏街道');
+
+    ctx.restore();
+  }
+
+  function drawVanillawareBackdrop(ch, camX) {
+    const bg = assets[ch.bgKey];
+    if (bg && bg.complete && bg.naturalWidth > 0) {
+      // Seamless mirrored-tile parallax so the 1344x756 oil painting glides smoothly across the full 3000px stage!
+      const tileW = W;
+      const scroll = camX * 0.72;
+      const startTile = Math.floor(scroll / tileW);
+      const offsetX = -(scroll % tileW);
+      for (let i = 0; i <= 1; i++) {
+        const idx = startTile + i;
+        const x = offsetX + i * tileW;
+        ctx.save();
+        if (idx % 2 === 1) {
+          ctx.translate(x + tileW, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(bg, 0, 0, tileW, H);
+        } else {
+          ctx.drawImage(bg, x, 0, tileW, H);
+        }
+        ctx.restore();
+      }
+      // Subtle atmospheric depth wash near horizon + soft lane grounding gradient
+      const laneGrad = ctx.createLinearGradient(0, Z_MIN - 35, 0, H);
+      laneGrad.addColorStop(0, 'rgba(18, 12, 24, 0)');
+      laneGrad.addColorStop(0.28, 'rgba(20, 12, 24, 0.14)');
+      laneGrad.addColorStop(1, 'rgba(14, 8, 18, 0.32)');
+      ctx.fillStyle = laneGrad;
+      ctx.fillRect(0, Z_MIN - 35, W, H - (Z_MIN - 35));
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#2a1834'); g.addColorStop(0.6, '#6e3a42'); g.addColorStop(1, '#1e1624');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function drawAtmosphericLighting(ch, camX) {
+    const t = game.time;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+
+    // Warm/cool directional God Rays
+    for (let i = 0; i < 4; i++) {
+      const bx = ((i * 340 - camX * 0.18 + Math.sin(t * 0.45 + i) * 28) % (W + 300) + (W + 300)) % (W + 300) - 150;
+      const rg = ctx.createLinearGradient(bx, 0, bx + 220, H * 0.85);
+      rg.addColorStop(0, ch.rayColor);
+      rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(bx, 0); ctx.lineTo(bx + 110, 0); ctx.lineTo(bx + 320, H * 0.88); ctx.lineTo(bx + 150, H * 0.88);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Backlight Sunset / Forest Bloom
+    const bloom = ctx.createRadialGradient(W * 0.56 - (camX * 0.04) % 240, H * 0.24, 24, W * 0.56, H * 0.28, 460);
+    bloom.addColorStop(0, ch.bloomColor);
+    bloom.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bloom;
+    ctx.fillRect(0, 0, W, H);
+
+    // Floating fairy spores / golden sunset dust / stardust
+    for (let i = 0; i < 28; i++) {
+      const seed = i * 73.1;
+      const px = ((seed * 31 - camX * 0.42 + Math.sin(t * 0.9 + i) * 32 - t * 18) % W + W) % W;
+      const py = ((seed * 23 + Math.cos(t * 0.7 + i) * 26 - t * 14) % (H - 80) + (H - 80)) % (H - 80);
+      const pulse = 0.35 + 0.55 * Math.sin(t * 2.4 + i);
+      const rad = 2.2 + (i % 3) * 1.4;
+      const pg = ctx.createRadialGradient(px, py, 0.5, px, py, rad * 3.2);
+      const col = ch.particleKind === 'spores' ? `rgba(210,255,155,${pulse})` : (ch.particleKind === 'stardust' ? `rgba(200,220,255,${pulse})` : `rgba(255,220,145,${pulse})`);
+      pg.addColorStop(0, col);
+      pg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(px, py, rad * 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawForegroundSilhouettes(ch, camX) {
+    ctx.save();
+    ctx.fillStyle = ch.vignetteTint;
+    // Soft cinematic framing top/bottom edges
+    const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, W * 0.68);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(10, 6, 16, 0.46)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // Fast-parallax 1.28x dark botanical / railing / pillar foreground silhouettes!
+    const step = 460;
+    const off = -((camX * 1.28) % step);
+    ctx.fillStyle = 'rgba(16, 10, 20, 0.62)';
+    for (let x = off - 120; x < W + 240; x += step) {
+      if (ch.fgKind === 'ferns') {
+        ctx.beginPath();
+        ctx.ellipse(x, H + 10, 74, 38, -0.25, Math.PI, 0);
+        ctx.ellipse(x + 76, H + 16, 56, 30, 0.2, Math.PI, 0);
+        ctx.fill();
+      } else if (ch.fgKind === 'pillars') {
+        ctx.fillRect(x, H - 52, 26, 60);
+        ctx.beginPath(); ctx.arc(x + 13, H - 52, 18, Math.PI, 0); ctx.fill();
+      } else {
+        // 13 Sentinels street railing + potted leaves silhouette
+        ctx.fillRect(x, H - 28, 128, 6);
+        ctx.fillRect(x + 12, H - 32, 8, 36);
+        ctx.fillRect(x + 108, H - 32, 8, 36);
+      }
+    }
+    ctx.restore();
+  }
+
+  function depthScale(z) {
+    return 0.90 + ((z - Z_MIN) / (Z_MAX - Z_MIN)) * 0.18;
+  }
+
+  function drawSoftShadow(sx, z, y, rx) {
+    const sc = clamp(1 - y / 340, 0.35, 1) * depthScale(z);
+    ctx.save();
+    const g = ctx.createRadialGradient(sx, z + 4, 2, sx, z + 4, rx * sc);
+    g.addColorStop(0, 'rgba(18, 10, 22, 0.56)');
+    g.addColorStop(1, 'rgba(18, 10, 22, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(sx, z + 4, rx * sc, rx * 0.34 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Vanillaware 2D Puppet-Style Breathing & Action Micro-Deformation on Real Cutout Art!
+  function drawPlayerActor(p) {
+    const sx = p.x - game.camX;
+    const ds = depthScale(p.z);
+    const sy = p.z - p.y;
+    drawSoftShadow(sx, p.z, p.y, 44);
+
+    if (p.invuln > 0 && Math.floor(game.time * 20) % 2 === 0 && p.state !== 'dash' && p.state !== 'ult') return;
+
+    const img = assets[p.def.assetKey];
+    const baseH = 192 * ds;
+    const aspect = img && img.naturalHeight ? (img.naturalWidth / img.naturalHeight) : 0.43;
+    const drawW = baseH * aspect;
+
+    // Expressive Vanillaware-style squash/stretch & tilt per state
+    let scaleX = 1, scaleY = 1, tilt = 0, bobY = 0;
+    if (p.state === 'idle') {
+      const b = Math.sin(p.animTime * 3.4);
+      scaleY = 1 + b * 0.022;
+      scaleX = 1 - b * 0.015;
+    } else if (p.state === 'walk') {
+      const w = Math.sin(p.animTime * 11.5);
+      bobY = -Math.abs(w) * 9 * ds;
+      tilt = 0.09 + w * 0.05;
+      scaleY = 1 - Math.abs(w) * 0.03;
+      scaleX = 1 + Math.abs(w) * 0.03;
+    } else if (p.state === 'attack') {
+      const t = 1 - clamp(p.stateTimer / (p.attack ? p.attack.dur : 0.25), 0, 1);
+      tilt = Math.sin(t * Math.PI) * (p.attack?.heavy ? 0.26 : 0.17);
+      scaleX = 1 + Math.sin(t * Math.PI) * 0.12;
+      scaleY = 1 - Math.sin(t * Math.PI) * 0.06;
+    } else if (p.state === 'dash') {
+      tilt = 0.28; scaleX = 1.14; scaleY = 0.90;
+    } else if (p.state === 'sp' || p.state === 'ult') {
+      bobY = -14 * ds; scaleX = 1.06; scaleY = 1.06;
+    } else if (p.state === 'hurt') {
+      tilt = -0.22;
+    }
+
+    ctx.save();
+    ctx.translate(sx, sy + bobY);
+    if (p.facing < 0) ctx.scale(-1, 1);
+    ctx.rotate(tilt);
+    ctx.scale(scaleX, scaleY);
+
+    // Warm golden rim-light aura when Starlight Feast Buff is active!
+    if (game.feastBuffTimer > 0) {
+      ctx.shadowColor = '#f6d87a';
+      ctx.shadowBlur = 18;
+    }
+    if (p.flash > 0) ctx.filter = 'brightness(1.85)';
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, -drawW / 2, -baseH, drawW, baseH);
+    } else {
+      ctx.fillStyle = '#2e8b57';
+      ctx.fillRect(-26, -baseH, 52, baseH);
+    }
+    ctx.restore();
+  }
+
+  function drawDashGhost(g) {
+    const img = assets[g.assetKey];
+    if (!img || !img.complete) return;
+    const sx = g.x - game.camX;
+    const ds = depthScale(g.z);
+    const baseH = 192 * ds;
+    const drawW = baseH * (img.naturalWidth / img.naturalHeight);
+    ctx.save();
+    ctx.globalAlpha = clamp(g.alpha, 0, 0.55);
+    ctx.translate(sx, g.z - g.y);
+    if (g.facing < 0) ctx.scale(-1, 1);
+    ctx.rotate(0.24);
+    ctx.filter = 'sepia(0.6) brightness(1.35)';
+    ctx.drawImage(img, -drawW / 2, -baseH, drawW, baseH);
+    ctx.restore();
+  }
+
+  function drawEnemyActor(e) {
+    const sx = e.x - game.camX;
+    const ds = depthScale(e.z);
+    const floatOff = e.def.floatY ? (e.def.floatY + Math.sin(e.animTime * 4) * 10) : 0;
+    const sy = e.z - e.y - floatOff;
+    drawSoftShadow(sx, e.z, e.y + floatOff, e.def.isBoss ? 88 : 48);
+
+    const img = assets[e.def.assetKey];
+    const baseH = e.def.drawH * ds;
+    const aspect = img && img.naturalHeight ? (img.naturalWidth / img.naturalHeight) : 1;
+    const drawW = baseH * aspect;
+
+    let tilt = 0, scX = 1, scY = 1, bob = 0;
+    if (e.state === 'walk') {
+      const w = Math.sin(e.animTime * 8.5);
+      bob = -Math.abs(w) * 7 * ds;
+      tilt = w * 0.06;
+    } else if (e.state === 'attack' || e.state === 'boss_bell') {
+      tilt = e.windup > 0 ? -0.14 : 0.22;
+      scX = e.windup > 0 ? 0.94 : 1.12;
+      scY = e.windup > 0 ? 1.07 : 0.92;
+    } else if (e.state === 'hurt') {
+      tilt = -0.20;
+    } else {
+      const b = Math.sin(e.animTime * 3.1);
+      scY = 1 + b * 0.025; scX = 1 - b * 0.018;
+    }
+
+    ctx.save();
+    if (e.dead) ctx.globalAlpha = clamp(e.koTimer / 0.72, 0, 1);
+    ctx.translate(sx, sy + bob);
+    // Generated enemy sprites naturally face LEFT; flip when facing RIGHT!
+    if (e.facing > 0) ctx.scale(-1, 1);
+    ctx.rotate(tilt);
+    ctx.scale(scX, scY);
+    if (e.flash > 0) ctx.filter = 'brightness(2.1)';
+    else if (e.def.tint) ctx.filter = 'hue-rotate(14deg) saturate(1.25)';
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, -drawW / 2, -baseH, drawW, baseH);
+    } else {
+      ctx.fillStyle = e.def.accent;
+      ctx.fillRect(-35, -baseH, 70, baseH);
+    }
+    ctx.restore();
+
+    // Small ornate HP bar above injured regular enemies
+    if (!e.dead && !e.def.isBoss && e.hp < e.maxHp) {
+      const bw = 72, bh = 7;
+      ctx.fillStyle = 'rgba(18,10,24,0.85)';
+      ctx.fillRect(sx - bw / 2 - 1, sy - baseH - 16, bw + 2, bh + 2);
+      ctx.fillStyle = '#e5c16c';
+      ctx.fillRect(sx - bw / 2, sy - baseH - 15, bw * (e.trailHp / e.maxHp), bh);
+      ctx.fillStyle = '#d94452';
+      ctx.fillRect(sx - bw / 2, sy - baseH - 15, bw * (e.hp / e.maxHp), bh);
+    }
+  }
+
+  function drawFieldFeast(f) {
+    const sx = f.x - game.camX;
+    const ds = depthScale(f.z);
+    const img = assets.prop_feast;
+    const j = Math.sin(f.jiggle * Math.PI * 3) * 0.14 * f.jiggle;
+    drawSoftShadow(sx, f.z, 0, 42);
+
+    ctx.save();
+    ctx.translate(sx, f.z - 6);
+    ctx.scale((1 + j) * ds, (1 - j) * ds);
+
+    // Warm glowing platter aura
+    const aura = ctx.createRadialGradient(0, -24, 6, 0, -24, 58);
+    aura.addColorStop(0, 'rgba(255, 232, 160, 0.48)');
+    aura.addColorStop(1, 'rgba(255, 232, 160, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath(); ctx.arc(0, -24, 58, 0, Math.PI * 2); ctx.fill();
+
+    // Progressive 3-stage eating clip (3/3 -> 2/3 -> 1/3)!
+    if (img && img.complete && img.naturalWidth > 0) {
+      const w = 96, h = 76;
+      ctx.save();
+      if (f.bites < 3) {
+        ctx.beginPath();
+        ctx.rect(-w / 2, -h, w * (f.bites / 3 + 0.12), h);
+        ctx.clip();
+      }
+      ctx.drawImage(img, -w / 2, -h, w, h);
+      ctx.restore();
+    }
+
+    // Rising translucent steam wisps (signature Vanillaware Food!)
+    ctx.strokeStyle = 'rgba(255, 248, 230, 0.45)';
+    ctx.lineWidth = 2.4;
+    for (let s = -1; s <= 1; s++) {
+      const wave = Math.sin(game.time * 3 + s * 1.8) * 6;
+      ctx.beginPath();
+      ctx.moveTo(s * 18, -56);
+      ctx.quadraticCurveTo(s * 18 + wave, -76, s * 18 - wave, -94);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Prompt hint when player is nearby
+    if (game.player && Math.abs(game.player.x - f.x) < 110 && Math.abs(game.player.z - f.z) < 60) {
+      ctx.save();
+      ctx.font = '700 14px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(24, 15, 30, 0.88)';
+      ctx.fillRect(sx - 68, f.z - 116, 136, 24);
+      ctx.strokeStyle = '#e5c16c';
+      ctx.strokeRect(sx - 68, f.z - 116, 136, 24);
+      ctx.fillStyle = '#fff0b8';
+      ctx.fillText(`按 E 享用香草飯 (${f.bites}/3)`, sx, f.z - 99);
+      ctx.restore();
+    }
+  }
+
+  function drawPainterlySlash(sl) {
+    const sx = sl.x - game.camX;
+    const prog = 1 - sl.life / sl.maxLife;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = clamp(1 - prog * 0.95, 0, 1);
+    ctx.translate(sx, sl.z - sl.y);
+    if (sl.facing < 0) ctx.scale(-1, 1);
+    ctx.rotate(-0.55 + prog * 0.95);
+    const g = ctx.createRadialGradient(0, 0, sl.radius * 0.45, 0, 0, sl.radius);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.55, sl.color2);
+    g.addColorStop(0.85, sl.color);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 24 * (1 - prog * 0.55);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, sl.radius * 0.78, -sl.arc / 2, sl.arc / 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawProjectile(pr) {
+    const sx = pr.x - game.camX, sy = pr.z - pr.y;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const g = ctx.createRadialGradient(sx, sy, 3, sx, sy, 28);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.45, pr.color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(sx, sy, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawParticle(pt) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(pt.x - game.camX, pt.z - pt.y, pt.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawUltimateCutIn() {
+    const hDef = HERO_DEFS[game.ultHeroIdx];
+    const img = assets[hDef.assetKey];
+    ctx.save();
+    // Diagonal golden oil-paint ribbon banner
+    const g = ctx.createLinearGradient(0, 180, W, 380);
+    g.addColorStop(0, 'rgba(156,116,50,0.05)');
+    g.addColorStop(0.5, 'rgba(229,193,108,0.34)');
+    g.addColorStop(1, 'rgba(156,116,50,0.05)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 195, W, 175);
+    ctx.strokeStyle = '#fff0b8';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 195); ctx.lineTo(W, 195); ctx.moveTo(0, 370); ctx.lineTo(W, 370); ctx.stroke();
+
+    if (img && img.complete) {
+      ctx.globalAlpha = clamp(game.ultFlash * 1.4, 0, 0.95);
+      const h = 420, w = h * (img.naturalWidth / img.naturalHeight);
+      ctx.drawImage(img, 140, 130, w, h);
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = '900 46px "Noto Serif TC", serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 7; ctx.strokeStyle = '#1b0f22';
+    ctx.strokeText('✦ ' + game.ultTitle + ' ✦', W * 0.56, 286);
+    ctx.fillStyle = '#fff0b8';
+    ctx.fillText('✦ ' + game.ultTitle + ' ✦', W * 0.56, 286);
+    ctx.font = '700 18px "Noto Serif TC", serif';
+    ctx.fillStyle = '#f4ead2';
+    ctx.fillText(hDef.quote, W * 0.56, 330);
+    ctx.restore();
+  }
+
+  // Ornate Vanillaware Storybook HUD (Medallion Portraits, Parchment Frame, Boss Baroque Bar)
+  function drawStorybookHUD(ch) {
+    const p = game.player;
+    if (!p) return;
+
+    // Top-Left Hero Medallion & HP/SP Panel
+    ctx.save();
+    ctx.fillStyle = 'rgba(24, 15, 30, 0.84)';
+    roundRect(ctx, 20, 16, 378, 92, 12); ctx.fill();
+    ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Circular oil-painted portrait medallion
+    const pImg = assets[p.def.assetKey];
+    ctx.save();
+    ctx.beginPath(); ctx.arc(68, 62, 36, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#36243f'; ctx.fillRect(30, 24, 76, 76);
+    if (pImg && pImg.complete && pImg.naturalWidth > 0) {
+      // Crop upper torso & face cleanly into circular portrait!
+      ctx.drawImage(pImg, 0, 0, pImg.naturalWidth, pImg.naturalWidth * 1.15, 30, 24, 76, 86);
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#fff0b8'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(68, 62, 36, 0, Math.PI * 2); ctx.stroke();
+
+    // Hero name & Feast Buff tag
+    ctx.font = '900 16px "Noto Serif TC", serif';
+    ctx.fillStyle = '#fff0b8';
+    ctx.fillText(p.def.name, 118, 40);
+    if (game.feastBuffTimer > 0) {
+      ctx.font = '700 11.5px "Noto Serif TC", serif';
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`🍗 香草飯祝福 +25% (${Math.ceil(game.feastBuffTimer)}s)`, 248, 40);
+    }
+
+    // HP Bar
+    drawOrnateBar(118, 50, 260, 15, p.hp / p.maxHp, p.trailHp / p.maxHp, '#2fa36b', '#7be3a8', `HP ${Math.ceil(p.hp)}/${p.maxHp}`);
+    // SP Bar
+    drawOrnateBar(118, 74, 260, 12, p.sp / p.maxSp, p.sp / p.maxSp, '#c99330', '#fff0b8', p.sp >= 100 ? 'SP MAX! 按 O 施展奧義' : `SP ${Math.floor(p.sp)}/100`);
+
+    // Mini Partner Tag-Team Badge
+    const benchIdx = (game.activeHeroIdx + 1) % 2;
+    const benchDef = HERO_DEFS[benchIdx];
+    ctx.fillStyle = 'rgba(24, 15, 30, 0.80)';
+    roundRect(ctx, 20, 114, 224, 34, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(212,175,55,0.65)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.font = '700 12px "Noto Serif TC", serif';
+    ctx.fillStyle = '#e5c16c';
+    ctx.fillText(`[Q 切換] ${benchDef.name} ${Math.ceil(game.heroesHp[benchIdx])}/${benchDef.maxHp}`, 32, 136);
+
+    // Top-Right Chapter Plaque & Score
+    ctx.fillStyle = 'rgba(24, 15, 30, 0.84)';
+    roundRect(ctx, W - 340, 16, 320, 62, 12); ctx.fill();
+    ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.font = '800 14px "Noto Serif TC", serif';
+    ctx.fillStyle = '#fff0b8';
+    ctx.fillText(ch.title, W - 36, 40);
+    ctx.font = '700 13px "Cinzel", Georgia, serif';
+    ctx.fillStyle = '#e5c16c';
+    ctx.fillText(`SCORE ${String(game.score).padStart(6, '0')}  ·  KO ${game.koCount}`, W - 36, 64);
+
+    // Combo Calligraphy Counter
+    if (game.combo >= 2) {
+      ctx.textAlign = 'right';
+      ctx.font = '900 36px "Cinzel", Georgia, serif';
+      ctx.lineWidth = 6; ctx.strokeStyle = '#1b0f22';
+      ctx.strokeText(`${game.combo} HIT`, W - 38, 132);
+      ctx.fillStyle = '#fff0b8';
+      ctx.fillText(`${game.combo} HIT`, W - 38, 132);
+    }
+
+    // Giant Boss Baroque Health Bar (bottom center)
+    const boss = game.enemies.find(e => !e.dead && e.def.isBoss);
+    if (boss) {
+      const bw = 640;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(22, 12, 26, 0.88)';
+      roundRect(ctx, W / 2 - bw / 2 - 16, H - 72, bw + 32, 54, 10); ctx.fill();
+      ctx.strokeStyle = '#e5c16c'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '900 16px "Noto Serif TC", serif';
+      ctx.fillStyle = '#fff0b8';
+      ctx.fillText(`⚜ 頭目：${boss.def.name} ⚜`, W / 2, H - 48);
+      drawOrnateBar(W / 2 - bw / 2, H - 38, bw, 14, boss.hp / boss.maxHp, boss.trailHp / boss.maxHp, '#b8283e', '#f59e0b', '');
+    }
+
+    // Golden Advance Arrow ("前進 →")
+    if (game.goTimer > 0 && Math.floor(game.time * 4) % 2 === 0) {
+      ctx.textAlign = 'right';
+      ctx.font = '900 30px "Noto Serif TC", serif';
+      ctx.lineWidth = 5; ctx.strokeStyle = '#1b0f22';
+      ctx.strokeText('前進 ➔', W - 44, 210);
+      ctx.fillStyle = '#fff0b8';
+      ctx.fillText('前進 ➔', W - 44, 210);
+    }
+    ctx.restore();
+  }
+
+  function drawOrnateBar(x, y, w, h, ratio, trailRatio, c1, c2, label) {
+    ctx.save();
+    ctx.fillStyle = '#120b18';
+    roundRect(ctx, x, y, w, h, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(246,216,122,0.45)';
+    roundRect(ctx, x + 1, y + 1, Math.max(0, (w - 2) * clamp(trailRatio, 0, 1)), h - 2, 4); ctx.fill();
+    const g = ctx.createLinearGradient(x, y, x + w, y);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    roundRect(ctx, x + 1, y + 1, Math.max(0, (w - 2) * clamp(ratio, 0, 1)), h - 2, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(229,193,108,0.8)'; ctx.lineWidth = 1.2;
+    roundRect(ctx, x, y, w, h, 5); ctx.stroke();
+    if (label) {
+      ctx.textAlign = 'left';
+      ctx.font = '700 10.5px "Noto Serif TC", sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, x + 7, y + h - 3);
+    }
+    ctx.restore();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+
+  // --- Title Screen (Uses User's Exact 13 Sentinels Sunset Duo Concept Art!) ---
+  function drawTitleScreen() {
+    const bg = assets.title_13s || assets.bg_stage1;
+    if (bg && bg.complete && bg.naturalWidth > 0) {
+      ctx.drawImage(bg, 0, 0, W, H);
+    } else {
+      ctx.fillStyle = '#1b1122'; ctx.fillRect(0, 0, W, H);
+    }
+    // Warm romantic storybook dusk overlay
+    const ov = ctx.createLinearGradient(0, 0, 0, H);
+    ov.addColorStop(0, 'rgba(18, 10, 26, 0.58)');
+    ov.addColorStop(0.45, 'rgba(24, 14, 28, 0.16)');
+    ov.addColorStop(1, 'rgba(14, 8, 20, 0.86)');
+    ctx.fillStyle = ov; ctx.fillRect(0, 0, W, H);
+
+    // Floating warm dusk embers
+    drawAtmosphericLighting(CHAPTERS[0], game.time * 22);
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '600 16px "Cinzel", Georgia, serif';
+    ctx.fillStyle = '#f3d482';
+    ctx.fillText('VANILLAWARE PAINTERLY 2.5D ACTION CHRONICLE', W / 2, 72);
+
+    ctx.font = '900 58px "Noto Serif TC", Georgia, serif';
+    ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(22, 11, 24, 0.92)';
+    ctx.strokeText('星海繪卷：黃昏與星光之章', W / 2, 140);
+    const tg = ctx.createLinearGradient(0, 88, 0, 150);
+    tg.addColorStop(0, '#fff7d6'); tg.addColorStop(0.55, '#f0c766'); tg.addColorStop(1, '#c4832c');
+    ctx.fillStyle = tg;
+    ctx.fillText('星海繪卷：黃昏與星光之章', W / 2, 140);
+
+    // Ornate bottom start banner
+    ctx.fillStyle = 'rgba(22, 14, 28, 0.82)';
+    roundRect(ctx, W / 2 - 330, H - 150, 660, 116, 14); ctx.fill();
+    ctx.strokeStyle = '#e5c16c'; ctx.lineWidth = 2; ctx.stroke();
+
+    const curHero = HERO_DEFS[game.activeHeroIdx];
+    ctx.font = '700 17px "Noto Serif TC", serif';
+    ctx.fillStyle = '#f4ead2';
+    ctx.fillText(`目前先發主角：✦ ${curHero.name}（按 Q 切換先發 · 遊戲中隨時即時換人！）`, W / 2, H - 110);
+
+    const pulse = 0.72 + 0.28 * Math.sin(game.time * 4.5);
+    ctx.globalAlpha = pulse;
+    ctx.font = '900 24px "Noto Serif TC", serif';
+    ctx.fillStyle = '#fff0b8';
+    ctx.fillText('— 按 Enter 或 點擊畫面 翻開星光繪卷 —', W / 2, H - 64);
+    ctx.restore();
+  }
+
+  // --- Storybook Page-Turn Chapter Interlude ---
+  function drawChapterInterlude() {
+    const ch = CHAPTERS[game.chapterIdx];
+    const art = assets[ch.interludeKey] || assets[ch.bgKey];
+    ctx.fillStyle = '#150e1c'; ctx.fillRect(0, 0, W, H);
+    if (art && art.complete) {
+      ctx.save();
+      ctx.globalAlpha = 0.34;
+      ctx.drawImage(art, 0, 0, W, H);
+      ctx.restore();
+    }
+    // Aged storybook parchment center card
+    ctx.save();
+    ctx.fillStyle = 'rgba(26, 18, 32, 0.90)';
+    roundRect(ctx, 180, 160, W - 360, H - 320, 16); ctx.fill();
+    ctx.strokeStyle = '#e5c16c'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,240,184,0.35)'; ctx.lineWidth = 1;
+    roundRect(ctx, 192, 172, W - 384, H - 344, 10); ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.font = '700 20px "Cinzel", Georgia, serif';
+    ctx.fillStyle = '#e5c16c';
+    ctx.fillText(`✦  ${ch.num}  ✦`, W / 2, 245);
+
+    ctx.font = '900 42px "Noto Serif TC", serif';
+    ctx.fillStyle = '#fff0b8';
+    ctx.fillText(ch.title, W / 2, 315);
+
+    ctx.font = '500 17px "Cinzel", Georgia, serif';
+    ctx.fillStyle = '#d8c8a4';
+    ctx.fillText(ch.subtitle, W / 2, 355);
+
+    ctx.font = '700 19px "Noto Serif TC", serif';
+    ctx.fillStyle = '#f4ead2';
+    ctx.fillText(ch.quote, W / 2, 435);
+
+    ctx.font = '700 14px "Noto Serif TC", serif';
+    ctx.fillStyle = '#e5c16c';
+    ctx.fillText('按 Enter 或點擊畫面立即啟程…', W / 2, 515);
+    ctx.restore();
+  }
+
+  // --- Iconic Vanillaware "香草飯" Between-Chapter Dining Ceremony ---
+  function drawDiningCeremony() {
+    const bg = assets.interlude_os || assets.bg_stage1;
+    if (bg && bg.complete) {
+      ctx.save(); ctx.filter = 'brightness(0.42) blur(3px)'; ctx.drawImage(bg, 0, 0, W, H); ctx.restore();
+    } else {
+      ctx.fillStyle = '#1b111e'; ctx.fillRect(0, 0, W, H);
+    }
+
+    // Warm candlelight ambiance
+    const glow = ctx.createRadialGradient(W / 2, H / 2 + 10, 30, W / 2, H / 2, 460);
+    glow.addColorStop(0, 'rgba(255, 200, 110, 0.34)');
+    glow.addColorStop(1, 'rgba(18, 10, 22, 0.82)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+    // Ornate Dining Table Card
+    ctx.save();
+    ctx.fillStyle = 'rgba(28, 18, 30, 0.90)';
+    roundRect(ctx, 140, 74, W - 280, H - 148, 18); ctx.fill();
+    ctx.strokeStyle = '#e5c16c'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.font = '900 32px "Noto Serif TC", serif';
+    ctx.fillStyle = '#fff0b8';
+    ctx.fillText('🍽️ 星光繪本食堂 — 傳說「香草飯」休憩時光', W / 2, 134);
+
+    // Side hero portraits happily dining!
+    const gImg = assets.hero_girl, bImg = assets.hero_boy;
+    if (gImg && gImg.complete) ctx.drawImage(gImg, 182, 220, 140, 320);
+    if (bImg && bImg.complete) ctx.drawImage(bImg, W - 322, 220, 134, 320);
+
+    // Center Vanillaware Feast Plate with 3-Stage Progressive Eating + Soft Jiggle Physics!
+    const d = game.dining;
+    const fImg = assets.prop_feast;
+    const j = Math.sin(d.jiggle * Math.PI * 3.5) * 0.12 * d.jiggle;
+    ctx.save();
+    ctx.translate(W / 2, 365);
+    ctx.scale(1 + j, 1 - j);
+
+    // Gold-rimmed empty porcelain base plate underneath (revealed as bites are eaten!)
+    ctx.fillStyle = '#f5efe2';
+    ctx.beginPath(); ctx.ellipse(0, 14, 152, 92, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 4; ctx.stroke();
+
+    if (fImg && fImg.complete && d.bitesLeft > 0) {
+      const pw = 330, ph = 260;
+      ctx.save();
+      if (d.bitesLeft < 3) {
+        ctx.beginPath();
+        ctx.rect(-pw / 2, -ph / 2, pw * (d.bitesLeft / 3 + 0.08), ph);
+        ctx.clip();
+      }
+      ctx.drawImage(fImg, -pw / 2, -ph / 2, pw, ph);
+      ctx.restore();
+    } else if (d.bitesLeft === 0) {
+      ctx.font = '900 28px "Noto Serif TC", serif';
+      ctx.fillStyle = '#b88432';
+      ctx.fillText('✦ 光盤完食！✦', 0, 22);
+    }
+
+    // Rising translucent steam wisps
+    if (d.bitesLeft > 0) {
+      ctx.strokeStyle = 'rgba(255, 248, 226, 0.55)';
+      ctx.lineWidth = 4;
+      for (let s = -2; s <= 2; s++) {
+        const wv = Math.sin(game.time * 2.8 + s * 1.4) * 14;
+        ctx.beginPath();
+        ctx.moveTo(s * 34, -40);
+        ctx.quadraticCurveTo(s * 34 + wv, -95, s * 34 - wv, -145);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Stage progress pills
+    ctx.font = '700 16px "Noto Serif TC", serif';
+    ctx.fillStyle = '#f6d87a';
+    const stageTxt = d.bitesLeft === 3 ? '狀態：滿盤熱騰騰（剩 3 口）' : (d.bitesLeft === 2 ? '狀態：已享用 1/3（剩 2 口）' : (d.bitesLeft === 1 ? '狀態：已享用 2/3（剩最後 1 口）' : '狀態：完食達成！攻擊力祝福生效中'));
+    ctx.fillText(stageTxt, W / 2, 514);
+
+    ctx.font = '700 17px "Noto Serif TC", serif';
+    ctx.fillStyle = '#f4ead2';
+    ctx.fillText(d.msg, W / 2, 558);
+
+    // Interactive Button inside canvas
+    ctx.fillStyle = d.done ? '#2e8b57' : '#c8943a';
+    roundRect(ctx, W / 2 - 165, 582, 330, 44, 10); ctx.fill();
+    ctx.strokeStyle = '#fff0b8'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.font = '900 18px "Noto Serif TC", serif';
+    ctx.fillStyle = d.done ? '#fff' : '#1d1108';
+    ctx.fillText(d.done ? '✦ 啟程前往下一章 (Enter)' : '🍴 咬下一口香草飯 (E / 點擊)', W / 2, 610);
+    ctx.restore();
+  }
+
+  function drawCenterBanner(title, sub) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(12, 7, 18, 0.72)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(28, 18, 34, 0.94)';
+    roundRect(ctx, W / 2 - 300, H / 2 - 96, 600, 192, 16); ctx.fill();
+    ctx.strokeStyle = '#e5c16c'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.font = '900 40px "Noto Serif TC", serif';
+    ctx.fillStyle = '#fff0b8';
+    ctx.fillText(title, W / 2, H / 2 - 14);
+    ctx.font = '700 18px "Noto Serif TC", serif';
+    ctx.fillStyle = '#f4ead2';
+    ctx.fillText(sub, W / 2, H / 2 + 44);
+    ctx.restore();
+  }
+
+  function drawVictoryOverlay() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(14, 9, 20, 0.78)';
+    ctx.fillRect(0, 0, W, H);
+    const duo = assets.hero_duo;
+    if (duo && duo.complete) {
+      const h = 340, w = h * (duo.naturalWidth / duo.naturalHeight);
+      ctx.drawImage(duo, W / 2 - w / 2, 160, w, h);
+    }
+    ctx.textAlign = 'center';
+    ctx.font = '900 48px "Noto Serif TC", serif';
+    ctx.fillStyle = '#fff0b8';
+    ctx.fillText('✦ 星海繪卷・全章節通關 ✦', W / 2, 118);
+    ctx.font = '700 22px "Noto Serif TC", serif';
+    ctx.fillStyle = '#f6d87a';
+    ctx.fillText(`總分 ${game.score}  ·  最高連段 ${game.maxCombo} HIT  ·  擊破 ${game.koCount} 名敵軍`, W / 2, 558);
+    ctx.font = '700 17px "Noto Serif TC", serif';
+    ctx.fillStyle = '#f4ead2';
+    ctx.fillText('按 Enter 或點擊畫面返回主視覺標題頁', W / 2, 616);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 8. UI CONTROLS, ASSET HUB DRAWER & GAME LOOP BOOT
+  // =========================================================================
+  function renderAssetGrid() {
+    const grid = document.getElementById('assetGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    for (const entry of ASSET_CATALOG) {
+      const im = assets[entry.key];
+      const card = document.createElement('div');
+      card.className = 'asset-card';
+      card.innerHTML = `
+        <div class="asset-thumb">${im ? `<img src="${im.src}" alt="" />` : '<span style="font-size:11px;color:#9c7432;">載入中...</span>'}</div>
+        <div class="asset-name">${entry.label}</div>
+        <div class="asset-meta">${im ? `${im.naturalWidth}×${im.naturalHeight} px · 已套用` : entry.path}</div>
+        <label class="btn-vw" style="text-align:center;font-size:11px;padding:4px 8px;">
+          📂 替換本地素材預覽
+          <input type="file" accept="image/*" style="display:none" />
+        </label>
+      `;
+      card.querySelector('input').onchange = (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const custom = new Image();
+          custom.onload = () => { assets[entry.key] = custom; renderAssetGrid(); };
+          custom.src = r.result;
+        };
+        r.readAsDataURL(f);
+      };
+      grid.appendChild(card);
+    }
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+    canvas.focus();
+  }
+
+  canvas.addEventListener('pointerdown', () => {
+    canvas.focus();
+    audio.ensure();
+    if (game.screen === 'title' || game.screen === 'interlude' || game.screen === 'victory' || game.screen === 'gameover') {
+      input.trigger('start');
+    } else if (game.screen === 'feast') {
+      takeDiningBite();
+    }
+  });
+
+  document.querySelectorAll('[data-act]').forEach(btn => {
+    const a = btn.dataset.act;
+    const down = (e) => {
+      e.preventDefault(); audio.ensure(); btn.classList.add('pressed');
+      if (['left', 'right', 'up', 'down'].includes(a)) input.held[a] = true;
+      else input.trigger(a);
+    };
+    const up = (e) => {
+      e.preventDefault(); btn.classList.remove('pressed');
+      if (['left', 'right', 'up', 'down'].includes(a)) input.held[a] = false;
+    };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+  });
+
+  const chapterJumpEl = document.getElementById('chapterJump');
+  if (chapterJumpEl) {
+    chapterJumpEl.onchange = () => {
+      const val = chapterJumpEl.value;
+      if (!val) return;
+      audio.ensure();
+      if (!game.player) startNewAdventure(game.activeHeroIdx);
+      if (val === 'boss') {
+        loadChapterPlay(2);
+        game.zoneCleared[0] = true;
+        game.player.x = 1880;
+        game.camX = 1600;
+        game.player.sp = 100;
+        showBanner('最終決戰：鐘樓書包古龍機兵 現身！');
+      } else {
+        loadChapterPlay(Number(val));
+        showBanner(CHAPTERS[Number(val)].title);
+      }
+      chapterJumpEl.value = '';
+      canvas.focus();
+    };
+  }
+
+  document.getElementById('btnFeastQuick').onclick = () => {
+    audio.ensure();
+    if (game.screen === 'playing') openDiningInterlude('resume');
+    else if (game.screen === 'feast') takeDiningBite();
+    else { startNewAdventure(game.activeHeroIdx); loadChapterPlay(0); openDiningInterlude('resume'); }
+  };
+  document.getElementById('btnAssets').onclick = () => { renderAssetGrid(); document.getElementById('assetModal').classList.add('open'); };
+  document.getElementById('closeAssetModal').onclick = closeModals;
+  document.getElementById('btnHelp').onclick = () => document.getElementById('helpModal').classList.add('open');
+  document.getElementById('closeHelpModal').onclick = closeModals;
+  document.getElementById('btnAudio').onclick = (e) => {
+    const on = audio.toggle();
+    e.target.textContent = on ? '🎵 音樂開' : '🔇 靜音';
+    e.target.classList.toggle('active', on);
+  };
+  document.getElementById('btnTouch').onclick = (e) => {
+    const on = document.getElementById('touchLayer').classList.toggle('show');
+    e.target.classList.toggle('active', on);
+  };
+  document.getElementById('btnFull').onclick = () => {
+    const fr = document.getElementById('stageFrame');
+    if (!document.fullscreenElement) fr.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  };
+
+  // Support Android TV fullscreen mode (?tv=1)
+  if (new URLSearchParams(location.search).get('tv') === '1') {
+    document.querySelector('.topbar')?.style.setProperty('display', 'none');
+    document.querySelector('.controls-bar')?.style.setProperty('display', 'none');
+    document.querySelector('.shell')?.style.setProperty('padding', '0');
+    const fr = document.getElementById('stageFrame');
+    if (fr) { fr.style.width = '100vw'; fr.style.height = '100vh'; fr.style.borderRadius = '0'; fr.style.border = '0'; }
+  }
+
+  // Expose QA handle
+  window.__VANILLAWARE_GAME__ = { game, assets, startNewAdventure, loadChapterPlay, openDiningInterlude, takeDiningBite, swapActiveHero, CHAPTERS };
+
+  preloadAllAssets();
+  renderAssetGrid();
+
+  let lastTs = performance.now(), acc = 0;
+  function loop(ts) {
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    acc += dt;
+    while (acc >= FIXED_DT) {
+      update(FIXED_DT);
+      acc -= FIXED_DT;
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
