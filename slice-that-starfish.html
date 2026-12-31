@@ -76,19 +76,19 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       pointer-events: auto;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: linear-gradient(180deg, rgba(66, 36, 16, 0.92), rgba(38, 20, 8, 0.94));
       border: 1.5px solid #b57b42;
       border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 13px;
+      padding: 5px 10px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--text);
       box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 210, 0.25);
@@ -523,7 +523,7 @@
     /* Dance Showtime Banner */
     .showtime-banner {
       position: fixed;
-      top: 72px;
+      top: 82px;
       left: 50%;
       transform: translateX(-50%) scale(0.92);
       z-index: 25;
@@ -698,6 +698,7 @@
         <div class="pill play-only hidden" id="pillStage"><span id="hudStageIcon">🔪</span> <span id="hudStageText">Stage 1</span></div>
         <div class="pill mint play-only hidden" id="pillTarget"><span id="hudTargetIcon">🐟</span> <strong id="hudTargetText">1/1</strong></div>
         <div class="pill coral play-only hidden" id="pillGarnish">🧅 <span data-i18n="minced">配菜</span> <strong id="hudGarnish">0</strong></div>
+        <div class="pill play-only hidden" id="pillSlices" style="border-color:#fb7185;">🍣 <span data-i18n="slices">切塊</span> <strong id="hudSlices" style="color:#fda4af;">0</strong></div>
         <div class="pill sky play-only hidden" id="pillTimer"><span id="hudTimerIcon">⏱️</span> <strong id="hudTimer">00:00.0</strong></div>
       </div>
 
@@ -786,6 +787,7 @@
         <button type="button" id="btnFishDash" class="btn-mint btn-lg">💨 <span data-i18n="dash">閃避 (Space)</span></button>
         <button type="button" id="btnFishTaunt" class="btn-violet btn-lg">🕺 <span data-i18n="taunt">尬舞回體 (E)</span></button>
       </div>
+      <button type="button" id="btnFinishFever" class="btn-emerald btn-lg hidden">✅ <span data-i18n="finishFever">完成結算</span></button>
       <button type="button" id="btnStages" class="btn-gold">🗺️ <span data-i18n="stages">選關</span></button>
     </div>
 
@@ -945,10 +947,10 @@
     // =========================================================================
     const I18N = {
       zh: {
-        menu: '選單', minced: '配菜', find: '找魚', retry: '重試', knives: '刀架',
+        menu: '選單', minced: '配菜', slices: '切塊', finishFever: '完成結算', find: '找魚', retry: '重試', knives: '刀架',
         collection: '收藏', stages: '選關', stagesTitle: '關卡選擇（12 關）',
         dash: '閃避 (Space)', taunt: '尬舞回體 (E)',
-        titleTagline: '⭐ 星光海產店寫實版 • 12 關卡 × 10 種寫實海鮮 × 廚師 / 魚魚雙模式',
+        titleTagline: '⭐ 星光海產店寫實版 • 12 關卡 × 10 種寫實海鮮 × 物理切割連斬',
         startChef: '開始遊戲', speedrunShort: '速通榜',
         startFish: '我當那條魚（生存模式）', controls: '操作與攻略說明',
         knifeShopTitle: '星光刀架工坊（12 把）', collectionTitle: '寫實海鮮圖鑑、演出與點歌機',
@@ -962,10 +964,10 @@
         langToggle: '🌐 English',
       },
       en: {
-        menu: 'Menu', minced: 'Veggies', find: 'Find', retry: 'Retry', knives: 'Knives',
+        menu: 'Menu', minced: 'Veggies', slices: 'Pieces', finishFever: 'Finish Stage', find: 'Find', retry: 'Retry', knives: 'Knives',
         collection: 'Gallery', stages: 'Stages', stagesTitle: 'Stage Select (12 Stages)',
         dash: 'Dash (Space)', taunt: 'Dance (+STA, E)',
-        titleTagline: '⭐ Realistic Starfish Kitchen • 12 Stages × 10 Realistic Seafood × Chef & Fish Modes',
+        titleTagline: '⭐ Realistic Starfish Kitchen • 12 Stages × 10 Realistic Seafood × Physics Slicing',
         startChef: 'Start Game', speedrunShort: 'Speedrun',
         startFish: 'Play as the Fish (Survival)', controls: 'Controls & Guide',
         knifeShopTitle: 'Starfish Knife Rack (12)', collectionTitle: 'Seafood Dex, Shows & Jukebox',
@@ -1218,6 +1220,11 @@
       const SFX = {
         chopWood() { tone(170, 0.085, 'triangle', 0.24, 58); noise(0.06, 0.15, 920); },
         sliceGarnish() { tone(540, 0.05, 'sine', 0.12, 980); noise(0.045, 0.11, 2400); },
+        sliceMeat(pitch = 1) {
+          tone(360 * pitch, 0.055, 'triangle', 0.16, 140 * pitch);
+          tone(760 * pitch, 0.045, 'sine', 0.09, 1280 * pitch, 0.012);
+          noise(0.065, 0.15, 1900);
+        },
         fishDodge() { tone(280, 0.14, 'sine', 0.15, 680); tone(420, 0.10, 'triangle', 0.09, 880, 0.04); },
         fishHit() { tone(520, 0.08, 'sawtooth', 0.16, 190); tone(880, 0.12, 'triangle', 0.14, 1320, 0.04); noise(0.08, 0.16, 1600); },
         bounce() { tone(190, 0.20, 'sine', 0.18, 520); tone(520, 0.12, 'sine', 0.12, 240, 0.08); },
@@ -1472,11 +1479,16 @@
       },
 
       fishes: [],
+      meatChunks: [],
       garnishes: [],
       particles: [],
       inkBlots: [],
       floatTexts: [],
       slashEffects: [],
+      sashimiCuts: 0,
+      sashimiBonusActive: false,
+      sashimiBonusTimer: 0,
+      chopSeq: 0,
 
       playerFish: null,
       aiChef: null,
@@ -1576,6 +1588,441 @@
         }
       }
       return choppedAny;
+    }
+
+    // =========================================================================
+    // 8B. REAL-TIME 2D CONVEX-POLYGON SEAFOOD PHYSICS SLICER
+    // =========================================================================
+    const FLESH_PALETTE = {
+      tuna:     { rim: '#e11d48', hi: '#fda4af', juice: '#be123c' },
+      snapper:  { rim: '#fb7185', hi: '#ffe4e6', juice: '#f43f5e' },
+      starboss: { rim: '#fb923c', hi: '#fef08a', juice: '#f59e0b' },
+      lobster:  { rim: '#fdba74', hi: '#fff7ed', juice: '#ea580c' },
+      squid:    { rim: '#e2e8f0', hi: '#ffffff', juice: '#cbd5e1' },
+      mackerel: { rim: '#fda4af', hi: '#fff1f2', juice: '#fb7185' },
+      saury:    { rim: '#fecdd3', hi: '#fff1f2', juice: '#f43f5e' },
+      tilapia:  { rim: '#fecdd3', hi: '#fff7ed', juice: '#fb7185' },
+      puffer:   { rim: '#fef08a', hi: '#ffffff', juice: '#eab308' },
+      ribbon:   { rim: '#f1f5f9', hi: '#ffffff', juice: '#fda4af' },
+    };
+
+    const MAX_MEAT_CHUNKS = 110;
+    const MIN_SLICE_AREA = 240; // Allows slicing 1 fish into 2 -> 4 -> 8 -> 16 -> 32+ sashimi cubes!
+
+    function polyAreaAndCentroid(poly) {
+      let area2 = 0, cx = 0, cy = 0;
+      const n = poly.length;
+      for (let i = 0; i < n; i++) {
+        const a = poly[i], b = poly[(i + 1) % n];
+        const cross = a.x * b.y - b.x * a.y;
+        area2 += cross;
+        cx += (a.x + b.x) * cross;
+        cy += (a.y + b.y) * cross;
+      }
+      const area = Math.abs(area2) * 0.5;
+      if (Math.abs(area2) < 1e-4) {
+        let sx = 0, sy = 0;
+        for (const p of poly) { sx += p.x; sy += p.y; }
+        return { area: 0, cx: sx / n, cy: sy / n };
+      }
+      return { area, cx: cx / (3 * area2), cy: cy / (3 * area2) };
+    }
+
+    function computeChunkBounds(poly) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxR = 0;
+      for (const p of poly) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+        const r = Math.hypot(p.x, p.y);
+        if (r > maxR) maxR = r;
+      }
+      return { rx: Math.max(8, (maxX - minX) * 0.5), ry: Math.max(8, (maxY - minY) * 0.5), boundR: Math.max(10, maxR) };
+    }
+
+    // Sutherland-Hodgman half-plane clip: keeps vertices where (v - P) . N >= 0
+    // Marks the newly created cut chord vertex so we can render realistic glistening sashimi flesh along cut seams!
+    function clipPolyHalfPlane(poly, px, py, nx, ny) {
+      const out = [];
+      const n = poly.length;
+      if (n < 3) return out;
+      const EPS = 1e-5;
+
+      for (let i = 0; i < n; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % n];
+        const da = (a.x - px) * nx + (a.y - py) * ny;
+        const db = (b.x - px) * nx + (b.y - py) * ny;
+        const aIn = da >= -EPS;
+        const bIn = db >= -EPS;
+
+        if (aIn && bIn) {
+          out.push({ x: b.x, y: b.y, cut: b.cut });
+        } else if (aIn && !bIn) {
+          const t = da / (da - db);
+          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, cut: true });
+        } else if (!aIn && bIn) {
+          const t = da / (da - db);
+          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, cut: false });
+          out.push({ x: b.x, y: b.y, cut: b.cut });
+        }
+      }
+
+      // Deduplicate near-identical consecutive vertices
+      const clean = [];
+      for (let i = 0; i < out.length; i++) {
+        const prev = clean[clean.length - 1];
+        if (!prev || Math.hypot(out[i].x - prev.x, out[i].y - prev.y) > 0.75) {
+          clean.push(out[i]);
+        }
+      }
+      if (clean.length >= 2 && Math.hypot(clean[0].x - clean[clean.length - 1].x, clean[0].y - clean[clean.length - 1].y) <= 0.75) {
+        clean.pop();
+      }
+      return clean;
+    }
+
+    function createChildChunk(parent, subPoly, localNormalX, localNormalY, sideSign, impulseScale = 1) {
+      const { area, cx, cy } = polyAreaAndCentroid(subPoly);
+      if (subPoly.length < 3 || area < 65) return null;
+
+      const centered = subPoly.map((v) => ({ x: v.x - cx, y: v.y - cy, cut: v.cut }));
+      const bounds = computeChunkBounds(centered);
+      const cosR = Math.cos(parent.rot);
+      const sinR = Math.sin(parent.rot);
+
+      // Exact world position of the new child's center of mass (zero visual pop!)
+      const wx = parent.x + cx * cosR - cy * sinR;
+      const wy = parent.y + cx * sinR + cy * cosR;
+
+      // World-space separation normal perpendicular to the blade line
+      const wnx = localNormalX * cosR - localNormalY * sinR;
+      const wny = localNormalX * sinR + localNormalY * cosR;
+      const kick = (115 + Math.random() * 95) * impulseScale;
+
+      return {
+        speciesId: parent.speciesId,
+        sp: parent.sp,
+        dw: parent.dw,
+        dh: parent.dh,
+        flipX: parent.flipX,
+        x: wx + wnx * sideSign * 3.5,
+        y: wy + wny * sideSign * 3.5,
+        z: Math.max(4, parent.z + 4),
+        vx: parent.vx * 0.45 + wnx * sideSign * kick + (Math.random() - 0.5) * 45,
+        vy: parent.vy * 0.45 + wny * sideSign * kick + (Math.random() - 0.5) * 45,
+        vz: (145 + Math.random() * 115) * impulseScale,
+        rot: parent.rot,
+        vrot: sideSign * (2.6 + Math.random() * 4.5) * impulseScale,
+        poly: centered,
+        texOffsetX: parent.texOffsetX - cx,
+        texOffsetY: parent.texOffsetY - cy,
+        area,
+        rx: bounds.rx,
+        ry: bounds.ry,
+        boundR: bounds.boundR,
+        gen: parent.gen + 1,
+        flash: 0.16,
+      };
+    }
+
+    function splitChunkByWorldLine(chunk, wx, wy, cutAngle, knifeRadius, forceCenterBias = false) {
+      if (chunk.area < MIN_SLICE_AREA) return null;
+
+      // Transform strike point & blade cut normal into chunk's local rotated coordinates
+      const dx = wx - chunk.x;
+      const dy = wy - chunk.y;
+      const dist = Math.hypot(dx, dy);
+      if (!forceCenterBias && dist > knifeRadius + chunk.boundR * 0.92) return null;
+
+      const cosN = Math.cos(-chunk.rot);
+      const sinN = Math.sin(-chunk.rot);
+      let lpx = dx * cosN - dy * sinN;
+      let lpy = dx * sinN + dy * cosN;
+
+      // Blade runs along cutAngle; normal is perpendicular to cutAngle
+      const localAngle = cutAngle - chunk.rot;
+      const lnx = -Math.sin(localAngle);
+      const lny = Math.cos(localAngle);
+
+      const attemptSplit = (px, py) => {
+        const pos = clipPolyHalfPlane(chunk.poly, px, py, lnx, lny);
+        const neg = clipPolyHalfPlane(chunk.poly, px, py, -lnx, -lny);
+        if (pos.length < 3 || neg.length < 3) return null;
+        const a1 = polyAreaAndCentroid(pos).area;
+        const a2 = polyAreaAndCentroid(neg).area;
+        if (a1 < 75 || a2 < 75) return null;
+        return { pos, neg };
+      };
+
+      // Try exact blade line first; if it only grazes a corner, gently pull cut line toward chunk center so every juicy chop splits cleanly!
+      let res = attemptSplit(lpx, lpy);
+      if (!res) res = attemptSplit(lpx * 0.42, lpy * 0.42);
+      if (!res && (forceCenterBias || dist <= knifeRadius + chunk.boundR * 0.55)) {
+        res = attemptSplit(0, 0);
+      }
+      if (!res) return null;
+
+      const imp = Math.max(0.65, 1.15 - chunk.gen * 0.08);
+      const c1 = createChildChunk(chunk, res.pos, lnx, lny, 1, imp);
+      const c2 = createChildChunk(chunk, res.neg, lnx, lny, -1, imp);
+      if (!c1 || !c2) return null;
+      return [c1, c2];
+    }
+
+    function spawnInitialFishSlices(f, cutX, cutY, cutAngle) {
+      const sp = f.sp;
+      const img = ASSETS.fish[f.speciesId];
+      const dw = sp.spriteW || 220;
+      const dh = img ? (dw * img.height / img.width) : (dw * 0.44);
+      const flipX = f.facing === 1 ? -1 : 1;
+
+      // Full fish sprite hull rectangle (tight to transparent sprite bounds)
+      const hw = dw * 0.5, hh = dh * 0.5;
+      const initPoly = [
+        { x: -hw, y: -hh, cut: false },
+        { x:  hw, y: -hh, cut: false },
+        { x:  hw, y:  hh, cut: false },
+        { x: -hw, y:  hh, cut: false },
+      ];
+      const { area } = polyAreaAndCentroid(initPoly);
+      const bounds = computeChunkBounds(initPoly);
+      const wholeChunk = {
+        speciesId: f.speciesId,
+        sp,
+        dw, dh, flipX,
+        x: f.x, y: f.y, z: Math.max(2, f.z),
+        vx: f.vx * 0.3, vy: f.vy * 0.3, vz: 0,
+        rot: Math.sin(f.wigglePhase * 0.85) * 0.065,
+        vrot: 0,
+        poly: initPoly,
+        texOffsetX: 0,
+        texOffsetY: 0,
+        area,
+        rx: bounds.rx, ry: bounds.ry, boundR: bounds.boundR,
+        gen: 0,
+        flash: 0.2,
+      };
+
+      const pal = FLESH_PALETTE[f.speciesId] || FLESH_PALETTE.mackerel;
+      addJuiceSplatter(f.x, f.y, pal.juice, 30);
+
+      // Slice immediately along the cleaver's real cut line!
+      const parts = splitChunkByWorldLine(wholeChunk, cutX, cutY, cutAngle, 180, true);
+      if (parts) {
+        state.meatChunks.push(parts[0], parts[1]);
+        state.sashimiCuts += 2;
+      } else {
+        state.meatChunks.push(wholeChunk);
+        state.sashimiCuts += 1;
+      }
+    }
+
+    function sliceMeatChunksAt(wx, wy, radius, cutAngle) {
+      if (!state.meatChunks.length) return 0;
+      let newlyCut = 0;
+      const additions = [];
+      const knife = getKnife();
+
+      for (let i = state.meatChunks.length - 1; i >= 0; i--) {
+        const ch = state.meatChunks[i];
+        const dist = Math.hypot(ch.x - wx, ch.y - wy);
+        if (dist > radius + ch.boundR * 0.92) continue;
+
+        if (ch.area >= MIN_SLICE_AREA && state.meatChunks.length + additions.length < MAX_MEAT_CHUNKS) {
+          const split = splitChunkByWorldLine(ch, wx, wy, cutAngle, radius, false);
+          if (split) {
+            const pal = FLESH_PALETTE[ch.speciesId] || FLESH_PALETTE.mackerel;
+            addJuiceSplatter(ch.x, ch.y, pal.juice, Math.min(24, ch.boundR * 0.55));
+            spawnParticles(ch.x, ch.y, pal.rim, 7, 195);
+            spawnParticles(ch.x, ch.y, pal.hi, 4, 150);
+            state.meatChunks.splice(i, 1);
+            additions.push(split[0], split[1]);
+            newlyCut++;
+            continue;
+          }
+        }
+
+        // Already bite-sized minced sashimi tartare: send it flying & bouncing!
+        const pushAng = Math.atan2(ch.y - wy, ch.x - wx) + (Math.random() - 0.5) * 0.7;
+        const pushSpd = 120 + Math.random() * 140;
+        ch.vx += Math.cos(pushAng) * pushSpd;
+        ch.vy += Math.sin(pushAng) * pushSpd;
+        ch.vz = Math.max(ch.vz, 125 + Math.random() * 105);
+        ch.vrot += (Math.random() - 0.5) * 14;
+        ch.flash = 0.1;
+      }
+
+      if (additions.length) {
+        state.meatChunks.push(...additions);
+        state.sashimiCuts += newlyCut;
+        const pitch = Math.min(1.55, 0.95 + Math.min(12, state.meatChunks.length) * 0.045);
+        AudioEngine.SFX.sliceMeat(pitch);
+        const coinGain = Math.min(8, Math.round(newlyCut * 2 * knife.coinMult));
+        state.coinsEarned += coinGain;
+        save.coins += coinGain;
+        state.shake = Math.max(state.shake, 7);
+        state.hitstop = Math.max(state.hitstop, 0.018);
+
+        const totalPieces = state.meatChunks.length;
+        addFloatText(
+          wx, wy - 36,
+          lang === 'zh' ? `🍣 物理切片！${totalPieces} 塊 (+${coinGain}🪙)` : `🍣 SLICED! ${totalPieces} pcs (+${coinGain}🪙)`,
+          '#fda4af'
+        );
+      }
+      return newlyCut;
+    }
+
+    function updateMeatChunks(dt) {
+      const list = state.meatChunks;
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        if (c.flash > 0) c.flash -= dt;
+
+        // Rigid-body arc + board bounce
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.rot += c.vrot * dt;
+
+        if (c.z > 0 || c.vz !== 0) {
+          c.z += c.vz * dt;
+          c.vz -= 960 * dt;
+          if (c.z <= 0) {
+            c.z = 0;
+            if (Math.abs(c.vz) > 95) {
+              c.vz = -c.vz * 0.34;
+              c.vx *= 0.80;
+              c.vy *= 0.80;
+              c.vrot *= 0.75;
+            } else {
+              c.vz = 0;
+            }
+          }
+        } else {
+          // Wood board friction
+          const damp = Math.pow(0.06, dt);
+          c.vx *= damp;
+          c.vy *= damp;
+          c.vrot *= Math.pow(0.04, dt);
+          if (Math.abs(c.vx) < 2) c.vx = 0;
+          if (Math.abs(c.vy) < 2) c.vy = 0;
+          if (Math.abs(c.vrot) < 0.05) c.vrot = 0;
+        }
+
+        // Keep neatly inside cutting board
+        const pad = Math.max(24, c.boundR * 0.55);
+        if (c.x < BOARD.x + pad) { c.x = BOARD.x + pad; c.vx = Math.abs(c.vx) * 0.5; }
+        if (c.x > BOARD.x + BOARD.w - pad) { c.x = BOARD.x + BOARD.w - pad; c.vx = -Math.abs(c.vx) * 0.5; }
+        if (c.y < BOARD.y + pad) { c.y = BOARD.y + pad; c.vy = Math.abs(c.vy) * 0.5; }
+        if (c.y > BOARD.y + BOARD.h - pad) { c.y = BOARD.y + BOARD.h - pad; c.vy = -Math.abs(c.vy) * 0.5; }
+      }
+
+      // Soft pairwise separation so sliced sashimi pieces spread out naturally instead of stacking!
+      const n = Math.min(list.length, 48);
+      for (let i = 0; i < n; i++) {
+        const a = list[i];
+        if (a.z > 14) continue;
+        for (let j = i + 1; j < n; j++) {
+          const b = list[j];
+          if (b.z > 14) continue;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const minDist = (a.boundR + b.boundR) * 0.42;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 0.01 && d2 < minDist * minDist) {
+            const d = Math.sqrt(d2);
+            const push = (minDist - d) * 4.2 * dt;
+            const nx = dx / d, ny = dy / d;
+            a.x -= nx * push; a.y -= ny * push;
+            b.x += nx * push; b.y += ny * push;
+          }
+        }
+      }
+    }
+
+    function drawMeatChunk(c) {
+      const img = ASSETS.fish[c.speciesId];
+      const pal = FLESH_PALETTE[c.speciesId] || FLESH_PALETTE.mackerel;
+      const shadowScale = clamp(1 - c.z / 300, 0.45, 1);
+
+      // Soft realistic drop shadow sized organically to the cut piece
+      ctx.save();
+      ctx.translate(c.x + 6 + c.z * 0.14, c.y + 8 + c.z * 0.14);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = 'rgba(18, 6, 1, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, c.rx * 0.88 * shadowScale, c.ry * 0.82 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Draw clipped photorealistic texture piece!
+      ctx.save();
+      ctx.translate(c.x, c.y - c.z);
+      ctx.rotate(c.rot);
+
+      ctx.beginPath();
+      for (let i = 0; i < c.poly.length; i++) {
+        if (i === 0) ctx.moveTo(c.poly[i].x, c.poly[i].y);
+        else ctx.lineTo(c.poly[i].x, c.poly[i].y);
+      }
+      ctx.closePath();
+
+      ctx.save();
+      ctx.clip();
+
+      if (img) {
+        ctx.save();
+        if (c.flash > 0) ctx.filter = 'brightness(1.55)';
+        ctx.translate(c.texOffsetX, c.texOffsetY);
+        if (c.flipX === -1) ctx.scale(-1, 1);
+        ctx.drawImage(img, -c.dw * 0.5, -c.dh * 0.5, c.dw, c.dh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = c.sp.bodyA;
+        ctx.fill();
+      }
+
+      // Draw realistic glistening sashimi flesh cross-section ONLY along freshly cut seams inside the fish body ellipse!
+      const erx = c.dw * 0.44;
+      const ery = c.dh * 0.37;
+      for (let i = 0; i < c.poly.length; i++) {
+        const a = c.poly[i];
+        const b = c.poly[(i + 1) % c.poly.length];
+        if (!a.cut) continue;
+
+        // Clip cut chord [a, b] against fish body ellipse so no seam draws in empty transparent fin corners
+        const ax = (a.x - c.texOffsetX) / erx, ay = (a.y - c.texOffsetY) / ery;
+        const bx = (b.x - c.texOffsetX) / erx, by = (b.y - c.texOffsetY) / ery;
+        const dx = bx - ax, dy = by - ay;
+        const qa = dx * dx + dy * dy;
+        if (qa < 1e-5) continue;
+        const qb = 2 * (ax * dx + ay * dy);
+        const qc = ax * ax + ay * ay - 1;
+        const disc = qb * qb - 4 * qa * qc;
+        if (disc <= 0) continue;
+        const sq = Math.sqrt(disc);
+        const t0 = clamp((-qb - sq) / (2 * qa), 0, 1);
+        const t1 = clamp((-qb + sq) / (2 * qa), 0, 1);
+        if (t1 - t0 < 0.04) continue;
+
+        const sx = a.x + (b.x - a.x) * t0;
+        const sy = a.y + (b.y - a.y) * t0;
+        const ex = a.x + (b.x - a.x) * t1;
+        const ey = a.y + (b.y - a.y) * t1;
+
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+
+        ctx.strokeStyle = pal.hi;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+      }
+
+      ctx.restore();
+      ctx.restore();
     }
 
     // =========================================================================
@@ -1872,17 +2319,23 @@
       }
 
       let hitFishCount = 0;
+      let hitChunksCount = 0;
       let bounced = false;
       let garnishesHit = 0;
 
+      // Cycle natural kitchen dicing angles (vertical, diagonal, horizontal, cross-cut) so consecutive chops dice seafood into cubes!
+      const DICE_ANGLES = [1.42, 0.42, -1.18, -0.26, 1.05, -0.78];
+      const baseCutAngle = DICE_ANGLES[state.chopSeq++ % DICE_ANGLES.length] + (Math.random() - 0.5) * 0.16;
+
       for (const pt of strikePoints) {
-        addKnifeScar(pt.x, pt.y, -0.22 + (Math.random() - 0.5) * 0.35, knife.radius * 1.45);
+        addKnifeScar(pt.x, pt.y, baseCutAngle, knife.radius * 1.45);
         state.slashEffects.push({
           x: pt.x, y: pt.y, r: knife.radius,
           life: 0.22, maxLife: 0.22,
           color: knife.rainbow ? `hsl(${(state.time * 220) % 360}, 95%, 68%)` : (knife.lightning ? '#fde047' : (knife.frost ? '#7dd3fc' : '#ffffff'))
         });
         garnishesHit += chopGarnishesAt(pt.x, pt.y, knife.radius * 1.05);
+        hitChunksCount += sliceMeatChunksAt(pt.x, pt.y, knife.radius * 1.08, baseCutAngle);
 
         for (const f of state.fishes) {
           if (!f.alive) continue;
@@ -1925,19 +2378,18 @@
             state.hitstop = 0.045;
             state.shake = 14;
             AudioEngine.SFX.fishHit();
-            spawnParticles(f.x, f.y, f.sp.bodyA, 16, 260);
+            const pal = FLESH_PALETTE[f.speciesId] || FLESH_PALETTE.mackerel;
+            spawnParticles(f.x, f.y, pal.rim, 14, 260);
             spawnParticles(f.x, f.y, '#fef08a', 10, 220);
 
             if (f.hp <= 0) {
               f.alive = false;
               f.state = 'sliced';
-              f.vz = 250;
-              f.vx = (Math.random() - 0.5) * 200;
-              f.vy = (Math.random() - 0.5) * 150;
+              spawnInitialFishSlices(f, pt.x, pt.y, baseCutAngle);
               const coinGain = Math.round(25 * knife.coinMult);
               state.coinsEarned += coinGain;
               save.coins += coinGain;
-              addFloatText(f.x, f.y - 42, lang === 'zh' ? `💥 斬殺！+${coinGain}🪙` : `💥 SLICED! +${coinGain}🪙`, '#fde047');
+              addFloatText(f.x, f.y - 46, lang === 'zh' ? `💥 斬殺！繼續狂切！+${coinGain}🪙` : `💥 SLICED! KEEP CHOPPING! +${coinGain}🪙`, '#fde047');
               if (!save.discoveredFish.includes(f.speciesId)) {
                 save.discoveredFish.push(f.speciesId);
                 persistSave();
@@ -1953,11 +2405,11 @@
         }
       }
 
-      if (hitFishCount === 0) {
+      if (hitFishCount === 0 && hitChunksCount === 0) {
         AudioEngine.SFX.chopWood();
         state.shake = Math.max(state.shake, 5);
         spawnParticles(cx, cy, '#f5deb3', 6, 120);
-        if (!bounced) {
+        if (!bounced && !state.sashimiBonusActive) {
           state.whiffs++;
           addSmugness(16);
           if (state.whiffs === 4) setMascot('配菜都快切完啦，魚卻還在旁邊散步！試著預判牠的落點～', 'All the veggies are getting minced! Predict where the fish lands!');
@@ -1968,10 +2420,19 @@
         }
       }
 
-      if (state.fishes.every((f) => !f.alive)) {
-        setTimeout(() => {
-          if (state.screen === 'playing' && state.mode === 'chef') completeChefStage();
-        }, 560);
+      if (state.fishes.every((f) => !f.alive) && !state.sashimiBonusActive) {
+        state.sashimiBonusActive = true;
+        state.sashimiBonusTimer = state.speedrun ? 0.9 : 5.5;
+        state.showtimeTimer = 0;
+        const banner = document.getElementById('showtimeBanner');
+        banner.classList.add('active');
+        if (!state.speedrun) {
+          document.getElementById('btnFinishFever').classList.remove('hidden');
+          setMascot(
+            '斬殺成功！趁這 5.5 秒瘋狂連切，把海鮮切成超多小塊生魚片賺加碼金幣吧！！',
+            'SLICED! Go wild for 5.5s and dice the seafood into bite-sized sashimi for bonus coins!'
+          );
+        }
       }
     }
 
@@ -1989,6 +2450,11 @@
       state.fishScore = 0;
       state.chefRage = 1;
       state.mincedCount = 0;
+      state.meatChunks = [];
+      state.sashimiCuts = 0;
+      state.sashimiBonusActive = false;
+      state.sashimiBonusTimer = 0;
+      document.getElementById('btnFinishFever').classList.add('hidden');
       state.inkBlots = []; state.particles = []; state.floatTexts = []; state.slashEffects = [];
 
       bakeKitchenBoard('#b8763b');
@@ -2158,7 +2624,15 @@
             AudioEngine.SFX.oof();
             spawnParticles(pf.x, pf.y, '#fb7185', 18, 260);
             addFloatText(pf.x, pf.y - 44, lang === 'zh' ? '💥 挨了一刀！' : '💥 OUCH!', '#fb7185');
-            if (pf.hp <= 0) { finishFishMode(); return; }
+            if (pf.hp <= 0) {
+              spawnInitialFishSlices({
+                speciesId: 'mackerel', sp: FISH_SPECIES.mackerel,
+                x: pf.x, y: pf.y, z: pf.z, vx: pf.vx, vy: pf.vy,
+                facing: pf.facing, wigglePhase: pf.wiggle
+              }, chef.targetX, chef.targetY, 1.35);
+              finishFishMode();
+              return;
+            }
           } else {
             AudioEngine.SFX.chopWood();
             if (hitDist < 160) {
@@ -2235,6 +2709,8 @@
       const stage = STAGES[state.stageIndex];
       state.stageTime = 0; state.whiffs = 0; state.mincedCount = 0; state.coinsEarned = 0;
       state.smugness = 0; state.showtimeTimer = 0; state.activeShow = null;
+      state.meatChunks = []; state.sashimiCuts = 0;
+      state.sashimiBonusActive = false; state.sashimiBonusTimer = 0;
       state.inkBlots = []; state.particles = []; state.floatTexts = []; state.slashEffects = [];
 
       bakeKitchenBoard(stage.bgTint);
@@ -2252,6 +2728,7 @@
       document.getElementById('resultOverlay').classList.add('hidden');
       setGameplayChromeVisible(true);
       document.getElementById('fishControls').classList.remove('visible');
+      document.getElementById('btnFinishFever').classList.add('hidden');
       document.getElementById('showtimeBanner').classList.remove('active');
 
       AudioEngine.playTrack(stage.track || 'kitchen');
@@ -2264,6 +2741,11 @@
     }
 
     function completeChefStage() {
+      state.sashimiBonusActive = false;
+      state.sashimiBonusTimer = 0;
+      document.getElementById('btnFinishFever').classList.add('hidden');
+      document.getElementById('showtimeBanner').classList.remove('active');
+
       const stage = STAGES[state.stageIndex];
       const knife = getKnife();
       const stageBonus = Math.round(stage.reward * knife.coinMult);
@@ -2295,15 +2777,16 @@
       state.screen = 'result';
       AudioEngine.SFX.victory();
 
+      const totalPieces = state.meatChunks.length;
       document.getElementById('resBadge').textContent = speedrunTotalMs ? '⚡ 5-STAGE SPEEDRUN!' : `🎉 STAGE ${stage.id} CLEAR!`;
       document.getElementById('resTitle').textContent = speedrunTotalMs ? t('speedrunDone') : t('stageClear');
       document.getElementById('resSub').textContent = speedrunTotalMs
         ? (lang === 'zh' ? `前 5 關連闖總耗時 ${formatTime(speedrunTotalMs)}！太神啦主廚！` : `5-Stage Speedrun finished in ${formatTime(speedrunTotalMs)}!`)
-        : (lang === 'zh' ? `「${stage.name.zh}」通關！你總共剁碎了 ${state.mincedCount} 份配菜才抓到牠！` : `"${stage.name.en}" cleared! You minced ${state.mincedCount} veggies along the way!`);
+        : (lang === 'zh' ? `「${stage.name.zh}」通關！海鮮被你切成 ${totalPieces} 塊生魚片，配菜也碎了 ${state.mincedCount} 份！` : `"${stage.name.en}" cleared! Sliced into ${totalPieces} sashimi pieces (+${state.mincedCount} minced veggies)!`);
 
       document.getElementById('resStats').innerHTML = `
         <div class="stat-tile"><div class="k">${lang === 'zh' ? '耗時' : 'Time'}</div><div class="v">${formatTime((speedrunTotalMs || state.stageTime * 1000))}</div></div>
-        <div class="stat-tile"><div class="k">${lang === 'zh' ? '揮空次數' : 'Whiffs'}</div><div class="v">${state.whiffs}</div></div>
+        <div class="stat-tile"><div class="k">${lang === 'zh' ? '生魚片切塊' : 'Sashimi Pcs'}</div><div class="v">${totalPieces} 🍣</div></div>
         <div class="stat-tile"><div class="k">${lang === 'zh' ? '配菜慘案' : 'Minced'}</div><div class="v">${state.mincedCount} 🧅</div></div>
         <div class="stat-tile"><div class="k">${lang === 'zh' ? '金幣進帳' : 'Coins'}</div><div class="v">+${state.coinsEarned} 🪙</div></div>
       `;
@@ -2325,6 +2808,9 @@
     function showTitleScreen() {
       state.screen = 'title';
       state.paused = false;
+      state.meatChunks = [];
+      state.sashimiBonusActive = false;
+      state.sashimiBonusTimer = 0;
       state.camX = WORLD_W / 2;
       state.camY = WORLD_H / 2;
       state.targetCamX = WORLD_W / 2;
@@ -2335,6 +2821,7 @@
       document.getElementById('resultOverlay').classList.add('hidden');
       setGameplayChromeVisible(false);
       document.getElementById('fishControls').classList.remove('visible');
+      document.getElementById('btnFinishFever').classList.add('hidden');
       document.getElementById('showtimeBanner').classList.remove('active');
       document.getElementById('hudCoins').textContent = save.coins;
       applyI18n();
@@ -2372,7 +2859,20 @@
       if (state.screen !== 'playing' || state.paused) return;
       if (state.hitstop > 0) { state.hitstop -= dt; return; }
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 45);
-      state.stageTime += dt;
+      if (!state.sashimiBonusActive) state.stageTime += dt;
+
+      if (state.sashimiBonusActive) {
+        state.sashimiBonusTimer -= dt;
+        const banner = document.getElementById('showtimeBanner');
+        const remain = Math.max(0, state.sashimiBonusTimer).toFixed(1);
+        banner.textContent = lang === 'zh'
+          ? `🍣 狂切生魚片加碼！剩餘 ${remain}s • 已切 ${state.meatChunks.length} 塊！`
+          : `🍣 SASHIMI FEVER! ${remain}s left • ${state.meatChunks.length} pieces!`;
+        if (state.sashimiBonusTimer <= 0) {
+          completeChefStage();
+          return;
+        }
+      }
 
       if (state.mode === 'chef') {
         const panSpd = 680 * dt;
@@ -2435,6 +2935,8 @@
         updateFishMode(dt);
       }
 
+      updateMeatChunks(dt);
+
       for (const g of state.garnishes) {
         if (g.z > 0 || g.vz !== 0 || Math.abs(g.vx) > 1 || Math.abs(g.vy) > 1) {
           g.x += g.vx * dt; g.y += g.vy * dt;
@@ -2474,6 +2976,7 @@
     function updateHUD() {
       document.getElementById('hudCoins').textContent = save.coins;
       document.getElementById('hudGarnish').textContent = state.mincedCount;
+      document.getElementById('hudSlices').textContent = state.meatChunks.length;
       if (state.mode === 'chef') {
         const st = STAGES[state.stageIndex] || STAGES[0];
         document.getElementById('hudStageIcon').textContent = state.speedrun ? '⚡' : '🔪';
@@ -2503,11 +3006,20 @@
       const val = document.getElementById('meterVal');
       const fill = document.getElementById('meterFill');
       if (state.mode === 'chef') {
-        title.textContent = t('smugMeter');
-        const pct = Math.round(state.smugness);
-        val.textContent = `${pct}%`;
-        fill.style.width = `${pct}%`;
-        fill.className = 'meter-fill smug';
+        if (state.sashimiBonusActive) {
+          title.textContent = lang === 'zh' ? '🍣 物理連切生魚片加碼時間！' : '🍣 SASHIMI FEVER BONUS TIME!';
+          const maxT = state.speedrun ? 0.9 : 5.5;
+          const pct = clamp(Math.round((state.sashimiBonusTimer / maxT) * 100), 0, 100);
+          val.textContent = `${Math.max(0, state.sashimiBonusTimer).toFixed(1)}s`;
+          fill.style.width = `${pct}%`;
+          fill.className = 'meter-fill stamina';
+        } else {
+          title.textContent = t('smugMeter');
+          const pct = Math.round(state.smugness);
+          val.textContent = `${pct}%`;
+          fill.style.width = `${pct}%`;
+          fill.className = 'meter-fill smug';
+        }
       } else {
         title.textContent = t('staminaMeter');
         const pct = Math.round(state.playerFish ? state.playerFish.stamina : 100);
@@ -2548,6 +3060,7 @@
       ctx.drawImage(scarsCanvas, 0, 0);
 
       for (const g of state.garnishes) drawRealisticGarnish(g);
+      for (const c of state.meatChunks) drawMeatChunk(c);
 
       for (const ink of state.inkBlots) {
         ctx.save();
@@ -2777,6 +3290,7 @@
     }
 
     function drawFishEntity(f) {
+      if (!f.alive) return;
       for (const im of f.afterimages) {
         ctx.save();
         ctx.globalAlpha = im.alpha * 0.48;
@@ -3377,6 +3891,9 @@
     document.getElementById('btnHelp').onclick = () => document.getElementById('dlgHelp').showModal();
     document.getElementById('btnFishDash').onclick = triggerFishDash;
     document.getElementById('btnFishTaunt').onclick = triggerFishTaunt;
+    document.getElementById('btnFinishFever').onclick = () => {
+      if (state.screen === 'playing' && state.sashimiBonusActive) completeChefStage();
+    };
 
     document.getElementById('btnUnlockAllStages').onclick = () => {
       save.unlockedStage = STAGES.length; persistSave(); openStagesDialog();
