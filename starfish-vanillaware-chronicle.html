@@ -221,6 +221,7 @@
         <option value="boss">🔥 直戰：鐘樓古龍 Boss</option>
       </select>
       <button class="btn-vw gold" id="btnFeastQuick" title="立即開啟星光繪本食堂享用香草飯">🍽️ 香草飯</button>
+      <button class="btn-vw" id="btnDepthGuide" title="顯示／隱藏 遠景、可行走道路與近景不可進入分區">📐 景深分區</button>
       <button class="btn-vw" id="btnAssets">🎨 美術素材庫 (<span id="assetLoadedCnt">0</span>)</button>
       <button class="btn-vw" id="btnHelp">📜 奧義出招表</button>
       <button class="btn-vw active" id="btnAudio">🎵 音樂開</button>
@@ -327,8 +328,10 @@
   // =========================================================================
   const W = 1280;
   const H = 720;
-  const Z_MIN = 458; // 2.5D walkable lane top
-  const Z_MAX = 668; // 2.5D walkable lane bottom
+  const Z_MIN = 492; // Walkable 2.5D road top edge (above this = Far Non-Walkable Scenery & Curb)
+  const Z_MAX = 636; // Walkable 2.5D road bottom edge (below this = Near Defocused Foreground Occlusion)
+  const ROAD_CURB_TOP = Z_MIN - 28; // Physical upper boundary structure (brick wall / roots / balustrade)
+  const ROAD_CURB_BOT = Z_MAX + 12; // Physical lower road shoulder before foreground occlusion
   const GRAVITY = 2150;
   const FIXED_DT = 1 / 60;
   const GH_RAW = 'https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/';
@@ -732,6 +735,8 @@
     maxCombo: 0,
     koCount: 0,
     feastBuffTimer: 0,
+    showDepthGuide: false,
+    stepDustTimer: 0,
     // Iconic Vanillaware 3-stage dining table state
     dining: { bitesLeft: 3, jiggle: 0, msg: '', done: false, returnTo: 'next_chapter' },
     // Tag-team heroes state (share world position on swap!)
@@ -1173,11 +1178,36 @@
       }
     }
 
-    // Gravity
+    // Gravity + landing dust puff on the walkable road
     if (p.y > 0 || p.vy !== 0) {
       p.vy -= GRAVITY * dt;
       p.y += p.vy * dt;
-      if (p.y <= 0) { p.y = 0; p.vy = 0; }
+      if (p.y <= 0) {
+        p.y = 0; p.vy = 0;
+        const ch = CHAPTERS[game.chapterIdx];
+        const col = ch.mood === 'forest' ? '#bbf7d0' : (ch.mood === 'twilight' ? '#c7d2fe' : '#fde68a');
+        spawnParticles(p.x, p.z, 6, col, 6, 95);
+      }
+    }
+    // Subtle footstep road dust/petals while running
+    if (p.y === 0 && (Math.abs(p.vx) > 90 || Math.abs(p.vz) > 65)) {
+      game.stepDustTimer -= dt;
+      if (game.stepDustTimer <= 0) {
+        game.stepDustTimer = 0.16;
+        const ch = CHAPTERS[game.chapterIdx];
+        const col = ch.mood === 'forest' ? 'rgba(187,247,208,0.8)' : (ch.mood === 'twilight' ? 'rgba(229,193,108,0.75)' : 'rgba(255,218,162,0.78)');
+        game.particles.push({
+          x: p.x - p.facing * 12 + (Math.random() - 0.5) * 14,
+          z: p.z + 2,
+          y: 4,
+          vx: -p.facing * (28 + Math.random() * 28),
+          vz: (Math.random() - 0.5) * 12,
+          vy: 18 + Math.random() * 26,
+          r: 2.5 + Math.random() * 2.5,
+          color: col,
+          life: 0.34, maxLife: 0.34
+        });
+      }
     }
     p.z = clamp(p.z, Z_MIN, Z_MAX);
     p.x = clamp(p.x, game.lockMinX + 46, game.lockMaxX - 46);
@@ -1502,7 +1532,7 @@
 
     const ch = CHAPTERS[game.chapterIdx];
 
-    // 1. MULTI-LAYER VANILLAWARE PARALLAX BACKGROUND
+    // 1. MULTI-LAYER VANILLAWARE DEPTH-OF-FIELD BACKDROP + BOUNDARIES + 2.5D WALKABLE ROAD
     drawVanillawareBackdrop(ch, game.camX);
 
     // Ultimate Dramatic Cut-In Backdrop
@@ -1512,7 +1542,7 @@
       drawUltimateCutIn();
     }
 
-    // 2. DEPTH-SORTED ENTITIES (Painter's Algorithm by Z)
+    // 2. DEPTH-SORTED ENTITIES ON THE WALKABLE 2.5D ROAD (Painter's Algorithm by Z)
     const drawList = [];
     for (const f of game.feasts) {
       if (f.bites > 0) drawList.push({ z: f.z, fn: () => drawFieldFeast(f) });
@@ -1538,11 +1568,16 @@
     drawList.sort((a, b) => a.z - b.z);
     for (const item of drawList) item.fn();
 
-    // 3. VOLUMETRIC GOD RAYS + BLOOM + AMBIENT SPORES/EMBERS
+    // 3. ATMOSPHERIC AIR FX + VOLUMETRIC GOD RAYS + LENS FLARE + WIND STREAKS
     drawAtmosphericLighting(ch, game.camX);
 
-    // 4. FAST-PARALLAX DARK FOREGROUND STORYBOOK SILHOUETTES (1.28x)
+    // 4. NEAR NON-WALKABLE DEFOCUSED FOREGROUND OCCLUSION + BOKEH (1.38x - 1.56x)
     drawForegroundSilhouettes(ch, game.camX);
+
+    // 4.5 OPTIONAL LIVE DEPTH-ZONE INSPECTOR OVERLAY (Far / Road / Foreground)
+    if (game.showDepthGuide) {
+      drawDepthZoneOverlay(ch);
+    }
 
     // 5. FLOATING DAMAGE & CALLIGRAPHY POPUPS
     for (const pp of game.popups) {
@@ -1568,40 +1603,561 @@
     ctx.restore();
   }
 
+  // Offscreen optical Depth-of-Field (DOF) blur cache — real camera depth at locked 60 FPS!
+  const dofCache = {};
+  function getDofLayers(bgKey, img) {
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    const cacheKey = bgKey + '::' + (img.src || '').slice(0, 120);
+    if (dofCache[cacheKey]) return dofCache[cacheKey];
+
+    // Layer A: Far Sky & Horizon (stronger optical DOF blur)
+    const farC = document.createElement('canvas');
+    farC.width = 640; farC.height = 240;
+    const fCtx = farC.getContext('2d');
+    fCtx.filter = 'blur(4.2px) saturate(1.06)';
+    fCtx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * 0.56, -12, -10, 664, 260);
+
+    // Layer B: Mid-Far Non-Walkable Architecture / Forest Canopy (subtle optical DOF blur)
+    const midC = document.createElement('canvas');
+    midC.width = 960; midC.height = 420;
+    const mCtx = midC.getContext('2d');
+    mCtx.filter = 'blur(1.7px) contrast(0.96)';
+    mCtx.drawImage(img, 0, img.naturalHeight * 0.04, img.naturalWidth, img.naturalHeight * 0.76, -8, -6, 976, 432);
+
+    const entry = { far: farC, mid: midC };
+    dofCache[cacheKey] = entry;
+    return entry;
+  }
+
+  function drawMirroredLayer(srcImg, scroll, dstY, dstH, tileW = W, alpha = 1) {
+    const startTile = Math.floor(scroll / tileW);
+    const offsetX = -(((scroll % tileW) + tileW) % tileW);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (let i = 0; i <= 2; i++) {
+      const idx = startTile + i;
+      const x = offsetX + i * tileW;
+      if (x > W + 4 || x + tileW < -4) continue;
+      ctx.save();
+      if (Math.abs(idx) % 2 === 1) {
+        ctx.translate(x + tileW, dstY);
+        ctx.scale(-1, 1);
+        ctx.drawImage(srcImg, 0, 0, tileW, dstH);
+      } else {
+        ctx.drawImage(srcImg, x, dstY, tileW, dstH);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawClockworkGear(gx, gy, outerR, teeth, rot, fillStyle, strokeStyle) {
+    ctx.save();
+    ctx.translate(gx, gy);
+    ctx.rotate(rot);
+    ctx.fillStyle = fillStyle;
+    ctx.beginPath();
+    const innerR = outerR * 0.84;
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i * Math.PI) / teeth;
+      const r = i % 2 === 0 ? outerR : innerR;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    // Cut inner hub ring via even-odd
+    ctx.moveTo(outerR * 0.56, 0);
+    ctx.arc(0, 0, outerR * 0.56, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+    if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = 2; ctx.stroke(); }
+    // Spokes
+    ctx.lineWidth = outerR * 0.11;
+    ctx.strokeStyle = fillStyle;
+    for (let s = 0; s < 4; s++) {
+      const a = (s * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * outerR * 0.6, Math.sin(a) * outerR * 0.6);
+      ctx.lineTo(-Math.cos(a) * outerR * 0.6, -Math.sin(a) * outerR * 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawVanillawareBackdrop(ch, camX) {
+    const t = game.time;
     const bg = assets[ch.bgKey];
-    if (bg && bg.complete && bg.naturalWidth > 0) {
-      // Seamless mirrored-tile parallax so the 1344x756 oil painting glides smoothly across the full 3000px stage!
-      const tileW = W;
-      const scroll = camX * 0.72;
-      const startTile = Math.floor(scroll / tileW);
-      const offsetX = -(scroll % tileW);
-      for (let i = 0; i <= 1; i++) {
-        const idx = startTile + i;
-        const x = offsetX + i * tileW;
+    const dof = getDofLayers(ch.bgKey, bg);
+
+    // =========================================================================
+    // LAYER 1: FAR SKY & DISTANT HORIZON (0.14x parallax, optical DOF blur)
+    // =========================================================================
+    if (dof) {
+      drawMirroredLayer(dof.far, camX * 0.14, 0, 310, W, 1);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, ROAD_CURB_TOP);
+      g.addColorStop(0, '#2a1834'); g.addColorStop(0.65, '#6e3a42'); g.addColorStop(1, '#261a2e');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, ROAD_CURB_TOP + 20);
+    }
+
+    // Animated distant sky details (drifting twilight clouds / distant silhouettes at 0.10x-0.18x)
+    ctx.save();
+    if (ch.mood === 'sunset') {
+      // Soft golden-rose sunset clouds & distant flying birds
+      for (let i = 0; i < 5; i++) {
+        const cx = ((i * 310 - camX * 0.10 - t * (5 + i * 1.1)) % (W + 320) + (W + 320)) % (W + 320) - 160;
+        const cy = 58 + (i % 3) * 42;
+        const cg = ctx.createRadialGradient(cx, cy, 12, cx, cy, 130);
+        cg.addColorStop(0, 'rgba(255, 210, 148, 0.24)');
+        cg.addColorStop(1, 'rgba(255, 160, 120, 0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 130, 26, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(54, 24, 34, 0.48)';
+      ctx.lineWidth = 1.6;
+      for (let b = 0; b < 4; b++) {
+        const bx = ((b * 340 + 180 - camX * 0.12 - t * 22) % (W + 200) + (W + 200)) % (W + 200) - 80;
+        const by = 82 + Math.sin(t * 2.2 + b) * 14 + b * 16;
+        const flap = Math.sin(t * 7.5 + b * 2) * 4;
+        ctx.beginPath();
+        ctx.moveTo(bx - 8, by + flap); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by);
+        ctx.quadraticCurveTo(bx + 3, by - 3, bx + 8, by + flap);
+        ctx.stroke();
+      }
+    } else if (ch.mood === 'twilight') {
+      // Giant distant slowly rotating shadow clockwork gears in the spire ceiling
+      drawClockworkGear(W * 0.28 - (camX * 0.10) % 280, 120, 120, 14, t * 0.08, 'rgba(26, 20, 44, 0.36)', 'rgba(180, 150, 95, 0.16)');
+      drawClockworkGear(W * 0.72 - (camX * 0.12) % 320, 92, 152, 18, -t * 0.06, 'rgba(20, 16, 38, 0.34)', 'rgba(165, 190, 255, 0.15)');
+    }
+    ctx.restore();
+
+    // =========================================================================
+    // LAYER 2: MID-FAR NON-WALKABLE SCENERY (0.38x parallax + DOF + Aerial Haze)
+    // =========================================================================
+    if (dof) {
+      drawMirroredLayer(dof.mid, camX * 0.38, 28, ROAD_CURB_TOP - 8, W, 0.96);
+    }
+
+    // Aerial Perspective Haze Veil (空氣遠近法 — separates unreachable far scenery from the road!)
+    const hazeGrad = ctx.createLinearGradient(0, 140, 0, ROAD_CURB_TOP + 16);
+    if (ch.mood === 'sunset') {
+      hazeGrad.addColorStop(0, 'rgba(255, 178, 118, 0.04)');
+      hazeGrad.addColorStop(0.58, 'rgba(246, 166, 118, 0.17)');
+      hazeGrad.addColorStop(1, 'rgba(72, 42, 62, 0.42)');
+    } else if (ch.mood === 'forest') {
+      hazeGrad.addColorStop(0, 'rgba(140, 225, 175, 0.04)');
+      hazeGrad.addColorStop(0.58, 'rgba(128, 210, 168, 0.18)');
+      hazeGrad.addColorStop(1, 'rgba(20, 44, 34, 0.48)');
+    } else {
+      hazeGrad.addColorStop(0, 'rgba(125, 145, 225, 0.05)');
+      hazeGrad.addColorStop(0.58, 'rgba(115, 130, 210, 0.16)');
+      hazeGrad.addColorStop(1, 'rgba(24, 18, 46, 0.50)');
+    }
+    ctx.fillStyle = hazeGrad;
+    ctx.fillRect(0, 140, W, ROAD_CURB_TOP - 124);
+
+    // =========================================================================
+    // LAYER 3: DRIFTING MID-DISTANCE AIR MIST RIBBONS & FAR AIR MOTES (0.58x)
+    // =========================================================================
+    ctx.save();
+    for (let m = 0; m < 4; m++) {
+      const mx = ((m * 420 - camX * 0.56 - t * (14 + m * 3)) % (W + 460) + (W + 460)) % (W + 460) - 230;
+      const my = ROAD_CURB_TOP - 28 - m * 24 + Math.sin(t * 0.7 + m) * 7;
+      const mg = ctx.createRadialGradient(mx, my, 18, mx, my, 240);
+      const mistCol = ch.mood === 'sunset' ? 'rgba(255, 212, 164, 0.14)' : (ch.mood === 'forest' ? 'rgba(182, 255, 214, 0.16)' : 'rgba(176, 194, 255, 0.14)');
+      mg.addColorStop(0, mistCol);
+      mg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.ellipse(mx, my, 240, 34, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // =========================================================================
+    // LAYER 4: 1.0x WORLD-LOCKED UPPER NON-WALKABLE BOUNDARY WALL / CURB
+    // (Physical architectural edge marking exact top limit Z_MIN of the road!)
+    // =========================================================================
+    drawUpperRoadBoundary(ch, camX, t);
+
+    // =========================================================================
+    // LAYER 5: 1.0x WORLD-LOCKED 2.5D PERSPECTIVE WALKABLE ROAD PLANE (Z_MIN..Z_MAX)
+    // =========================================================================
+    drawWalkableRoadPlane(ch, camX, t);
+  }
+
+  function drawUpperRoadBoundary(ch, camX, t) {
+    ctx.save();
+    const topY = ROAD_CURB_TOP;
+    const baseY = Z_MIN;
+    const h = baseY - topY;
+
+    if (ch.mood === 'sunset') {
+      // Showa Red-Brick School Wall + Stone Coping + Cast-Iron Streetlamps (1.0x world-locked!)
+      const wallGrad = ctx.createLinearGradient(0, topY - 12, 0, baseY);
+      wallGrad.addColorStop(0, '#784644');
+      wallGrad.addColorStop(0.55, '#593135');
+      wallGrad.addColorStop(1, '#311a24');
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, topY - 6, W, h + 6);
+
+      // Warm cream stone coping ledge along the top of the brick wall
+      const copeGrad = ctx.createLinearGradient(0, topY - 10, 0, topY);
+      copeGrad.addColorStop(0, '#f3d1a4');
+      copeGrad.addColorStop(0.5, '#b88868');
+      copeGrad.addColorStop(1, '#6c473e');
+      ctx.fillStyle = copeGrad;
+      ctx.fillRect(0, topY - 10, W, 9);
+
+      // Brick courses scrolling 1.0x with world
+      const brickStep = 48;
+      const bOff = -(((camX % brickStep) + brickStep) % brickStep);
+      ctx.strokeStyle = 'rgba(32, 14, 18, 0.42)';
+      ctx.lineWidth = 1.2;
+      for (let row = 0; row < 2; row++) {
+        const ry = topY + row * 12;
+        ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry); ctx.stroke();
+        for (let bx = bOff + (row % 2) * 24 - 48; bx < W + 48; bx += brickStep) {
+          ctx.beginPath(); ctx.moveTo(bx, ry); ctx.lineTo(bx, ry + 12); ctx.stroke();
+        }
+      }
+
+      // Stone roadside curb & cast-iron school pillars + glowing sunset streetlamps every 420px
+      const lampStep = 420;
+      const lOff = -(((camX % lampStep) + lampStep) % lampStep);
+      for (let lx = lOff - 120; lx < W + 240; lx += lampStep) {
+        // Brick pillar
+        ctx.fillStyle = '#47252b';
+        ctx.fillRect(lx - 14, topY - 18, 28, h + 18);
+        ctx.fillStyle = '#d9b186';
+        ctx.fillRect(lx - 17, topY - 22, 34, 6);
+        // Iron streetlamp post rising into sunset sky
+        ctx.fillStyle = '#251822';
+        ctx.fillRect(lx - 4, topY - 152, 8, 132);
+        ctx.beginPath(); ctx.arc(lx, topY - 156, 11, 0, Math.PI * 2); ctx.fillStyle = '#fff1c1'; ctx.fill();
+        // Warm glowing lantern halo
         ctx.save();
-        if (idx % 2 === 1) {
-          ctx.translate(x + tileW, 0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(bg, 0, 0, tileW, H);
-        } else {
-          ctx.drawImage(bg, x, 0, tileW, H);
+        ctx.globalCompositeOperation = 'screen';
+        const lg = ctx.createRadialGradient(lx, topY - 156, 4, lx, topY - 156, 86);
+        lg.addColorStop(0, 'rgba(255, 224, 148, 0.72)');
+        lg.addColorStop(0.45, 'rgba(255, 168, 86, 0.24)');
+        lg.addColorStop(1, 'rgba(255, 140, 60, 0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx, topY - 156, 86, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // Crisp stone sidewalk curb rim at Z_MIN
+      ctx.fillStyle = '#bfa082';
+      ctx.fillRect(0, baseY - 5, W, 5);
+      ctx.fillStyle = 'rgba(255, 232, 186, 0.55)';
+      ctx.fillRect(0, baseY - 5, W, 1.5);
+
+    } else if (ch.mood === 'forest') {
+      // Odin Sphere Ancient Mossy Tree Roots, Woodland Boulders & Bioluminescent Mushrooms (1.0x!)
+      const hedgeGrad = ctx.createLinearGradient(0, topY - 18, 0, baseY);
+      hedgeGrad.addColorStop(0, '#274a34');
+      hedgeGrad.addColorStop(0.6, '#1a3626');
+      hedgeGrad.addColorStop(1, '#12241a');
+      ctx.fillStyle = hedgeGrad;
+      ctx.fillRect(0, topY - 6, W, h + 6);
+
+      const rootStep = 240;
+      const rOff = -(((camX % rootStep) + rootStep) % rootStep);
+      for (let rx = rOff - 120; rx < W + 240; rx += rootStep) {
+        // Painted mossy woodland boulders & gnarled roots forming the upper trail edge
+        ctx.fillStyle = '#2d4736';
+        ctx.beginPath(); ctx.ellipse(rx + 42, baseY - 8, 56, 18, -0.05, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#3f6a47';
+        ctx.beginPath(); ctx.ellipse(rx + 40, baseY - 14, 46, 11, -0.06, Math.PI, 0); ctx.fill();
+        // Gnarled root arch
+        ctx.fillStyle = '#473026';
+        ctx.beginPath();
+        ctx.moveTo(rx + 120, baseY);
+        ctx.quadraticCurveTo(rx + 150, topY - 22, rx + 205, baseY);
+        ctx.lineTo(rx + 188, baseY);
+        ctx.quadraticCurveTo(rx + 150, topY - 4, rx + 134, baseY);
+        ctx.closePath(); ctx.fill();
+        // Glowing fairy-forest azure mushroom cluster
+        const mx = rx + 96, my = baseY - 6;
+        ctx.fillStyle = '#d9f2e6'; ctx.fillRect(mx - 2, my - 10, 4, 10);
+        ctx.fillStyle = '#6ee7b7';
+        ctx.beginPath(); ctx.ellipse(mx, my - 11, 10, 6, 0, Math.PI, 0); ctx.fill();
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const mg = ctx.createRadialGradient(mx, my - 10, 2, mx, my - 10, 34);
+        mg.addColorStop(0, 'rgba(120, 255, 210, 0.45)');
+        mg.addColorStop(1, 'rgba(120, 255, 210, 0)');
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my - 10, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // Natural sunlit mossy trail border line
+      ctx.fillStyle = 'rgba(182, 240, 178, 0.34)';
+      ctx.fillRect(0, baseY - 2, W, 2.5);
+
+    } else {
+      // GrimGrimoire x Dragon's Crown Gothic Stone Balustrade & Flickering Brass Candelabras (1.0x!)
+      const balGrad = ctx.createLinearGradient(0, topY - 16, 0, baseY);
+      balGrad.addColorStop(0, '#4a3d5c');
+      balGrad.addColorStop(0.5, '#2d243c');
+      balGrad.addColorStop(1, '#1b1426');
+      ctx.fillStyle = balGrad;
+      ctx.fillRect(0, topY - 8, W, h + 8);
+      // Carved stone top handrail
+      ctx.fillStyle = '#8b799c';
+      ctx.fillRect(0, topY - 11, W, 6);
+      ctx.fillStyle = 'rgba(232, 212, 255, 0.35)';
+      ctx.fillRect(0, topY - 11, W, 1.5);
+
+      const colStep = 360;
+      const cOff = -(((camX % colStep) + colStep) % colStep);
+      for (let cx = cOff - 100; cx < W + 240; cx += colStep) {
+        // Gothic balustrade pillars
+        for (let b = 0; b < 5; b++) {
+          const bx = cx + 42 + b * 56;
+          ctx.fillStyle = '#181122';
+          ctx.beginPath(); ctx.arc(bx, topY + 6, 12, Math.PI, 0); ctx.lineTo(bx + 12, baseY - 4); ctx.lineTo(bx - 12, baseY - 4); ctx.closePath(); ctx.fill();
+        }
+        // Plinth pedestal + tall brass candelabra with flickering flame
+        ctx.fillStyle = '#534569';
+        ctx.fillRect(cx - 18, topY - 16, 36, h + 16);
+        ctx.fillStyle = '#b88f46';
+        ctx.fillRect(cx - 3, topY - 84, 6, 68);
+        ctx.fillRect(cx - 14, topY - 72, 28, 3);
+        const flicker = 0.85 + Math.sin(t * 14 + cx) * 0.15;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (const ox of [-12, 0, 12]) {
+          const fy = topY - (ox === 0 ? 88 : 78);
+          const cg = ctx.createRadialGradient(cx + ox, fy, 1, cx + ox, fy, 42 * flicker);
+          cg.addColorStop(0, 'rgba(255, 240, 180, 0.85)');
+          cg.addColorStop(0.35, 'rgba(255, 175, 76, 0.34)');
+          cg.addColorStop(1, 'rgba(255, 130, 40, 0)');
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx + ox, fy, 42 * flicker, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
-      // Subtle atmospheric depth wash near horizon + soft lane grounding gradient
-      const laneGrad = ctx.createLinearGradient(0, Z_MIN - 35, 0, H);
-      laneGrad.addColorStop(0, 'rgba(18, 12, 24, 0)');
-      laneGrad.addColorStop(0.28, 'rgba(20, 12, 24, 0.14)');
-      laneGrad.addColorStop(1, 'rgba(14, 8, 18, 0.32)');
-      ctx.fillStyle = laneGrad;
-      ctx.fillRect(0, Z_MIN - 35, W, H - (Z_MIN - 35));
-    } else {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#2a1834'); g.addColorStop(0.6, '#6e3a42'); g.addColorStop(1, '#1e1624');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+      // Polished marble upper corridor trim
+      ctx.fillStyle = '#c5a467';
+      ctx.fillRect(0, baseY - 4, W, 3.5);
     }
+
+    ctx.restore();
+  }
+
+  function drawWalkableRoadPlane(ch, camX, t) {
+    ctx.save();
+    const y0 = Z_MIN;
+    const y1 = ROAD_CURB_BOT;
+    const roadH = y1 - y0;
+
+    // 1. Base painterly road gradient (distinct tonal plane from far background!)
+    const rg = ctx.createLinearGradient(0, y0, 0, y1);
+    if (ch.mood === 'sunset') {
+      rg.addColorStop(0, '#4c353d');
+      rg.addColorStop(0.35, '#5a3f46');
+      rg.addColorStop(0.85, '#3f2b34');
+      rg.addColorStop(1, '#2a1b24');
+    } else if (ch.mood === 'forest') {
+      rg.addColorStop(0, '#2a3d2b');
+      rg.addColorStop(0.35, '#3a4a33');
+      rg.addColorStop(0.85, '#293524');
+      rg.addColorStop(1, '#1b2619');
+    } else {
+      rg.addColorStop(0, '#2d2642');
+      rg.addColorStop(0.45, '#383052');
+      rg.addColorStop(0.88, '#261f3a');
+      rg.addColorStop(1, '#1a142a');
+    }
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, y0, W, roadH);
+
+    // Subtle texture blend from the lower portion of the painted stage background so brush grain matches!
+    const bg = assets[ch.bgKey];
+    if (bg && bg.complete && bg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, y0, W, roadH); ctx.clip();
+      ctx.globalAlpha = 0.30;
+      const startTile = Math.floor(camX / W);
+      const offX = -(((camX % W) + W) % W);
+      for (let i = 0; i <= 1; i++) {
+        const idx = startTile + i;
+        const dx = offX + i * W;
+        ctx.save();
+        if (Math.abs(idx) % 2 === 1) {
+          ctx.translate(dx + W, y0); ctx.scale(-1, 1);
+          ctx.drawImage(bg, 0, bg.naturalHeight * 0.68, bg.naturalWidth, bg.naturalHeight * 0.32, 0, 0, W, roadH);
+        } else {
+          ctx.drawImage(bg, 0, bg.naturalHeight * 0.68, bg.naturalWidth, bg.naturalHeight * 0.32, dx, y0, W, roadH);
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // 2. True 2.5D Perspective Ground Tiles / Road Markings (1.0x world-locked!)
+    const vpX = W * 0.5;
+    if (ch.mood === 'sunset') {
+      // Perspective stone/brick sidewalk slabs + Showa crosswalks + warm sunset road reflection
+      ctx.strokeStyle = 'rgba(26, 14, 22, 0.32)';
+      ctx.lineWidth = 1.4;
+      for (let r = 1; r <= 4; r++) {
+        const frac = Math.pow(r / 5, 1.18);
+        const ry = y0 + frac * roadH;
+        ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry); ctx.stroke();
+      }
+      const slabStep = 110;
+      const firstSlab = Math.floor((camX - 300) / slabStep);
+      for (let i = firstSlab; i <= firstSlab + 18; i++) {
+        const wx = i * slabStep - camX;
+        const botX = vpX + (wx - vpX) * 1.24;
+        ctx.beginPath(); ctx.moveTo(wx, y0); ctx.lineTo(botX, y1); ctx.stroke();
+      }
+      // Subtle painted white crosswalk bands every 720px on the walkable road
+      const crossStep = 720;
+      const cOff = -(((camX % crossStep) + crossStep) % crossStep);
+      for (let cx = cOff - 160; cx < W + 240; cx += crossStep) {
+        ctx.fillStyle = 'rgba(255, 236, 206, 0.16)';
+        for (let s = 0; s < 4; s++) {
+          const sy = y0 + 22 + s * 28;
+          const sw = 86 + s * 10;
+          ctx.fillRect(cx - sw * 0.5, sy, sw, 13);
+        }
+      }
+      // Crisp sunlit lane guide lines near top & bottom of road
+      ctx.fillStyle = 'rgba(255, 228, 174, 0.24)';
+      ctx.fillRect(0, y0 + 10, W, 2.5);
+      ctx.fillRect(0, Z_MAX + 2, W, 3);
+
+      // Diagonal golden-hour streetlamp & building cast shadows + warm sun pools on road!
+      const poolStep = 340;
+      const pOff = -(((camX % poolStep) + poolStep) % poolStep);
+      for (let px = pOff - 200; px < W + 300; px += poolStep) {
+        // Soft diagonal building shadow strip
+        ctx.fillStyle = 'rgba(22, 10, 24, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(px, y0); ctx.lineTo(px + 92, y0);
+        ctx.lineTo(px + 186, y1); ctx.lineTo(px + 86, y1);
+        ctx.closePath(); ctx.fill();
+        // Warm golden sunset light pool right beside the shadow
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const sg = ctx.createRadialGradient(px + 205, y0 + roadH * 0.52, 8, px + 205, y0 + roadH * 0.52, 128);
+        sg.addColorStop(0, 'rgba(255, 198, 118, 0.28)');
+        sg.addColorStop(1, 'rgba(255, 160, 80, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.ellipse(px + 205, y0 + roadH * 0.52, 128, 48, -0.06, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+    } else if (ch.mood === 'forest') {
+      // Stepping stones + mossy forest path edge + swaying Komorebi dappled sunlight pools!
+      const stoneStep = 148;
+      const firstStone = Math.floor((camX - 180) / stoneStep);
+      for (let i = firstStone; i <= firstStone + 14; i++) {
+        const sx = i * stoneStep - camX;
+        const seed = Math.sin(i * 12.9898) * 43758.5453;
+        const frac = seed - Math.floor(seed);
+        const sy = y0 + 26 + frac * (roadH - 52);
+        const rx = 28 + (i % 3) * 10;
+        ctx.fillStyle = 'rgba(26, 36, 26, 0.36)';
+        ctx.beginPath(); ctx.ellipse(sx + 3, sy + 4, rx, rx * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(136, 152, 118, 0.28)';
+        ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+        // Fallen pink/blue fairy petals on the road
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(167, 243, 208, 0.42)' : 'rgba(253, 186, 116, 0.38)';
+        ctx.beginPath(); ctx.ellipse(sx + 48, sy + 14, 5, 2.5, 0.4, 0, Math.PI * 2); ctx.fill();
+      }
+      // Swaying dappled emerald-gold canopy sunlight pools (木漏れ日)
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const sunStep = 260;
+      const sOff = -(((camX % sunStep) + sunStep) % sunStep);
+      for (let lx = sOff - 140; lx < W + 240; lx += sunStep) {
+        const sway = Math.sin(t * 1.1 + lx * 0.01) * 14;
+        const ly = y0 + roadH * 0.48 + Math.cos(t * 0.8 + lx * 0.02) * 8;
+        const dg = ctx.createRadialGradient(lx + sway, ly, 6, lx + sway, ly, 115);
+        dg.addColorStop(0, 'rgba(210, 255, 165, 0.32)');
+        dg.addColorStop(0.55, 'rgba(130, 235, 150, 0.14)');
+        dg.addColorStop(1, 'rgba(100, 210, 120, 0)');
+        ctx.fillStyle = dg;
+        ctx.beginPath(); ctx.ellipse(lx + sway, ly, 115, 42, -0.08, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+    } else {
+      // Gothic Perspective Marble Checkerboard + Royal Crimson Velvet Carpet + Stained-Glass Floor Projections!
+      const tileW = 92;
+      const rows = 4;
+      const firstCol = Math.floor((camX - 320) / tileW);
+      for (let r = 0; r < rows; r++) {
+        const f0 = Math.pow(r / rows, 1.15);
+        const f1 = Math.pow((r + 1) / rows, 1.15);
+        const ry0 = y0 + f0 * roadH;
+        const ry1 = y0 + f1 * roadH;
+        const scale0 = 1 + f0 * 0.28;
+        const scale1 = 1 + f1 * 0.28;
+        for (let c = firstCol; c <= firstCol + 22; c++) {
+          if ((c + r) % 2 !== 0) continue;
+          const xL0 = vpX + (c * tileW - camX - vpX) * scale0;
+          const xR0 = vpX + ((c + 1) * tileW - camX - vpX) * scale0;
+          const xL1 = vpX + (c * tileW - camX - vpX) * scale1;
+          const xR1 = vpX + ((c + 1) * tileW - camX - vpX) * scale1;
+          if (xR1 < -40 || xL1 > W + 40) continue;
+          ctx.fillStyle = 'rgba(229, 193, 108, 0.09)';
+          ctx.beginPath();
+          ctx.moveTo(xL0, ry0); ctx.lineTo(xR0, ry0); ctx.lineTo(xR1, ry1); ctx.lineTo(xL1, ry1);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      // Royal crimson-and-gold velvet carpet runner down the center of the walkable lane
+      const carpTop = y0 + roadH * 0.24;
+      const carpBot = y0 + roadH * 0.76;
+      const cg = ctx.createLinearGradient(0, carpTop, 0, carpBot);
+      cg.addColorStop(0, 'rgba(110, 26, 46, 0.62)');
+      cg.addColorStop(0.5, 'rgba(148, 34, 58, 0.72)');
+      cg.addColorStop(1, 'rgba(92, 20, 38, 0.66)');
+      ctx.fillStyle = cg;
+      ctx.fillRect(0, carpTop, W, carpBot - carpTop);
+      ctx.fillStyle = 'rgba(235, 196, 108, 0.62)';
+      ctx.fillRect(0, carpTop + 3, W, 2.5);
+      ctx.fillRect(0, carpBot - 5.5, W, 2.5);
+
+      // Luminous Gothic Stained-Glass Floor Projections (彩繪玻璃彩光投影)
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const winStep = 360;
+      const wOff = -(((camX % winStep) + winStep) % winStep);
+      const colors = ['rgba(128, 172, 255, 0.26)', 'rgba(255, 188, 112, 0.24)', 'rgba(205, 138, 255, 0.24)'];
+      for (let wx = wOff - 160, k = 0; wx < W + 280; wx += winStep, k++) {
+        const col = colors[k % colors.length];
+        const wg = ctx.createLinearGradient(wx, y0, wx + 130, y1);
+        wg.addColorStop(0, col);
+        wg.addColorStop(1, 'rgba(120, 140, 255, 0)');
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.moveTo(wx, y0); ctx.lineTo(wx + 94, y0);
+        ctx.lineTo(wx + 190, y1); ctx.lineTo(wx + 76, y1);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 3. Ambient Occlusion shadow tucked right beneath the upper wall/curb (grounds the 2.5D separation!)
+    const aoTop = ctx.createLinearGradient(0, y0, 0, y0 + 26);
+    aoTop.addColorStop(0, 'rgba(12, 6, 16, 0.60)');
+    aoTop.addColorStop(1, 'rgba(12, 6, 16, 0)');
+    ctx.fillStyle = aoTop;
+    ctx.fillRect(0, y0, W, 26);
+
+    // 4. Lower Walkable Road Edge Shoulder / Curb (1.0x at ROAD_CURB_BOT)
+    const botCurb = ctx.createLinearGradient(0, y1 - 8, 0, y1 + 14);
+    botCurb.addColorStop(0, 'rgba(16, 10, 22, 0)');
+    botCurb.addColorStop(0.55, 'rgba(16, 10, 22, 0.52)');
+    botCurb.addColorStop(1, 'rgba(10, 6, 16, 0.88)');
+    ctx.fillStyle = botCurb;
+    ctx.fillRect(0, y1 - 8, W, 22);
+    // Thin specular rim along the lower road curb edge
+    ctx.fillStyle = ch.mood === 'forest' ? 'rgba(148, 220, 152, 0.25)' : 'rgba(235, 198, 122, 0.30)';
+    ctx.fillRect(0, y1 - 2, W, 2);
+
+    ctx.restore();
   }
 
   function drawAtmosphericLighting(ch, camX) {
@@ -1609,88 +2165,229 @@
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
 
-    // Warm/cool directional God Rays
-    for (let i = 0; i < 4; i++) {
-      const bx = ((i * 340 - camX * 0.18 + Math.sin(t * 0.45 + i) * 28) % (W + 300) + (W + 300)) % (W + 300) - 150;
-      const rg = ctx.createLinearGradient(bx, 0, bx + 220, H * 0.85);
+    // 1. Dual-Layer Slanted Volumetric God Rays (體積丁達爾光束)
+    for (let i = 0; i < 5; i++) {
+      const bx = ((i * 290 - camX * 0.22 + Math.sin(t * 0.42 + i) * 26) % (W + 340) + (W + 340)) % (W + 340) - 170;
+      const breath = 0.72 + 0.28 * Math.sin(t * 1.1 + i * 1.7);
+      const rg = ctx.createLinearGradient(bx, 0, bx + 250, H * 0.90);
       rg.addColorStop(0, ch.rayColor);
+      rg.addColorStop(0.7, ch.rayColor.replace(/[\d.]+\)$/, (0.07 * breath).toFixed(3) + ')'));
       rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.globalAlpha = breath;
       ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.moveTo(bx, 0); ctx.lineTo(bx + 110, 0); ctx.lineTo(bx + 320, H * 0.88); ctx.lineTo(bx + 150, H * 0.88);
+      ctx.moveTo(bx, 0); ctx.lineTo(bx + 96 + (i % 2) * 34, 0);
+      ctx.lineTo(bx + 340, H * 0.92); ctx.lineTo(bx + 150, H * 0.92);
       ctx.closePath(); ctx.fill();
     }
+    ctx.globalAlpha = 1;
 
-    // Backlight Sunset / Forest Bloom
-    const bloom = ctx.createRadialGradient(W * 0.56 - (camX * 0.04) % 240, H * 0.24, 24, W * 0.56, H * 0.28, 460);
+    // 2. Horizon Backlight Bloom + Anamorphic Sunset / Moon Lens Flare
+    const sunX = W * 0.42 - ((camX * 0.06) % 280);
+    const sunY = ch.mood === 'sunset' ? 198 : (ch.mood === 'forest' ? 140 : 128);
+    const bloom = ctx.createRadialGradient(sunX, sunY, 18, sunX, sunY, 440);
     bloom.addColorStop(0, ch.bloomColor);
+    bloom.addColorStop(0.45, ch.bloomColor.replace(/[\d.]+\)$/, '0.09)'));
     bloom.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = bloom;
     ctx.fillRect(0, 0, W, H);
 
-    // Floating fairy spores / golden sunset dust / stardust
-    for (let i = 0; i < 28; i++) {
-      const seed = i * 73.1;
-      const px = ((seed * 31 - camX * 0.42 + Math.sin(t * 0.9 + i) * 32 - t * 18) % W + W) % W;
-      const py = ((seed * 23 + Math.cos(t * 0.7 + i) * 26 - t * 14) % (H - 80) + (H - 80)) % (H - 80);
-      const pulse = 0.35 + 0.55 * Math.sin(t * 2.4 + i);
-      const rad = 2.2 + (i % 3) * 1.4;
-      const pg = ctx.createRadialGradient(px, py, 0.5, px, py, rad * 3.2);
-      const col = ch.particleKind === 'spores' ? `rgba(210,255,155,${pulse})` : (ch.particleKind === 'stardust' ? `rgba(200,220,255,${pulse})` : `rgba(255,220,145,${pulse})`);
-      pg.addColorStop(0, col);
-      pg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = pg;
-      ctx.beginPath(); ctx.arc(px, py, rad * 3.2, 0, Math.PI * 2); ctx.fill();
+    // Subtle anamorphic flare streak + secondary bokeh lens ring
+    const streak = ctx.createLinearGradient(sunX - 280, sunY, sunX + 280, sunY);
+    streak.addColorStop(0, 'rgba(255,255,255,0)');
+    streak.addColorStop(0.5, ch.mood === 'twilight' ? 'rgba(180,205,255,0.22)' : 'rgba(255,232,175,0.24)');
+    streak.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = streak;
+    ctx.fillRect(sunX - 280, sunY - 3, 560, 6);
+
+    // 3. Drifting Atmospheric Wind Gust Ribbons (微風空氣氣流特效)
+    ctx.lineWidth = 1.8;
+    for (let w = 0; w < 4; w++) {
+      const wx = ((w * 380 - camX * 0.65 - t * (120 + w * 22)) % (W + 320) + (W + 320)) % (W + 320) - 160;
+      const wy = 240 + w * 96 + Math.sin(t * 1.4 + w) * 18;
+      const wg = ctx.createLinearGradient(wx, wy, wx + 170, wy);
+      const wCol = ch.mood === 'forest' ? 'rgba(195,255,190,0.22)' : (ch.mood === 'twilight' ? 'rgba(195,210,255,0.20)' : 'rgba(255,228,176,0.22)');
+      wg.addColorStop(0, 'rgba(255,255,255,0)');
+      wg.addColorStop(0.5, wCol);
+      wg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      ctx.bezierCurveTo(wx + 55, wy - 14, wx + 115, wy + 14, wx + 170, wy - 4);
+      ctx.stroke();
     }
-    ctx.restore();
-  }
 
-  function drawForegroundSilhouettes(ch, camX) {
-    ctx.save();
-    ctx.fillStyle = ch.vignetteTint;
-    // Soft cinematic framing top/bottom edges
-    const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, W * 0.68);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(10, 6, 16, 0.46)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, W, H);
-
-    // Fast-parallax 1.28x dark botanical / railing / pillar foreground silhouettes!
-    const step = 460;
-    const off = -((camX * 1.28) % step);
-    ctx.fillStyle = 'rgba(16, 10, 20, 0.62)';
-    for (let x = off - 120; x < W + 240; x += step) {
-      if (ch.fgKind === 'ferns') {
-        ctx.beginPath();
-        ctx.ellipse(x, H + 10, 74, 38, -0.25, Math.PI, 0);
-        ctx.ellipse(x + 76, H + 16, 56, 30, 0.2, Math.PI, 0);
-        ctx.fill();
-      } else if (ch.fgKind === 'pillars') {
-        ctx.fillRect(x, H - 52, 26, 60);
-        ctx.beginPath(); ctx.arc(x + 13, H - 52, 18, Math.PI, 0); ctx.fill();
+    // 4. Mid-Air Floating Petals / Bioluminescent Spores / Stardust (0.78x parallax)
+    for (let i = 0; i < 34; i++) {
+      const seed = i * 73.1;
+      const px = ((seed * 31 - camX * 0.78 + Math.sin(t * 0.95 + i) * 34 - t * 24) % W + W) % W;
+      const py = ((seed * 23 + Math.cos(t * 0.75 + i) * 28 - t * 13) % (H - 70) + (H - 70)) % (H - 70);
+      const pulse = 0.34 + 0.56 * Math.sin(t * 2.4 + i);
+      const rad = 2.0 + (i % 3) * 1.5;
+      if (ch.mood === 'sunset' && i % 3 === 0) {
+        // Drifting golden-pink sunset petals
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(t * 1.6 + i);
+        ctx.fillStyle = `rgba(255, 206, 178, ${pulse * 0.85})`;
+        ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       } else {
-        // 13 Sentinels street railing + potted leaves silhouette
-        ctx.fillRect(x, H - 28, 128, 6);
-        ctx.fillRect(x + 12, H - 32, 8, 36);
-        ctx.fillRect(x + 108, H - 32, 8, 36);
+        const pg = ctx.createRadialGradient(px, py, 0.4, px, py, rad * 3.4);
+        const col = ch.particleKind === 'spores' ? `rgba(210,255,155,${pulse})` : (ch.particleKind === 'stardust' ? `rgba(205,222,255,${pulse})` : `rgba(255,220,145,${pulse})`);
+        pg.addColorStop(0, col);
+        pg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(px, py, rad * 3.4, 0, Math.PI * 2); ctx.fill();
       }
     }
     ctx.restore();
   }
 
+  function drawForegroundSilhouettes(ch, camX) {
+    const t = game.time;
+    ctx.save();
+
+    // 1. Lower Non-Walkable Foreground Occlusion Plane (y = ROAD_CURB_BOT..H)
+    const fgBase = ctx.createLinearGradient(0, ROAD_CURB_BOT - 6, 0, H);
+    fgBase.addColorStop(0, 'rgba(14, 8, 20, 0)');
+    fgBase.addColorStop(0.32, 'rgba(14, 8, 20, 0.58)');
+    fgBase.addColorStop(1, 'rgba(8, 5, 14, 0.94)');
+    ctx.fillStyle = fgBase;
+    ctx.fillRect(0, ROAD_CURB_BOT - 6, W, H - ROAD_CURB_BOT + 6);
+
+    // 2. Fast-Parallax 1.38x Defocused Foreground Architectural / Botanical Framing!
+    const step = 380;
+    const off = -(((camX * 1.38) % step) + step) % step;
+    for (let x = off - 180; x < W + 280; x += step) {
+      if (ch.fgKind === 'ferns') {
+        // Giant out-of-focus foreground emerald-black fern fronds & glowing woodland petals
+        ctx.fillStyle = 'rgba(10, 22, 16, 0.86)';
+        for (let f = -2; f <= 2; f++) {
+          const sway = Math.sin(t * 1.4 + x * 0.01 + f) * 0.05;
+          ctx.save();
+          ctx.translate(x + f * 34, H + 12);
+          ctx.rotate(f * 0.24 + sway);
+          ctx.beginPath();
+          ctx.ellipse(0, -34, 24, 58, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        // Soft rim-lit moss highlight on frond tips
+        ctx.fillStyle = 'rgba(120, 220, 145, 0.14)';
+        ctx.beginPath(); ctx.ellipse(x, H - 14, 82, 22, -0.1, Math.PI, 0); ctx.fill();
+      } else if (ch.fgKind === 'pillars') {
+        // Slowly rotating giant defocused brass foreground clockwork gears + gothic stone posts!
+        drawClockworkGear(x + 28, H + 16, 76, 12, t * 0.28 + x * 0.01, 'rgba(16, 11, 26, 0.88)', 'rgba(210, 168, 86, 0.22)');
+        ctx.fillStyle = 'rgba(12, 8, 22, 0.90)';
+        ctx.fillRect(x + 175, H - 64, 34, 72);
+        ctx.beginPath(); ctx.arc(x + 192, H - 64, 22, Math.PI, 0); ctx.fill();
+      } else {
+        // 13 Sentinels defocused foreground brick parapet + iron school fence + swaying foliage silhouette
+        ctx.fillStyle = 'rgba(18, 10, 20, 0.86)';
+        ctx.fillRect(x, H - 44, 220, 10);
+        ctx.fillRect(x + 16, H - 56, 14, 62);
+        ctx.fillRect(x + 190, H - 56, 14, 62);
+        ctx.fillStyle = 'rgba(28, 16, 26, 0.78)';
+        ctx.fillRect(x + 30, H - 30, 160, 34);
+        // Swaying foreground bush silhouette with subtle golden sunset rim
+        const sway = Math.sin(t * 1.5 + x) * 4;
+        ctx.fillStyle = 'rgba(20, 11, 22, 0.88)';
+        ctx.beginPath(); ctx.ellipse(x + 275 + sway, H - 8, 62, 36, -0.15, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 190, 115, 0.14)';
+        ctx.beginPath(); ctx.ellipse(x + 272 + sway, H - 36, 46, 10, -0.12, Math.PI, 0); ctx.fill();
+      }
+    }
+
+    // 3. Super-Near 1.56x Large Defocused Camera Bokeh Orbs (近景大散景光斑)
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let k = 0; k < 7; k++) {
+      const bx = ((k * 230 - camX * 1.56 - t * (16 + k * 2)) % (W + 260) + (W + 260)) % (W + 260) - 130;
+      const by = ROAD_CURB_BOT + 18 + (k % 3) * 20 + Math.sin(t * 1.2 + k) * 8;
+      const br = 22 + (k % 3) * 14;
+      const bg = ctx.createRadialGradient(bx, by, 2, bx, by, br);
+      const bCol = ch.mood === 'forest' ? 'rgba(170, 255, 175, 0.24)' : (ch.mood === 'twilight' ? 'rgba(180, 200, 255, 0.22)' : 'rgba(255, 210, 138, 0.24)');
+      bg.addColorStop(0, bCol);
+      bg.addColorStop(0.6, bCol.replace(/[\d.]+\)$/, '0.09)'));
+      bg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 4. Painterly Storybook Vignette Frame
+    const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.44, W / 2, H / 2, W * 0.70);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(10, 6, 16, 0.44)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  function drawDepthZoneOverlay(ch) {
+    ctx.save();
+    // 1. Far Non-Walkable Depth Zone (0 .. Z_MIN)
+    ctx.fillStyle = 'rgba(56, 112, 224, 0.14)';
+    ctx.fillRect(0, 0, W, Z_MIN);
+    // 2. Walkable 2.5D Road Plane (Z_MIN .. Z_MAX)
+    ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+    ctx.fillRect(0, Z_MIN, W, Z_MAX - Z_MIN);
+    // 3. Near Non-Walkable Defocused Foreground (Z_MAX .. H)
+    ctx.fillStyle = 'rgba(232, 86, 148, 0.18)';
+    ctx.fillRect(0, Z_MAX, W, H - Z_MAX);
+
+    // Crisp dashed gold boundary lines at Z_MIN and Z_MAX
+    ctx.setLineDash([10, 6]);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.beginPath(); ctx.moveTo(0, Z_MIN); ctx.lineTo(W, Z_MIN); ctx.stroke();
+    ctx.strokeStyle = '#f472b6';
+    ctx.beginPath(); ctx.moveTo(0, Z_MAX); ctx.lineTo(W, Z_MAX); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const drawBadge = (x, y, text, border, bg) => {
+      ctx.font = '700 13px "Noto Serif TC", sans-serif';
+      const tw = ctx.measureText(text).width;
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y - 18, tw + 20, 26);
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y - 18, tw + 20, 26);
+      ctx.fillStyle = '#fff8e7';
+      ctx.fillText(text, x + 10, y);
+    };
+    drawBadge(24, Z_MIN - 28, '【遠景｜不可進入範圍】 0.14x–0.58x 視差景深虛化 ＋ 空氣透視霧 ＋ 1.0x 上緣實體圍牆', '#60a5fa', 'rgba(15, 23, 42, 0.86)');
+    drawBadge(24, Z_MIN + 28, '【可行走 2.5D 道路範圍 Z-Lane】 1.0x 透視地面 ＋ 地面光影投射 ＋ 角色縱深縮放 (0.86x → 1.12x)', '#34d399', 'rgba(10, 32, 24, 0.86)');
+    drawBadge(24, Z_MAX + 32, '【近景遮擋｜不可進入範圍】 1.38x–1.56x 失焦前景剪影 ＋ 大光圈散景 Bokeh', '#f472b6', 'rgba(42, 12, 28, 0.86)');
+    ctx.restore();
+  }
+
   function depthScale(z) {
-    return 0.90 + ((z - Z_MIN) / (Z_MAX - Z_MIN)) * 0.18;
+    return 0.86 + ((z - Z_MIN) / (Z_MAX - Z_MIN)) * 0.26;
   }
 
   function drawSoftShadow(sx, z, y, rx) {
     const sc = clamp(1 - y / 340, 0.35, 1) * depthScale(z);
+    const ch = CHAPTERS[game.chapterIdx];
+    const lightShift = ch && ch.mood === 'twilight' ? 18 : 24;
     ctx.save();
-    const g = ctx.createRadialGradient(sx, z + 4, 2, sx, z + 4, rx * sc);
-    g.addColorStop(0, 'rgba(18, 10, 22, 0.56)');
-    g.addColorStop(1, 'rgba(18, 10, 22, 0)');
+    // 1. Directional slanted ground shadow opposite to Volumetric God Rays
+    const dg = ctx.createRadialGradient(sx + lightShift * sc, z + 6, 4, sx + lightShift * sc, z + 6, rx * 1.25 * sc);
+    dg.addColorStop(0, 'rgba(16, 8, 22, 0.34)');
+    dg.addColorStop(1, 'rgba(16, 8, 22, 0)');
+    ctx.fillStyle = dg;
+    ctx.beginPath();
+    ctx.ellipse(sx + lightShift * sc, z + 6, rx * 1.25 * sc, rx * 0.28 * sc, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Grounded Ambient Occlusion contact shadow directly beneath feet
+    const g = ctx.createRadialGradient(sx, z + 3, 2, sx, z + 3, rx * sc);
+    g.addColorStop(0, 'rgba(14, 8, 18, 0.62)');
+    g.addColorStop(1, 'rgba(14, 8, 18, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.ellipse(sx, z + 4, rx * sc, rx * 0.34 * sc, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, z + 3, rx * sc, rx * 0.32 * sc, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -2415,6 +3112,15 @@
     else if (game.screen === 'feast') takeDiningBite();
     else { startNewAdventure(game.activeHeroIdx); loadChapterPlay(0); openDiningInterlude('resume'); }
   };
+  const btnDepthGuide = document.getElementById('btnDepthGuide');
+  if (btnDepthGuide) {
+    btnDepthGuide.onclick = () => {
+      game.showDepthGuide = !game.showDepthGuide;
+      btnDepthGuide.classList.toggle('active', game.showDepthGuide);
+      if (game.screen === 'title') { startNewAdventure(game.activeHeroIdx); loadChapterPlay(0); }
+      canvas.focus();
+    };
+  }
   document.getElementById('btnAssets').onclick = () => { renderAssetGrid(); document.getElementById('assetModal').classList.add('open'); };
   document.getElementById('closeAssetModal').onclick = closeModals;
   document.getElementById('btnHelp').onclick = () => document.getElementById('helpModal').classList.add('open');
