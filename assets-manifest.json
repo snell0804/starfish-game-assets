@@ -547,6 +547,98 @@
       "cdnUrl": "https://cdn.jsdelivr.net/gh/snell0804/starfish-game-assets@main/assets/vanillaware/prop_vanillaware_feast.png",
       "source": "github",
       "createdAt": "2026-12-31T00:15:00.000Z"
+    },
+    {
+      "id": "asset_hero_girl_locomotion_atlas_v1",
+      "name": "海星少女・小星 移動動作圖集 (4x2 連續動畫)",
+      "category": "character_animation",
+      "style": "vanillaware_odin_sphere",
+      "path": "assets/vanillaware/hero_girl_locomotion_atlas.png",
+      "url": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware/hero_girl_locomotion_atlas.png",
+      "width": 1440,
+      "height": 720,
+      "grid": "4x2",
+      "cell_size": "360x360",
+      "frames": [
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3",
+        "idle_ready",
+        "jump",
+        "dash",
+        "hurt"
+      ],
+      "transparent": true
+    },
+    {
+      "id": "asset_hero_girl_combat_atlas_v1",
+      "name": "海星少女・小星 戰鬥與奧義圖集 (4x2 連續動畫)",
+      "category": "character_animation",
+      "style": "vanillaware_odin_sphere",
+      "path": "assets/vanillaware/hero_girl_combat_atlas.png",
+      "url": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware/hero_girl_combat_atlas.png",
+      "width": 1440,
+      "height": 720,
+      "grid": "4x2",
+      "cell_size": "360x360",
+      "frames": [
+        "combo_1",
+        "combo_2",
+        "combo_3",
+        "heavy_overhead",
+        "air_attack",
+        "special_cast",
+        "ultimate_burst",
+        "victory"
+      ],
+      "transparent": true
+    },
+    {
+      "id": "asset_hero_boy_locomotion_atlas_v1",
+      "name": "海星少年・阿海 移動動作圖集 (4x2 連續動畫)",
+      "category": "character_animation",
+      "style": "vanillaware_odin_sphere",
+      "path": "assets/vanillaware/hero_boy_locomotion_atlas.png",
+      "url": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware/hero_boy_locomotion_atlas.png",
+      "width": 1440,
+      "height": 720,
+      "grid": "4x2",
+      "cell_size": "360x360",
+      "frames": [
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3",
+        "idle_ready",
+        "jump",
+        "dash",
+        "hurt"
+      ],
+      "transparent": true
+    },
+    {
+      "id": "asset_hero_boy_combat_atlas_v1",
+      "name": "海星少年・阿海 戰鬥與奧義圖集 (4x2 連續動畫)",
+      "category": "character_animation",
+      "style": "vanillaware_odin_sphere",
+      "path": "assets/vanillaware/hero_boy_combat_atlas.png",
+      "url": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware/hero_boy_combat_atlas.png",
+      "width": 1440,
+      "height": 720,
+      "grid": "4x2",
+      "cell_size": "360x360",
+      "frames": [
+        "combo_1",
+        "combo_2",
+        "combo_3",
+        "heavy_overhead",
+        "air_attack",
+        "special_cast",
+        "ultimate_burst",
+        "victory"
+      ],
+      "transparent": true
     }
   ],
   "activeSelection": {
@@ -577,5 +669,6 @@
     "enemy:enemy_os_tuna": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware-slice/asset_os_fish_tuna_v1.png",
     "boss:boss_os_lobster": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware-slice/asset_os_fish_lobster_v1.png",
     "boss:boss_os_starboss": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware-slice/asset_os_fish_starboss_v1.png"
-  }
+  },
+  "updated_at": "2027-01-01T00:26:00Z"
 }

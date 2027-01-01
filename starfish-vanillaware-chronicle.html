@@ -266,9 +266,10 @@
       星光秘技 <kbd>U</kbd> ·
       超必殺奧義 <kbd>O</kbd> ·
       <b>雙主角切換</b> <kbd>Q</kbd>/<kbd>Tab</kbd> ·
-      <b>享用香草飯</b> <kbd>E</kbd>
+      <b>享用香草飯</b> <kbd>E</kbd> ·
+      <b>勝利動作</b> <kbd>H</kbd>
     </div>
-    <div id="gpStatus" style="color:var(--gold);">🎮 支援藍牙手把 · 繪本畫質模式</div>
+    <div id="gpStatus" style="color:var(--gold);">🎮 支援藍牙手把 · 雙主角 32 影格連續動畫</div>
   </footer>
 </div>
 
@@ -276,11 +277,28 @@
 <div class="modal-bg" id="assetModal">
   <div class="modal-card">
     <div class="modal-hdr">
-      <h2>🎨 香草社美術升級工作室（即時讀取 assets-manifest.json · 獨立版本不覆蓋）</h2>
+      <h2>🎨 香草社美術升級工作室 &amp; 雙主角連續動作預覽（32 影格全動作圖集）</h2>
       <button class="btn-vw" id="closeAssetModal">✕ 關閉</button>
     </div>
+    <div style="background:rgba(14,9,22,0.88);border:1px solid rgba(229,193,108,0.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:12.5px;font-weight:700;color:var(--gold-hi);">🎬 雙主角連續動作即時預覽（海星少女・小星 × 海星少年・阿海）</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;" id="animPreviewTabs">
+          <button class="btn-vw active" data-anim="all">🔄 全動作輪播</button>
+          <button class="btn-vw" data-anim="run">🏃 連續跑步</button>
+          <button class="btn-vw" data-anim="combo">⚔️ 四段連擊</button>
+          <button class="btn-vw" data-anim="heavy">💥 重擊破防</button>
+          <button class="btn-vw" data-anim="air">🌪️ 空中斬擊</button>
+          <button class="btn-vw" data-anim="dash">💨 衝刺閃避</button>
+          <button class="btn-vw" data-anim="ult">🌟 秘技／奧義</button>
+          <button class="btn-vw" data-anim="hurt">🤕 受傷硬直</button>
+          <button class="btn-vw" data-anim="victory">✌️ 勝利動作</button>
+        </div>
+      </div>
+      <canvas id="animPreviewCanvas" width="820" height="220" style="width:100%;height:190px;border-radius:8px;background:radial-gradient(circle at 50% 45%,#2c1f3a,#140d1c);border:1px solid rgba(156,116,50,0.4);display:block;"></canvas>
+    </div>
     <div style="font-size:12px;color:var(--parchment-dim);line-height:1.55;">
-      本遊戲自動套用你在 <code>snell0804/starfish-game-assets</code> 建立的所有香草社手繪厚塗素材（含海星女主角、海星男主角、十三機兵黃昏街景、奧丁領域古森、暮光鐘樓、敵人、古龍頭目與傳說香草飯）。你可以隨時點選下方任一槽位匯入本地新畫作做即時替換預覽！
+      本遊戲自動套用你在 <code>snell0804/starfish-game-assets</code> 建立的所有香草社手繪厚塗素材與 4 張雙主角連續動畫圖集（共 32 個去背影格）。點選下方任一槽位可即時匯入本地新畫作替換預覽！
     </div>
     <div class="asset-grid" id="assetGrid"></div>
   </div>
@@ -350,7 +368,11 @@
     { key: 'enemy_crab', label: '敵人：赤甲蟹騎士（尺劍衛兵）', path: 'assets/vanillaware/enemy_crab_knight.png' },
     { key: 'enemy_imp', label: '敵人：荊棘提燈妖精', path: 'assets/vanillaware/enemy_thorn_sprite.png' },
     { key: 'boss_dragon', label: '頭目：鐘樓書包古龍機兵', path: 'assets/vanillaware/boss_clockwork_dragon.png' },
-    { key: 'prop_feast', label: '傳說「香草飯」海星饗宴盤', path: 'assets/vanillaware/prop_vanillaware_feast.png' }
+    { key: 'prop_feast', label: '傳說「香草飯」海星饗宴盤', path: 'assets/vanillaware/prop_vanillaware_feast.png' },
+    { key: 'hero_girl_loco', label: '小星動作圖集：跑步/待機/跳躍/閃避/受傷 (4×2)', path: 'assets/vanillaware/hero_girl_locomotion_atlas.png' },
+    { key: 'hero_girl_combat', label: '小星戰鬥圖集：連擊/重擊/空斬/秘技/奧義/勝利 (4×2)', path: 'assets/vanillaware/hero_girl_combat_atlas.png' },
+    { key: 'hero_boy_loco', label: '阿海動作圖集：跑步/待機/跳躍/閃避/受傷 (4×2)', path: 'assets/vanillaware/hero_boy_locomotion_atlas.png' },
+    { key: 'hero_boy_combat', label: '阿海戰鬥圖集：連擊/重擊/空斬/秘技/奧義/勝利 (4×2)', path: 'assets/vanillaware/hero_boy_combat_atlas.png' }
   ];
 
   const assets = {};
@@ -394,6 +416,8 @@
       name: '海星少女・小星',
       enTitle: 'Starlight Ribbon Dancer',
       assetKey: 'hero_girl',
+      locoAtlasKey: 'hero_girl_loco',
+      combatAtlasKey: 'hero_girl_combat',
       maxHp: 140,
       speedX: 310,
       speedZ: 185,
@@ -409,6 +433,8 @@
       name: '海星少年・阿海',
       enTitle: 'Twilight Vanguard Striker',
       assetKey: 'hero_boy',
+      locoAtlasKey: 'hero_boy_loco',
+      combatAtlasKey: 'hero_boy_combat',
       maxHp: 165,
       speedX: 285,
       speedZ: 175,
@@ -693,6 +719,7 @@
     if (c === 'KeyO' || c === 'KeyB') input.trigger('ultimate');
     if (c === 'KeyQ' || c === 'Tab') input.trigger('swap');
     if (c === 'KeyE') input.trigger('eat');
+    if (c === 'KeyH') input.trigger('victory');
     if (c === 'Enter') input.trigger('start');
     if (c === 'KeyP' || c === 'Escape') input.trigger('pause');
   });
@@ -765,9 +792,11 @@
       trailHp: game.heroesHp[heroIdx],
       sp: 55,
       maxSp: 100,
-      state: 'idle', // idle | walk | jump | attack | dash | sp | ult | hurt
+      state: 'idle', // idle | walk | jump | attack | dash | sp | ult | hurt | victory
       stateTimer: 0,
+      stateDur: 0.3,
       animTime: 0,
+      runPhase: 0,
       comboStep: 0,
       comboWindow: 0,
       attack: null,
@@ -1046,6 +1075,7 @@
       p.sp = 0;
       p.state = 'ult';
       p.stateTimer = 0.85;
+      p.stateDur = 0.85;
       p.invuln = 1.25;
       game.ultFlash = 1.15;
       game.ultHeroIdx = p.heroIdx;
@@ -1066,6 +1096,7 @@
       p.sp -= 35;
       p.state = 'sp';
       p.stateTimer = 0.48;
+      p.stateDur = 0.48;
       p.invuln = 0.55;
       audio.sfx('sp');
       triggerShake(7, 0.25);
@@ -1084,6 +1115,7 @@
     if (input.consume('dash') && p.state !== 'dash' && p.state !== 'hurt' && p.state !== 'ult') {
       p.state = 'dash';
       p.stateTimer = 0.24;
+      p.stateDur = 0.24;
       p.invuln = Math.max(p.invuln, 0.30);
       const dirX = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0);
       if (dirX !== 0) p.facing = dirX;
@@ -1098,12 +1130,22 @@
       p.x += p.vx * dt;
       p.z += p.vz * dt;
       if (Math.random() < 0.72) {
-        game.ghosts.push({ assetKey: p.def.assetKey, x: p.x, z: p.z, y: p.y, facing: p.facing, alpha: 0.55, tint: p.def.accent });
+        game.ghosts.push({
+          assetKey: p.def.assetKey,
+          atlasKey: p.def.locoAtlasKey,
+          frameIdx: 6, // Real aerodynamic Dash Lunge pose!
+          x: p.x, z: p.z, y: p.y, facing: p.facing, alpha: 0.55, tint: p.def.accent
+        });
       }
       if (p.stateTimer <= 0) { p.state = 'idle'; p.vx = 0; p.vz = 0; }
     } else if (p.state === 'ult' || p.state === 'sp') {
       p.stateTimer -= dt;
       if (p.stateTimer <= 0) p.state = 'idle';
+    } else if (p.state === 'victory') {
+      p.stateTimer -= dt;
+      // Allow player to cancel victory emote immediately by moving or attacking
+      const anyMove = input.held.left || input.held.right || input.held.up || input.held.down;
+      if (p.stateTimer <= 0 || anyMove) p.state = 'idle';
     } else if (p.state === 'hurt') {
       p.stateTimer -= dt;
       p.x += p.vx * dt;
@@ -1117,7 +1159,7 @@
         const elapsed = p.attack.dur - p.stateTimer;
         if (elapsed >= p.attack.hitAt && !p.attack.fired) {
           p.attack.fired = true;
-          spawnSlash(p.x + p.facing * 44, p.z, p.y + 84, p.facing, p.def.accent, p.def.accent2, p.attack.reach, p.attack.arc, 0.22);
+          spawnSlash(p.x + p.facing * 44, p.z, p.y + (p.attack.air ? 56 : 84), p.facing, p.def.accent, p.def.accent2, p.attack.reach, p.attack.arc, 0.22);
           audio.sfx(p.attack.heavy ? 'heavy' : 'slash');
           const buff = game.feastBuffTimer > 0 ? 1.25 : 1.0;
           for (const e of game.enemies) {
@@ -1133,47 +1175,64 @@
       }
       if (p.stateTimer <= 0) { p.state = 'idle'; p.attack = null; }
     } else {
-      // Movement & Jump & Attack Start
+      // Movement & Jump & Attack Start & Victory Cheer
       const mx = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0);
       const mz = (input.held.down ? 1 : 0) - (input.held.up ? 1 : 0);
       if (mx !== 0) p.facing = mx;
+      const moving = mx !== 0 || mz !== 0;
       const len = Math.hypot(mx, mz) || 1;
-      p.x += (mx / len) * p.def.speedX * (mx !== 0 || mz !== 0 ? 1 : 0) * dt;
-      p.z += (mz / len) * p.def.speedZ * (mx !== 0 || mz !== 0 ? 1 : 0) * dt;
-      p.state = (mx !== 0 || mz !== 0) ? 'walk' : 'idle';
+      p.x += (mx / len) * p.def.speedX * (moving ? 1 : 0) * dt;
+      p.z += (mz / len) * p.def.speedZ * (moving ? 1 : 0) * dt;
+      p.state = moving ? 'walk' : 'idle';
+      if (moving && p.y === 0) {
+        p.runPhase += dt * 10.5; // Smooth continuous 4-frame stride cycle (~10.5 fps!)
+      }
 
-      if (input.consume('jump') && p.y === 0) {
+      if (input.consume('victory') && p.y === 0) {
+        p.state = 'victory';
+        p.stateTimer = 1.25;
+        p.stateDur = 1.25;
+        audio.sfx('feast_done');
+        spawnParticles(p.x, p.z, p.y + 110, p.def.accent, 14, 180);
+        spawnPopup('✦ ' + (p.heroIdx === 0 ? '小星勝利！' : '阿海必勝！'), p.x, p.z - 165, p.def.accent, 18);
+      } else if (input.consume('jump') && p.y === 0) {
         p.vy = 760;
         audio.sfx('dash');
-      }
-      if (input.consume('light')) {
-        p.comboStep = p.comboWindow > 0 ? ((p.comboStep + 1) % 4) : 0;
+      } else if (input.consume('light')) {
+        const isAir = p.y > 16;
+        p.comboStep = isAir ? 0 : (p.comboWindow > 0 ? ((p.comboStep + 1) % 4) : 0);
         p.comboWindow = 0.56;
-        const isFinisher = p.comboStep === 3;
+        const isFinisher = !isAir && p.comboStep === 3;
         p.state = 'attack';
-        p.stateTimer = isFinisher ? 0.34 : 0.24;
-        p.vx = p.facing * (isFinisher ? 220 : 120);
+        p.stateTimer = isAir ? 0.30 : (isFinisher ? 0.36 : 0.25);
+        p.stateDur = p.stateTimer;
+        p.vx = p.facing * (isAir ? 200 : (isFinisher ? 220 : 120));
+        if (isAir) p.vy = Math.max(p.vy, 180);
         p.hitSet.clear();
         p.attack = {
-          dmg: isFinisher ? 26 : 15 + p.comboStep * 3,
-          reach: isFinisher ? 132 : 108,
-          arc: isFinisher ? 2.4 : 1.55,
+          dmg: isAir ? 24 : (isFinisher ? 26 : 15 + p.comboStep * 3),
+          reach: isAir ? 136 : (isFinisher ? 132 : 108),
+          arc: isAir ? 2.1 : (isFinisher ? 2.4 : 1.55),
           dur: p.stateTimer,
-          hitAt: 0.05,
-          kbX: isFinisher ? 340 : 110,
+          hitAt: 0.06,
+          kbX: isFinisher ? 340 : (isAir ? 220 : 110),
           kbY: isFinisher ? 260 : 0,
           knockdown: isFinisher,
           heavy: isFinisher,
+          air: isAir,
+          step: p.comboStep,
           fired: false
         };
       } else if (input.consume('heavy')) {
+        const isAir = p.y > 16;
         p.state = 'attack';
-        p.stateTimer = 0.38;
+        p.stateTimer = 0.40;
+        p.stateDur = 0.40;
         p.vx = p.facing * 240;
         p.hitSet.clear();
         p.attack = {
-          dmg: 32, reach: 140, arc: 2.3, dur: 0.38, hitAt: 0.09,
-          kbX: 380, kbY: 280, knockdown: true, heavy: true, fired: false
+          dmg: 32, reach: 144, arc: 2.35, dur: 0.40, hitAt: 0.13,
+          kbX: 380, kbY: 280, knockdown: true, heavy: true, air: isAir, step: 3, fired: false
         };
       }
     }
@@ -1190,7 +1249,7 @@
       }
     }
     // Subtle footstep road dust/petals while running
-    if (p.y === 0 && (Math.abs(p.vx) > 90 || Math.abs(p.vz) > 65)) {
+    if (p.y === 0 && (p.state === 'walk' || Math.abs(p.vx) > 90 || Math.abs(p.vz) > 65)) {
       game.stepDustTimer -= dt;
       if (game.stepDustTimer <= 0) {
         game.stepDustTimer = 0.16;
@@ -2392,7 +2451,69 @@
     ctx.restore();
   }
 
-  // Vanillaware 2D Puppet-Style Breathing & Action Micro-Deformation on Real Cutout Art!
+  // =========================================================================
+  // VANILLAWARE DUAL-HERO 32-FRAME CONTINUOUS ATLAS ANIMATION ENGINE
+  // Locomotion Atlas (4x2): 0-3 Run Cycle, 4 Idle Ready, 5 Jump, 6 Dash, 7 Hurt
+  // Combat Atlas     (4x2): 0 Combo1, 1 Combo2, 2 Combo3, 3 Heavy Overhead,
+  //                         4 Air Dive / Cleave Impact, 5 Special, 6 Ultimate, 7 Victory
+  // =========================================================================
+  const ATLAS_COLS = 4;
+  const ATLAS_ROWS = 2;
+  const ATLAS_FOOT_RATIO = 344 / 360;
+
+  function drawHeroAtlasCell(targetCtx, atlasImg, frameIdx, cellDrawSize) {
+    const fw = atlasImg.naturalWidth / ATLAS_COLS;
+    const fh = atlasImg.naturalHeight / ATLAS_ROWS;
+    const col = frameIdx % ATLAS_COLS;
+    const row = Math.floor(frameIdx / ATLAS_COLS);
+    targetCtx.drawImage(
+      atlasImg,
+      col * fw, row * fh, fw, fh,
+      -cellDrawSize * 0.5, -cellDrawSize * ATLAS_FOOT_RATIO,
+      cellDrawSize, cellDrawSize
+    );
+  }
+
+  function getHeroAnimSpec(p) {
+    const loco = p.def.locoAtlasKey;
+    const comb = p.def.combatAtlasKey;
+    // 1. Victory cheer pose
+    if (p.state === 'victory') return { atlasKey: comb, frameIdx: 7 };
+    // 2. Hurt stagger recoil
+    if (p.state === 'hurt') return { atlasKey: loco, frameIdx: 7 };
+    // 3. Fast forward dash lunge
+    if (p.state === 'dash') return { atlasKey: loco, frameIdx: 6 };
+    // 4. Ultimate Burst: 2-phase skyward raise -> radiant release
+    if (p.state === 'ult') {
+      const prog = 1 - clamp(p.stateTimer / (p.stateDur || 0.85), 0, 1);
+      return { atlasKey: comb, frameIdx: prog < 0.62 ? 6 : 5 };
+    }
+    // 5. Special Skill: 2-phase charge raise -> forward thrust/cast
+    if (p.state === 'sp') {
+      const prog = 1 - clamp(p.stateTimer / (p.stateDur || 0.48), 0, 1);
+      return { atlasKey: comb, frameIdx: prog < 0.28 ? 6 : 5 };
+    }
+    // 6. Combat Attacks (Air Attack, 4-hit Combo, 2-phase Heavy Overhead Smash)
+    if (p.state === 'attack' && p.attack) {
+      const prog = 1 - clamp(p.stateTimer / (p.attack.dur || 0.25), 0, 1);
+      if (p.attack.air) return { atlasKey: comb, frameIdx: 4 };
+      if (p.attack.heavy || p.attack.step === 3) {
+        // Dramatic 2-frame Overhead Windup (3) -> Downward Impact Follow-Through (4 or 0)
+        return { atlasKey: comb, frameIdx: prog < 0.44 ? 3 : (prog < 0.78 ? 4 : 0) };
+      }
+      // Light Combo Steps 0 -> 1 -> 2 (distinct Jab -> Upward Sweep -> Spinning Crescent)
+      return { atlasKey: comb, frameIdx: clamp(p.attack.step || 0, 0, 2) };
+    }
+    // 7. Airborne Jump / Descent
+    if (p.y > 10) return { atlasKey: loco, frameIdx: 5 };
+    // 8. Continuous 4-frame Running Stride Cycle!
+    if (p.state === 'walk') {
+      return { atlasKey: loco, frameIdx: Math.floor(p.runPhase) % 4 };
+    }
+    // 9. Battle-Ready Idle Stance
+    return { atlasKey: loco, frameIdx: 4 };
+  }
+
   function drawPlayerActor(p) {
     const sx = p.x - game.camX;
     const ds = depthScale(p.z);
@@ -2401,34 +2522,40 @@
 
     if (p.invuln > 0 && Math.floor(game.time * 20) % 2 === 0 && p.state !== 'dash' && p.state !== 'ult') return;
 
-    const img = assets[p.def.assetKey];
-    const baseH = 192 * ds;
-    const aspect = img && img.naturalHeight ? (img.naturalWidth / img.naturalHeight) : 0.43;
-    const drawW = baseH * aspect;
+    const anim = getHeroAnimSpec(p);
+    const atlasImg = assets[anim.atlasKey];
+    const hasAtlas = !!(atlasImg && atlasImg.complete && atlasImg.naturalWidth > 0);
+    const fallbackImg = assets[p.def.assetKey];
+    const cellDrawSize = 264 * ds;
 
-    // Expressive Vanillaware-style squash/stretch & tilt per state
+    // Subtle Vanillaware sub-frame elastic micro-deformation layered on top of real multi-frame animation!
     let scaleX = 1, scaleY = 1, tilt = 0, bobY = 0;
-    if (p.state === 'idle') {
-      const b = Math.sin(p.animTime * 3.4);
+    if (p.state === 'idle' && p.y <= 10) {
+      const b = Math.sin(p.animTime * 3.6);
       scaleY = 1 + b * 0.022;
       scaleX = 1 - b * 0.015;
-    } else if (p.state === 'walk') {
-      const w = Math.sin(p.animTime * 11.5);
-      bobY = -Math.abs(w) * 9 * ds;
-      tilt = 0.09 + w * 0.05;
-      scaleY = 1 - Math.abs(w) * 0.03;
-      scaleX = 1 + Math.abs(w) * 0.03;
+    } else if (p.state === 'walk' && p.y <= 10) {
+      const stride = Math.sin(p.runPhase * Math.PI * 0.5);
+      bobY = -Math.abs(stride) * 4.5 * ds;
+      tilt = 0.03 + stride * 0.025;
     } else if (p.state === 'attack') {
       const t = 1 - clamp(p.stateTimer / (p.attack ? p.attack.dur : 0.25), 0, 1);
-      tilt = Math.sin(t * Math.PI) * (p.attack?.heavy ? 0.26 : 0.17);
-      scaleX = 1 + Math.sin(t * Math.PI) * 0.12;
-      scaleY = 1 - Math.sin(t * Math.PI) * 0.06;
+      const pulse = Math.sin(t * Math.PI);
+      tilt = pulse * (p.attack?.heavy ? 0.09 : 0.05);
+      scaleX = 1 + pulse * 0.06;
+      scaleY = 1 - pulse * 0.03;
     } else if (p.state === 'dash') {
-      tilt = 0.28; scaleX = 1.14; scaleY = 0.90;
+      tilt = 0.08; scaleX = 1.07; scaleY = 0.95;
     } else if (p.state === 'sp' || p.state === 'ult') {
-      bobY = -14 * ds; scaleX = 1.06; scaleY = 1.06;
+      bobY = -10 * ds; scaleX = 1.05; scaleY = 1.05;
+    } else if (p.state === 'victory') {
+      const hop = Math.abs(Math.sin(p.animTime * 8));
+      bobY = -hop * 12 * ds;
+      scaleY = 1 + hop * 0.04;
     } else if (p.state === 'hurt') {
-      tilt = -0.22;
+      tilt = -0.10;
+    } else if (p.y > 10) {
+      tilt = clamp(-p.vy / 2600, -0.12, 0.12);
     }
 
     ctx.save();
@@ -2444,29 +2571,39 @@
     }
     if (p.flash > 0) ctx.filter = 'brightness(1.85)';
 
-    if (img && img.complete && img.naturalWidth > 0) {
-      ctx.drawImage(img, -drawW / 2, -baseH, drawW, baseH);
+    if (hasAtlas) {
+      drawHeroAtlasCell(ctx, atlasImg, anim.frameIdx, cellDrawSize);
+    } else if (fallbackImg && fallbackImg.complete && fallbackImg.naturalWidth > 0) {
+      const baseH = 192 * ds;
+      const drawW = baseH * (fallbackImg.naturalWidth / fallbackImg.naturalHeight);
+      ctx.drawImage(fallbackImg, -drawW / 2, -baseH, drawW, baseH);
     } else {
       ctx.fillStyle = '#2e8b57';
-      ctx.fillRect(-26, -baseH, 52, baseH);
+      ctx.fillRect(-26, -192 * ds, 52, 192 * ds);
     }
     ctx.restore();
   }
 
   function drawDashGhost(g) {
+    const atlasImg = g.atlasKey ? assets[g.atlasKey] : null;
+    const hasAtlas = !!(atlasImg && atlasImg.complete && atlasImg.naturalWidth > 0);
     const img = assets[g.assetKey];
-    if (!img || !img.complete) return;
+    if (!hasAtlas && (!img || !img.complete)) return;
     const sx = g.x - game.camX;
     const ds = depthScale(g.z);
-    const baseH = 192 * ds;
-    const drawW = baseH * (img.naturalWidth / img.naturalHeight);
     ctx.save();
-    ctx.globalAlpha = clamp(g.alpha, 0, 0.55);
+    ctx.globalAlpha = clamp(g.alpha, 0, 0.52);
     ctx.translate(sx, g.z - g.y);
     if (g.facing < 0) ctx.scale(-1, 1);
-    ctx.rotate(0.24);
-    ctx.filter = 'sepia(0.6) brightness(1.35)';
-    ctx.drawImage(img, -drawW / 2, -baseH, drawW, baseH);
+    ctx.rotate(0.08);
+    ctx.filter = 'sepia(0.55) brightness(1.38)';
+    if (hasAtlas) {
+      drawHeroAtlasCell(ctx, atlasImg, g.frameIdx ?? 6, 264 * ds);
+    } else {
+      const baseH = 192 * ds;
+      const drawW = baseH * (img.naturalWidth / img.naturalHeight);
+      ctx.drawImage(img, -drawW / 2, -baseH, drawW, baseH);
+    }
     ctx.restore();
   }
 
@@ -3149,6 +3286,109 @@
     if (fr) { fr.style.width = '100vw'; fr.style.height = '100vh'; fr.style.borderRadius = '0'; fr.style.border = '0'; }
   }
 
+  // Live Dual-Hero 32-Frame Animation Showcase inside Studio Modal
+  let previewMode = 'all';
+  const ANIM_SEQUENCES = {
+    all:     { label: '全動作連續輪播 (16 影格)', fps: 4.5, frames: [
+      { s: 'loco', f: 4, tag: '待機備戰' },
+      { s: 'loco', f: 0, tag: '跑步 1/4' }, { s: 'loco', f: 1, tag: '跑步 2/4' },
+      { s: 'loco', f: 2, tag: '跑步 3/4' }, { s: 'loco', f: 3, tag: '跑步 4/4' },
+      { s: 'loco', f: 5, tag: '跳躍騰空' }, { s: 'loco', f: 6, tag: '高速衝刺' },
+      { s: 'comb', f: 0, tag: '輕擊連段 1' }, { s: 'comb', f: 1, tag: '輕擊連段 2' },
+      { s: 'comb', f: 2, tag: '輕擊連段 3' }, { s: 'comb', f: 3, tag: '重擊蓄力' },
+      { s: 'comb', f: 4, tag: '空中斬擊 / 落劈' }, { s: 'comb', f: 5, tag: '星光秘技' },
+      { s: 'comb', f: 6, tag: '超必殺奧義' }, { s: 'loco', f: 7, tag: '受傷硬直' },
+      { s: 'comb', f: 7, tag: '戰鬥勝利' }
+    ]},
+    run:     { label: '連續跑步循環 (4 影格)', fps: 9.5, frames: [
+      { s: 'loco', f: 0, tag: '右腳著地' }, { s: 'loco', f: 1, tag: '交錯推進' },
+      { s: 'loco', f: 2, tag: '左腳著地' }, { s: 'loco', f: 3, tag: '騰空蹬地' }
+    ]},
+    combo:   { label: '四段輕攻擊連段', fps: 4.2, frames: [
+      { s: 'comb', f: 0, tag: '第一段：突刺橫斬' }, { s: 'comb', f: 1, tag: '第二段：上挑連斬' },
+      { s: 'comb', f: 2, tag: '第三段：迴旋斜斬' }, { s: 'comb', f: 3, tag: '終結段：舉頂重劈' },
+      { s: 'comb', f: 4, tag: '終結落地衝擊' }
+    ]},
+    heavy:   { label: '重擊破防 (蓄力→下劈)', fps: 3.6, frames: [
+      { s: 'loco', f: 4, tag: '備戰起手' }, { s: 'comb', f: 3, tag: '雙手高舉蓄力' },
+      { s: 'comb', f: 4, tag: '重擊下劈破防' }, { s: 'comb', f: 0, tag: '收招延伸' }
+    ]},
+    air:     { label: '跳躍＋空中斬擊', fps: 4.0, frames: [
+      { s: 'loco', f: 4, tag: '起跳準備' }, { s: 'loco', f: 5, tag: '騰空收腿' },
+      { s: 'comb', f: 4, tag: '空中俯衝斬擊' }
+    ]},
+    dash:    { label: '無敵閃避衝刺', fps: 6.0, frames: [
+      { s: 'loco', f: 6, tag: '前傾高速衝刺' }, { s: 'loco', f: 3, tag: '衝刺加速' }
+    ]},
+    ult:     { label: '星光秘技 & 超必殺奧義', fps: 2.8, frames: [
+      { s: 'comb', f: 6, tag: '超必殺・舉武聚能' }, { s: 'comb', f: 5, tag: '星光秘技・釋放衝擊' }
+    ]},
+    hurt:    { label: '受傷硬直後退', fps: 3.0, frames: [
+      { s: 'loco', f: 7, tag: '受擊硬直後仰' }, { s: 'loco', f: 4, tag: '重整架勢' }
+    ]},
+    victory: { label: '戰鬥勝利慶祝動作', fps: 2.6, frames: [
+      { s: 'comb', f: 7, tag: '海星勝利歡呼！' }, { s: 'loco', f: 4, tag: '英雄待機' }
+    ]}
+  };
+  document.querySelectorAll('#animPreviewTabs [data-anim]').forEach(btn => {
+    btn.onclick = () => {
+      previewMode = btn.dataset.anim || 'all';
+      document.querySelectorAll('#animPreviewTabs [data-anim]').forEach(b => b.classList.toggle('active', b === btn));
+    };
+  });
+
+  function renderAnimPreviewCanvas(tsSec) {
+    const modal = document.getElementById('assetModal');
+    if (!modal || !modal.classList.contains('open')) return;
+    const pCanvas = document.getElementById('animPreviewCanvas');
+    if (!pCanvas) return;
+    const pCtx = pCanvas.getContext('2d');
+    const pw = pCanvas.width, ph = pCanvas.height;
+    pCtx.clearRect(0, 0, pw, ph);
+    pCtx.imageSmoothingEnabled = true;
+    pCtx.imageSmoothingQuality = 'high';
+
+    const seq = ANIM_SEQUENCES[previewMode] || ANIM_SEQUENCES.all;
+    const stepIdx = Math.floor(tsSec * seq.fps) % seq.frames.length;
+    const cur = seq.frames[stepIdx];
+
+    // Soft studio floor lane + divider
+    pCtx.fillStyle = 'rgba(229, 193, 108, 0.08)';
+    pCtx.fillRect(0, ph - 36, pw, 36);
+    pCtx.strokeStyle = 'rgba(229, 193, 108, 0.35)';
+    pCtx.beginPath(); pCtx.moveTo(0, ph - 36); pCtx.lineTo(pw, ph - 36); pCtx.stroke();
+    pCtx.beginPath(); pCtx.moveTo(pw / 2, 16); pCtx.lineTo(pw / 2, ph - 16); pCtx.stroke();
+
+    const drawPair = (heroDef, cx) => {
+      const aKey = cur.s === 'loco' ? heroDef.locoAtlasKey : heroDef.combatAtlasKey;
+      const atlas = assets[aKey];
+      // Ground shadow
+      pCtx.save();
+      const sg = pCtx.createRadialGradient(cx, ph - 24, 3, cx, ph - 24, 48);
+      sg.addColorStop(0, 'rgba(0,0,0,0.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      pCtx.fillStyle = sg;
+      pCtx.beginPath(); pCtx.ellipse(cx, ph - 24, 48, 12, 0, 0, Math.PI * 2); pCtx.fill();
+      pCtx.restore();
+
+      if (atlas && atlas.complete && atlas.naturalWidth > 0) {
+        pCtx.save();
+        const hopY = (cur.s === 'loco' && cur.f === 5) || (cur.s === 'comb' && cur.f === 4) ? -14 : 0;
+        pCtx.translate(cx, ph - 24 + hopY);
+        drawHeroAtlasCell(pCtx, atlas, cur.f, 182);
+        pCtx.restore();
+      }
+      pCtx.font = '700 13px "Noto Serif TC", sans-serif';
+      pCtx.textAlign = 'center';
+      pCtx.fillStyle = '#fff0b8';
+      pCtx.fillText(heroDef.name, cx, 22);
+      pCtx.font = '600 11.5px "Noto Serif TC", sans-serif';
+      pCtx.fillStyle = '#cfc2ad';
+      pCtx.fillText(`${cur.tag}（第 ${stepIdx + 1}/${seq.frames.length} 幀）`, cx, ph - 9);
+    };
+    drawPair(HERO_DEFS[0], pw * 0.25);
+    drawPair(HERO_DEFS[1], pw * 0.75);
+  }
+
   // Expose QA handle
   window.__VANILLAWARE_GAME__ = { game, assets, startNewAdventure, loadChapterPlay, openDiningInterlude, takeDiningBite, swapActiveHero, CHAPTERS };
 
@@ -3165,6 +3405,7 @@
       acc -= FIXED_DT;
     }
     render();
+    renderAnimPreviewCanvas(ts / 1000);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
