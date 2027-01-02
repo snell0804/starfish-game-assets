@@ -975,31 +975,31 @@
     // 4. CATALOG: 12 KNIVES, 10 ODIN SPHERE SEAFOOD, 6 SHOWS, 12 CHAPTERS
     // =========================================================================
     const KNIVES = [
-      { id: 'iron_cleaver', price: 0, name: { zh: '妖精雕花魔導菜刀', en: 'Fairy Filigree Cleaver' }, desc: { zh: '奧丁酒館秘傳雕花片刀，切魚切水果都如絲順滑。', en: 'Ornate fairy-tavern cleaver.' }, radius: 62, cooldown: 0.26, coinMult: 1.0, filter: 'none', glow: '#bae6fd', style: 'cleaver' },
-      { id: 'yanagiba', price: 80, name: { zh: '銀月精靈柳刃', en: 'Silvermoon Blade' }, desc: { zh: '出刀極快，連切水果與生魚片節奏超爽快。', en: 'Ultra-fast swing recovery.' }, radius: 56, cooldown: 0.16, coinMult: 1.0, filter: 'brightness(1.12) saturate(0.75)', glow: '#e2e8f0', style: 'slim' },
-      { id: 'heavy_chopper', price: 140, name: { zh: '矮人古鍛重剁刀', en: 'Dwarven Heavy Cleaver' }, desc: { zh: '超大刀面判定，一次橫掃多顆蘋果與魚！', en: 'Wide forged cleave hitbox.' }, radius: 84, cooldown: 0.33, coinMult: 1.05, filter: 'contrast(1.18) sepia(0.35)', glow: '#fdba74', style: 'heavy' },
-      { id: 'twin_scallion', price: 210, name: { zh: '翡翠雙刃料理刀', en: 'Emerald Twin Blades' }, desc: { zh: '一次下刀打出左右雙重斬擊，瞬間雙倍切塊！', en: 'Strikes twice side-by-side!' }, radius: 58, cooldown: 0.24, coinMult: 1.15, doubleHit: true, filter: 'hue-rotate(95deg) saturate(1.2)', glow: '#6ee7b7', style: 'twin' },
-      { id: 'golden_starfish', price: 280, name: { zh: '黃金海星御賜刀', en: 'Golden Starfish Cleaver' }, desc: { zh: '星光祝福！每次切割金幣收益 ×1.6 倍。', en: 'Starfish luck: 1.6x coins!' }, radius: 68, cooldown: 0.23, coinMult: 1.6, filter: 'sepia(0.85) saturate(2.2) brightness(1.1)', glow: '#fde047', style: 'gold' },
-      { id: 'frost_blade', price: 360, name: { zh: '極冰妖精霜刃', en: 'Frost Fairy Cleaver' }, desc: { zh: '寒氣讓附近魚群減速，更容易攔截連切！', en: 'Chills & slows nearby fish!' }, radius: 70, cooldown: 0.24, coinMult: 1.2, frost: true, filter: 'hue-rotate(15deg) brightness(1.18) saturate(1.5)', glow: '#7dd3fc', style: 'frost' },
-      { id: 'thunder_katana', price: 450, name: { zh: '雷光女武神戰刀', en: 'Valkyrie Thunder Blade' }, desc: { zh: '落刀釋放金色雷弧，大幅擴展斬擊範圍。', en: 'Golden lightning extends reach.' }, radius: 88, cooldown: 0.22, coinMult: 1.25, lightning: true, filter: 'hue-rotate(-30deg) brightness(1.2) saturate(1.6)', glow: '#fef08a', style: 'katana' },
-      { id: 'frozen_tuna', price: 540, name: { zh: '極凍藍鰭黑鮪杖', en: 'Frozen Bluefin Club' }, desc: { zh: '用奧丁油畫急凍鮪魚砸魚切水果！喜感滿分。', en: 'Bonk fish & fruit with a frozen tuna!' }, radius: 84, cooldown: 0.29, coinMult: 1.35, bonk: true, filter: 'none', glow: '#93c5fd', style: 'tuna' },
-      { id: 'teppan_spatula', price: 640, name: { zh: '酒館炎龍大鐵鏟', en: 'Tavern Dragon Spatula' }, desc: { zh: '超大面積猛拍，一刀把滿桌蔬果全劈碎！', en: 'Massive AoE slam!' }, radius: 98, cooldown: 0.30, coinMult: 1.3, filter: 'hue-rotate(-145deg) saturate(1.5)', glow: '#fda4af', style: 'spatula' },
-      { id: 'laser_saber', price: 780, name: { zh: '魔素結晶光刃', en: 'Phozon Crystal Blade' }, desc: { zh: '魔素極速連斬＋可直接切穿膨脹河豚！', en: 'Rapid Phozon cooldown + pierces puffers!' }, radius: 74, cooldown: 0.14, coinMult: 1.4, pierce: true, filter: 'hue-rotate(120deg) saturate(1.8) brightness(1.12)', glow: '#f472b6', style: 'laser' },
-      { id: 'vanillaware_brush', price: 940, name: { zh: '香草社彩繪油畫筆刀', en: 'Vanillaware Oil-Brush Blade' }, desc: { zh: '七彩油畫刀光，兼顧超大範圍與疾速連切。', en: 'Iridescent oil-glaze rainbow slash!' }, radius: 90, cooldown: 0.18, coinMult: 1.5, rainbow: true, filter: 'hue-rotate(240deg) saturate(1.7)', glow: '#c084fc', style: 'brush' },
-      { id: 'star_god_cleaver', price: 1200, name: { zh: '奧丁神話星辰聖刀', en: 'Odin Celestial Cleaver' }, desc: { zh: '三道星辰劍氣＋破防＋冰霜減速，萬物皆可瞬切！', en: 'Triple starlight strike + pierce + frost!' }, radius: 96, cooldown: 0.16, coinMult: 1.8, pierce: true, frost: true, tripleWave: true, filter: 'sepia(0.5) saturate(2.4) brightness(1.22)', glow: '#fef08a', style: 'god' },
+      { id: 'iron_cleaver', price: 0, name: { zh: '妖精雕花魔導菜刀', en: 'Fairy Filigree Cleaver' }, desc: { zh: '奧丁酒館秘傳雕花片刀，切魚切水果都如絲順滑。', en: 'Ornate fairy-tavern cleaver.' }, radius: 68, cooldown: 0.11, coinMult: 1.0, filter: 'none', glow: '#bae6fd', style: 'cleaver' },
+      { id: 'yanagiba', price: 80, name: { zh: '銀月精靈柳刃', en: 'Silvermoon Blade' }, desc: { zh: '出刀極快，連切水果與連擊逼魚節奏超爽快。', en: 'Ultra-fast swing recovery.' }, radius: 62, cooldown: 0.06, coinMult: 1.0, filter: 'brightness(1.12) saturate(0.75)', glow: '#e2e8f0', style: 'slim' },
+      { id: 'heavy_chopper', price: 140, name: { zh: '矮人古鍛重剁刀', en: 'Dwarven Heavy Cleaver' }, desc: { zh: '超大刀面判定，一次橫掃多顆蘋果與大魚！', en: 'Wide forged cleave hitbox.' }, radius: 92, cooldown: 0.15, coinMult: 1.05, filter: 'contrast(1.18) sepia(0.35)', glow: '#fdba74', style: 'heavy' },
+      { id: 'twin_scallion', price: 210, name: { zh: '翡翠雙刃料理刀', en: 'Emerald Twin Blades' }, desc: { zh: '一次下刀打出左右雙重斬擊，雙倍命中與切塊！', en: 'Strikes twice side-by-side!' }, radius: 64, cooldown: 0.10, coinMult: 1.15, doubleHit: true, filter: 'hue-rotate(95deg) saturate(1.2)', glow: '#6ee7b7', style: 'twin' },
+      { id: 'golden_starfish', price: 280, name: { zh: '黃金海星御賜刀', en: 'Golden Starfish Cleaver' }, desc: { zh: '星光祝福！每次切割金幣收益 ×1.6 倍。', en: 'Starfish luck: 1.6x coins!' }, radius: 74, cooldown: 0.09, coinMult: 1.6, filter: 'sepia(0.85) saturate(2.2) brightness(1.1)', glow: '#fde047', style: 'gold' },
+      { id: 'frost_blade', price: 360, name: { zh: '極冰妖精霜刃', en: 'Frost Fairy Cleaver' }, desc: { zh: '寒氣讓附近魚群減速，更容易攔截連切！', en: 'Chills & slows nearby fish!' }, radius: 78, cooldown: 0.10, coinMult: 1.2, frost: true, filter: 'hue-rotate(15deg) brightness(1.18) saturate(1.5)', glow: '#7dd3fc', style: 'frost' },
+      { id: 'thunder_katana', price: 450, name: { zh: '雷光女武神戰刀', en: 'Valkyrie Thunder Blade' }, desc: { zh: '落刀釋放金色雷弧，大幅擴展斬擊範圍。', en: 'Golden lightning extends reach.' }, radius: 94, cooldown: 0.09, coinMult: 1.25, lightning: true, filter: 'hue-rotate(-30deg) brightness(1.2) saturate(1.6)', glow: '#fef08a', style: 'katana' },
+      { id: 'frozen_tuna', price: 540, name: { zh: '極凍藍鰭黑鮪杖', en: 'Frozen Bluefin Club' }, desc: { zh: '用奧丁油畫急凍鮪魚砸魚切水果！擊暈時間更長。', en: 'Bonk fish & fruit with a frozen tuna!' }, radius: 90, cooldown: 0.13, coinMult: 1.35, bonk: true, filter: 'none', glow: '#93c5fd', style: 'tuna' },
+      { id: 'teppan_spatula', price: 640, name: { zh: '酒館炎龍大鐵鏟', en: 'Tavern Dragon Spatula' }, desc: { zh: '超大面積猛拍，一刀把滿桌蔬果全劈碎！', en: 'Massive AoE slam!' }, radius: 106, cooldown: 0.14, coinMult: 1.3, filter: 'hue-rotate(-145deg) saturate(1.5)', glow: '#fda4af', style: 'spatula' },
+      { id: 'laser_saber', price: 780, name: { zh: '魔素結晶光刃', en: 'Phozon Crystal Blade' }, desc: { zh: '魔素極速連斬＋可直接切穿膨脹河豚與鐵頭！', en: 'Rapid Phozon cooldown + pierces puffers!' }, radius: 82, cooldown: 0.05, coinMult: 1.4, pierce: true, filter: 'hue-rotate(120deg) saturate(1.8) brightness(1.12)', glow: '#f472b6', style: 'laser' },
+      { id: 'vanillaware_brush', price: 940, name: { zh: '香草社彩繪油畫筆刀', en: 'Vanillaware Oil-Brush Blade' }, desc: { zh: '七彩油畫刀光，兼顧超大範圍與疾速連切。', en: 'Iridescent oil-glaze rainbow slash!' }, radius: 98, cooldown: 0.07, coinMult: 1.5, rainbow: true, filter: 'hue-rotate(240deg) saturate(1.7)', glow: '#c084fc', style: 'brush' },
+      { id: 'star_god_cleaver', price: 1200, name: { zh: '奧丁神話星辰聖刀', en: 'Odin Celestial Cleaver' }, desc: { zh: '三道星辰劍氣＋破防＋冰霜減速，萬物皆可瞬切！', en: 'Triple starlight strike + pierce + frost!' }, radius: 104, cooldown: 0.06, coinMult: 1.8, pierce: true, frost: true, tripleWave: true, filter: 'sepia(0.5) saturate(2.4) brightness(1.22)', glow: '#fef08a', style: 'god' },
     ];
 
     const FISH_SPECIES = {
-      mackerel: { id: 'mackerel', hp: 1, speed: 295, dodgeDist: 168, dodgeCd: 0.92, size: 78, spriteW: 225, bodyA: '#38bdf8', rim: '#fda4af', hi: '#fff1f2', juice: '#fb7185', name: { zh: '寶藍青花魚', en: 'Sapphire Mackerel' }, bio: { zh: '油畫厚塗看板滑溜魚，最愛在落刀前 0.1 秒滑走並尬舞！', en: 'Slides away 0.1s before impact!' }, showId: 'solo_hat', quips: { zh: ['切不到～', '蘋果替我擋刀啦！', '刀鈍囉主廚！'], en: ['Missed me!', 'Poor apples!', 'Too slow!'] } },
-      tilapia:  { id: 'tilapia',  hp: 1, speed: 275, dodgeDist: 175, dodgeCd: 0.86, size: 78, spriteW: 210, fakeDeath: true, bodyA: '#a8a29e', rim: '#fecdd3', hi: '#fff7ed', juice: '#fb7185', name: { zh: '假死影帝吳郭魚', en: 'Drama Tilapia' }, bio: { zh: '翻肚裝死騙你放鬆，出刀瞬間彈飛反嘲諷！', en: 'Plays belly-up dead, then springs away!' }, showId: 'dramatic_bow', quips: { zh: ['我死了…才怪！', '這演技值奧斯卡吧', '騙你的！'], en: ['Totally dead... NOT!', 'Oscar worthy!'] } },
-      snapper:  { id: 'snapper',  hp: 2, speed: 340, dodgeDist: 185, dodgeCd: 0.82, size: 80, spriteW: 216, feint: true, bodyA: '#fb7185', rim: '#fb7185', hi: '#ffe4e6', juice: '#f43f5e', name: { zh: '薔薇回馬槍紅鯛', en: 'Rose Feint Snapper' }, bio: { zh: '假裝往左逃、瞬間急停折返耍著刀轉！', en: 'Fake-dashes one way, snaps right back!' }, showId: 'solo_hat', quips: { zh: ['猜錯邊啦！', '回馬槍！', '草莓全變果醬囉'], en: ['Wrong way!', 'Psych!!'] } },
-      squid:    { id: 'squid',    hp: 2, speed: 330, dodgeDist: 195, dodgeCd: 0.92, size: 78, spriteW: 226, ink: true, bodyA: '#d8b4fe', rim: '#e2e8f0', hi: '#ffffff', juice: '#cbd5e1', name: { zh: '紫晶墨汁花枝哥', en: 'Amethyst Squid' }, bio: { zh: '危急時噴出大片墨水遮蓋砧板並側移閃現！', en: 'Squirts ink across the board and teleports!' }, showId: 'ink_rap', quips: { zh: ['吃我紫晶墨汁！', '烏漆嘛黑～', '看不見我吧！'], en: ['Taste my ink!', 'Can’t see me!'] } },
-      puffer:   { id: 'puffer',   hp: 2, speed: 245, dodgeDist: 155, dodgeCd: 1.0,  size: 76, spriteW: 198, puffer: true, bodyA: '#facc15', rim: '#fef08a', hi: '#ffffff', juice: '#eab308', name: { zh: '蜂蜜防彈河豚', en: 'Honey Puffer Guard' }, bio: { zh: '鼓氣變刺球彈開刀刃！抓緊洩氣空檔下刀。', en: 'Inflates to deflect dull blades!' }, showId: 'skirt_twirl', quips: { zh: ['彈開囉～', '我很Q彈吧！', '切不動切不動'], en: ['BOING!', 'Too bouncy!'] } },
-      saury:    { id: 'saury',    hp: 2, speed: 350, dodgeDist: 186, dodgeCd: 0.80, size: 76, spriteW: 248, discoDuo: true, bodyA: '#93c5fd', rim: '#fecdd3', hi: '#fff1f2', juice: '#f43f5e', name: { zh: '月銀秋刀魚', en: 'Moonlight Saury' }, bio: { zh: '流線銀身極難捕捉，最愛揪夥伴立正互誇舞技！', en: 'Streamlined silver flash that loves dance-offs!' }, showId: 'duo_disco', quips: { zh: ['兄弟這舞步太帥！', '過獎啦兄弟！', '跳完繼續躲！'], en: ['Sick moves bro!', 'Drop the beat!'] } },
-      ribbon:   { id: 'ribbon',   hp: 2, speed: 410, dodgeDist: 205, dodgeCd: 0.72, size: 84, spriteW: 276, mirage: true, bodyA: '#e2e8f0', rim: '#f1f5f9', hi: '#ffffff', juice: '#fda4af', name: { zh: '幻影銀帶魚', en: 'Mirage Ribbonfish' }, bio: { zh: '高速蛇行漂移加上油畫殘影分身！', en: 'Serpentine drift with afterimages.' }, showId: 'skirt_twirl', quips: { zh: ['那是我的殘影！', '月光閃電！'], en: ['Just an afterimage!', 'Too slow!'] } },
-      tuna:     { id: 'tuna',     hp: 3, speed: 315, dodgeDist: 170, dodgeCd: 0.85, size: 90, spriteW: 266, armoredHead: true, bodyA: '#3b82f6', rim: '#e11d48', hi: '#fda4af', juice: '#be123c', name: { zh: '皇家鐵頭黑鮪王', en: 'Royal Iron Bluefin' }, bio: { zh: '頭硬如騎士盔甲，需切中魚身尾段 3 次！', en: 'Iron head! Strike body/tail 3 times.' }, showId: 'dramatic_bow', quips: { zh: ['我頭超鐵！', '鐺！手震了吧！', '切尾巴才算數'], en: ['Iron skull!', 'Aim for the tail!'] } },
-      lobster:  { id: 'lobster',  hp: 3, speed: 360, dodgeDist: 190, dodgeCd: 0.76, size: 84, spriteW: 242, discoDuo: true, bodyA: '#ef4444', rim: '#fdba74', hi: '#fff7ed', juice: '#ea580c', name: { zh: '緋紅宮廷龍蝦 DJ', en: 'Crimson Lobster DJ' }, bio: { zh: '雙螯打節拍、月球漫步閃刀，把妖精酒館變舞池！', en: 'Moonwalks to the beat!' }, showId: 'duo_disco', quips: { zh: ['Yo! Put your knives up!', '月球漫步！'], en: ['Yo! Drop the cleaver!', 'Moonwalk baby!'] } },
-      starboss: { id: 'starboss', hp: 5, speed: 390, dodgeDist: 210, dodgeCd: 0.68, size: 94, spriteW: 256, feint: true, fakeDeath: true, ink: true, crown: true, bodyA: '#f59e0b', rim: '#fb923c', hi: '#fef08a', juice: '#f59e0b', name: { zh: '奧丁黃金星光魚王', en: 'Odin Imperial Gold Boss' }, bio: { zh: '繪本最終魚王！集合裝死、墨汁、回馬槍與壓軸大秀。', en: 'Crowned golden legend of the fairy board!' }, showId: 'broadway_finale', quips: { zh: ['本王豈是凡刀能切！', '來看妖精壓軸大秀！', '把我的蘋果切太碎啦！'], en: ['No mortal blade can slice me!', 'Grand Finale!'] } },
+      mackerel: { id: 'mackerel', speed: 390, dodgeDist: 235, dodgeCd: 0.56, size: 112, spriteW: 342, bodyA: '#38bdf8', rim: '#fda4af', hi: '#fff1f2', juice: '#fb7185', name: { zh: '寶藍青花魚', en: 'Sapphire Mackerel' }, bio: { zh: '油畫厚塗大尾看板滑溜魚，精通抬頭、側翻、甩尾與即興尬舞閃刀！', en: 'Giant glossy mackerel that head-lifts, barrel-rolls, and dances away!' }, showId: 'solo_hat', quips: { zh: ['切不到～', '蘋果替我擋刀啦！', '看我側翻！', '抬頭閃過！'], en: ['Missed me!', 'Barrel roll!', 'Chin up!'] } },
+      tilapia:  { id: 'tilapia',  speed: 370, dodgeDist: 242, dodgeCd: 0.52, size: 112, spriteW: 326, fakeDeath: true, bodyA: '#a8a29e', rim: '#fecdd3', hi: '#fff7ed', juice: '#fb7185', name: { zh: '假死影帝吳郭魚', en: 'Drama Tilapia' }, bio: { zh: '翻肚裝死騙你放鬆，落刀瞬間彈飛抬尾反嘲諷！', en: 'Plays belly-up dead, then springs & tail-whips away!' }, showId: 'dramatic_bow', quips: { zh: ['我死了…才怪！', '這演技值奧斯卡吧', '翻肚閃刀！'], en: ['Totally dead... NOT!', 'Belly-flip dodge!'] } },
+      snapper:  { id: 'snapper',  speed: 435, dodgeDist: 255, dodgeCd: 0.48, size: 115, spriteW: 338, feint: true, bodyA: '#fb7185', rim: '#fb7185', hi: '#ffe4e6', juice: '#f43f5e', name: { zh: '薔薇回馬槍紅鯛', en: 'Rose Feint Snapper' }, bio: { zh: '假裝往左逃、瞬間拱背折返加蛇行漂移耍著刀轉！', en: 'Fake-dashes, back-arches, and snaps right back!' }, showId: 'solo_hat', quips: { zh: ['猜錯邊啦！', '回馬槍！', '拱背閃過！'], en: ['Wrong way!', 'Matrix arch!'] } },
+      squid:    { id: 'squid',    speed: 425, dodgeDist: 262, dodgeCd: 0.52, size: 112, spriteW: 348, ink: true, bodyA: '#d8b4fe', rim: '#e2e8f0', hi: '#ffffff', juice: '#cbd5e1', name: { zh: '紫晶墨汁花枝哥', en: 'Amethyst Squid' }, bio: { zh: '危急時噴出大片墨水遮蓋砧板，螺旋鑽閃加上月球漫步！', en: 'Squirts ink across the board and corkscrew-dodges!' }, showId: 'ink_rap', quips: { zh: ['吃我紫晶墨汁！', '螺旋鑽閃！', '看不見我吧！'], en: ['Taste my ink!', 'Corkscrew away!'] } },
+      puffer:   { id: 'puffer',   speed: 335, dodgeDist: 220, dodgeCd: 0.58, size: 110, spriteW: 306, puffer: true, bodyA: '#facc15', rim: '#fef08a', hi: '#ffffff', juice: '#eab308', name: { zh: '蜂蜜防彈河豚', en: 'Honey Puffer Guard' }, bio: { zh: '鼓氣變刺球彈開刀刃，還會圓滾滾側翻彈跳！', en: 'Inflates to deflect dull blades and barrel-bounces!' }, showId: 'skirt_twirl', quips: { zh: ['彈開囉～', '我很Q彈吧！', '圓球側翻！'], en: ['BOING!', 'Too bouncy!'] } },
+      saury:    { id: 'saury',    speed: 465, dodgeDist: 262, dodgeCd: 0.46, size: 112, spriteW: 376, discoDuo: true, bodyA: '#93c5fd', rim: '#fecdd3', hi: '#fff1f2', juice: '#f43f5e', name: { zh: '月銀秋刀魚', en: 'Moonlight Saury' }, bio: { zh: '修長銀身極難捕捉，S形蛇行加上扭臀跳舞超欠切！', en: 'Long silver flash with serpentine slithers & dance dodges!' }, showId: 'duo_disco', quips: { zh: ['兄弟這舞步太帥！', 'S形滑走！', '跳完繼續躲！'], en: ['Sick moves bro!', 'Slither dodge!'] } },
+      ribbon:   { id: 'ribbon',   speed: 510, dodgeDist: 278, dodgeCd: 0.42, size: 120, spriteW: 412, mirage: true, bodyA: '#e2e8f0', rim: '#f1f5f9', hi: '#ffffff', juice: '#fda4af', name: { zh: '幻影銀帶魚', en: 'Mirage Ribbonfish' }, bio: { zh: '超長銀帶高速蛇行漂移、凌空飛躍與油畫殘影分身！', en: 'Giant serpentine drifter with oil-paint afterimages.' }, showId: 'skirt_twirl', quips: { zh: ['那是我的殘影！', '月光蛇行！', '鯉魚躍起！'], en: ['Just an afterimage!', 'Too slow!'] } },
+      tuna:     { id: 'tuna',     speed: 415, dodgeDist: 248, dodgeCd: 0.46, size: 130, spriteW: 404, armoredHead: true, bodyA: '#3b82f6', rim: '#e11d48', hi: '#fda4af', juice: '#be123c', name: { zh: '皇家鐵頭黑鮪王', en: 'Royal Iron Bluefin' }, bio: { zh: '巨無霸鐵甲頭骨＋驚人耐力，繞開鐵頭狂攻魚身尾段才切得動！', en: 'Colossal iron-skulled titan with legendary toughness!' }, showId: 'dramatic_bow', quips: { zh: ['我頭超鐵！', '鐺！手震了吧！', '切尾巴才算數'], en: ['Iron skull!', 'Aim for the tail!'] } },
+      lobster:  { id: 'lobster',  speed: 455, dodgeDist: 266, dodgeCd: 0.44, size: 122, spriteW: 368, discoDuo: true, bodyA: '#ef4444', rim: '#fdba74', hi: '#fff7ed', juice: '#ea580c', name: { zh: '緋紅宮廷龍蝦 DJ', en: 'Crimson Lobster DJ' }, bio: { zh: '巨型紅螯打節拍、月球漫步側翻閃刀，把妖精酒館變舞池！', en: 'Giant lobster DJ moonwalking & dancing past every blade!' }, showId: 'duo_disco', quips: { zh: ['Yo! Put your knives up!', '月球漫步！', '側翻接踢踏！'], en: ['Yo! Drop the cleaver!', 'Moonwalk baby!'] } },
+      starboss: { id: 'starboss', speed: 495, dodgeDist: 285, dodgeCd: 0.38, size: 138, spriteW: 424, feint: true, fakeDeath: true, ink: true, crown: true, bodyA: '#f59e0b', rim: '#fb923c', hi: '#fef08a', juice: '#f59e0b', name: { zh: '奧丁黃金星光魚王', en: 'Odin Imperial Gold Boss' }, bio: { zh: '繪本巨型最終魚王！精通全套閃避神技與超高韌性，唯有百斬廚神方能斬落！', en: 'Colossal golden legend mastering every dodge trick on the board!' }, showId: 'broadway_finale', quips: { zh: ['本王豈是凡刀能切！', '抬頭甩尾再接跳舞！', '再砍一百下試試看！'], en: ['No mortal blade can slice me!', 'Try 100 more hits!'] } },
     };
 
     const DANCE_SHOWS = [
@@ -1011,19 +1011,20 @@
       { id: 'broadway_finale', title: { zh: '黃金魚王妖精大壓軸', en: 'Golden Boss Fairy Finale' }, track: 'boss', desc: { zh: '皇冠黃金魚王開啟全場彩虹聚光燈壓軸演出！', en: 'Crowned boss summons rainbow spotlights for the grand finale!' } },
     ];
 
+    // Hidden required hits scale smoothly by chapter level up to 100–150+ hits! (Never shown on UI)
     const STAGES = [
-      { id: 1, name: { zh: '妖精森林開刀日', en: 'Fairy Forest First Cut' }, fish: ['mackerel'], reward: 60, track: 'kitchen' },
-      { id: 2, name: { zh: '酒館影帝的誕生', en: 'Tavern Oscar Tilapia' }, fish: ['tilapia'], reward: 80, track: 'kitchen' },
-      { id: 3, name: { zh: '薔薇迴旋回馬槍', en: 'Rose Feint & Dash' }, fish: ['snapper'], reward: 100, track: 'chase' },
-      { id: 4, name: { zh: '紫霧墨汁大廚房', en: 'Amethyst Ink Kitchen' }, fish: ['squid'], reward: 120, track: 'chase' },
-      { id: 5, name: { zh: '蜂蜜刺球防禦術', en: 'Bouncy Honey Puffer' }, fish: ['puffer'], reward: 150, track: 'chase' },
-      { id: 6, name: { zh: '雙魚尬舞星光夜', en: 'Duo Disco Night' }, fish: ['mackerel', 'saury'], reward: 200, track: 'disco' },
-      { id: 7, name: { zh: '月光銀帶殘影秀', en: 'Moonlight Mirage' }, fish: ['ribbon'], reward: 220, track: 'chase' },
-      { id: 8, name: { zh: '遠洋騎士重裝甲', en: 'Iron Knight Bluefin' }, fish: ['tuna'], reward: 260, track: 'boss' },
-      { id: 9, name: { zh: '緋紅宮廷舞會', en: 'Crimson Ball Lobster' }, fish: ['lobster', 'mackerel'], reward: 300, track: 'disco' },
-      { id: 10, name: { zh: '影帝與墨魚二重奏', en: 'Drama & Ink Duet' }, fish: ['tilapia', 'squid'], reward: 340, track: 'chase' },
-      { id: 11, name: { zh: '香草飯海鮮大亂鬥', en: 'Fairy Feast Mayhem' }, fish: ['saury', 'snapper', 'puffer'], reward: 420, track: 'chase' },
-      { id: 12, name: { zh: '奧丁廚神最終試煉', en: 'Odin Imperial Finale' }, fish: ['starboss'], reward: 600, track: 'boss' },
+      { id: 1,  name: { zh: '妖精森林開刀日', en: 'Fairy Forest First Cut' },   fish: ['mackerel'],                  hitsPerFish: [14],          agility: 1.00, reward: 80,  track: 'kitchen' },
+      { id: 2,  name: { zh: '酒館影帝的誕生', en: 'Tavern Oscar Tilapia' },     fish: ['tilapia'],                   hitsPerFish: [24],          agility: 1.06, reward: 110, track: 'kitchen' },
+      { id: 3,  name: { zh: '薔薇迴旋回馬槍', en: 'Rose Feint & Dash' },        fish: ['snapper'],                   hitsPerFish: [36],          agility: 1.12, reward: 140, track: 'chase' },
+      { id: 4,  name: { zh: '紫霧墨汁大廚房', en: 'Amethyst Ink Kitchen' },     fish: ['squid'],                     hitsPerFish: [48],          agility: 1.18, reward: 170, track: 'chase' },
+      { id: 5,  name: { zh: '蜂蜜刺球防禦術', en: 'Bouncy Honey Puffer' },      fish: ['puffer'],                    hitsPerFish: [62],          agility: 1.22, reward: 210, track: 'chase' },
+      { id: 6,  name: { zh: '雙魚尬舞星光夜', en: 'Duo Disco Night' },          fish: ['mackerel', 'saury'],         hitsPerFish: [38, 42],      agility: 1.28, reward: 260, track: 'disco' },
+      { id: 7,  name: { zh: '月光銀帶殘影秀', en: 'Moonlight Mirage' },         fish: ['ribbon'],                    hitsPerFish: [90],          agility: 1.34, reward: 300, track: 'chase' },
+      { id: 8,  name: { zh: '遠洋騎士重裝甲', en: 'Iron Knight Bluefin' },      fish: ['tuna'],                      hitsPerFish: [100],         agility: 1.38, reward: 360, track: 'boss' },
+      { id: 9,  name: { zh: '緋紅宮廷舞會',   en: 'Crimson Ball Lobster' },     fish: ['lobster', 'mackerel'],       hitsPerFish: [105, 45],     agility: 1.44, reward: 420, track: 'disco' },
+      { id: 10, name: { zh: '影帝與墨魚二重奏', en: 'Drama & Ink Duet' },       fish: ['tilapia', 'squid'],          hitsPerFish: [100, 100],    agility: 1.50, reward: 480, track: 'chase' },
+      { id: 11, name: { zh: '香草飯海鮮大亂鬥', en: 'Fairy Feast Mayhem' },     fish: ['saury', 'snapper', 'puffer'],hitsPerFish: [100, 100, 100],agility: 1.56, reward: 580, track: 'chase' },
+      { id: 12, name: { zh: '奧丁廚神最終試煉', en: 'Odin Imperial Finale' },   fish: ['starboss'],                  hitsPerFish: [150],         agility: 1.65, reward: 880, track: 'boss' },
     ];
 
     // =========================================================================
@@ -1088,6 +1089,10 @@
           noise(0.065, 0.15, 1900);
         },
         fishDodge() { tone(280, 0.14, 'sine', 0.15, 680); tone(420, 0.10, 'triangle', 0.09, 880, 0.04); },
+        dodgeWhip() { tone(220, 0.12, 'sawtooth', 0.11, 740); noise(0.08, 0.12, 2200); },
+        dodgeFlip() { tone(360, 0.14, 'triangle', 0.13, 920); tone(640, 0.10, 'sine', 0.10, 320, 0.07); },
+        dodgeDance() { [587, 740, 880].forEach((n, i) => tone(n, 0.09, 'square', 0.07, null, i * 0.045)); },
+        dodgeLeap() { tone(260, 0.18, 'sine', 0.15, 980); tone(520, 0.12, 'triangle', 0.08, 1240, 0.05); },
         fishHit() { tone(520, 0.08, 'sawtooth', 0.16, 190); tone(880, 0.12, 'triangle', 0.14, 1320, 0.04); noise(0.08, 0.16, 1600); },
         bounce() { tone(190, 0.20, 'sine', 0.18, 520); tone(520, 0.12, 'sine', 0.12, 240, 0.08); },
         ink() { tone(160, 0.18, 'sawtooth', 0.14, 65); noise(0.16, 0.14, 420); },
@@ -1248,6 +1253,7 @@
       mouseScreenX: 0, mouseScreenY: 0,
       mouseWorldX: WORLD_W / 2, mouseWorldY: WORLD_H / 2,
       keys: new Set(),
+      holdingChop: false,
       draggingCam: false, dragStartX: 0, dragStartY: 0, dragCamStartX: 0, dragCamStartY: 0, dragMoved: false,
 
       cleaver: { x: WORLD_W / 2, y: WORLD_H / 2, z: 96, angle: -0.34, swinging: false, swingPhase: 0, cooldown: 0, hitResolved: false },
@@ -1463,8 +1469,8 @@
 
     function spawnBoardProduceAndDish() {
       state.sliceables = [];
-      // 1. Place the Ornate Odin Sphere Porcelain Lemon Dish in top-left — ALSO FULLY SLICEABLE!!
-      state.sliceables.push(createWholeSliceable('plate', 'dish', 245, 225, PRODUCE_CATALOG.plate.dw, 0, 1, PRODUCE_CATALOG.plate));
+      // 1. Place the Ornate Odin Sphere Porcelain Lemon Dish inside clean top-left framing — ALSO FULLY SLICEABLE!!
+      state.sliceables.push(createWholeSliceable('plate', 'dish', 295, 265, PRODUCE_CATALOG.plate.dw, 0, 1, PRODUCE_CATALOG.plate));
 
       // 2. Scatter 20 hand-painted Odin Sphere fruits & vegetables (apples, radishes, strawberries, tomatoes, lemons, scallions, chilies, garlic)
       const keys = ['apple', 'radish', 'strawberry', 'tomato', 'lemon', 'scallion', 'chili', 'garlic'];
@@ -1473,7 +1479,7 @@
         const meta = PRODUCE_CATALOG[key];
         let gx = BOARD.x + 120 + Math.random() * (BOARD.w - 240);
         let gy = BOARD.y + 100 + Math.random() * (BOARD.h - 200);
-        if (gx < 380 && gy < 370) gx += 310; // keep clear of top-left ceramic dish initially
+        if (gx < 440 && gy < 410) gx += 310; // keep clear of top-left ceramic dish initially
         const rot = (Math.random() - 0.5) * 1.1;
         state.sliceables.push(createWholeSliceable(key, meta.kind, gx, gy, meta.dw, rot, 1, meta));
       }
@@ -1696,25 +1702,49 @@
     }
 
     // =========================================================================
-    // 9. FISH AI & SHOWTIME
+    // 9. AGILE FISH AI, 10 DODGE MANEUVERS & SHOWTIME
     // =========================================================================
-    function createFishEntity(speciesId, idx, total) {
+    const DODGE_MOVES = {
+      head_lift:   { dur: 0.44, tag: { zh: '🐟 抬頭閃！', en: '🐟 CHIN UP!' },       sfx: 'dodgeWhip',  color: '#7dd3fc' },
+      tail_lift:   { dur: 0.44, tag: { zh: '💦 抬尾甩！', en: '💦 TAIL WHIP!' },     sfx: 'dodgeWhip',  color: '#6ee7b7' },
+      side_roll:   { dur: 0.48, tag: { zh: '🌀 側翻滾！', en: '🌀 BARREL ROLL!' },   sfx: 'dodgeFlip',  color: '#fde047' },
+      quick_dance: { dur: 0.66, tag: { zh: '🕺 跳舞閃 ♪', en: '🕺 BOOGIE DODGE ♪' }, sfx: 'dodgeDance', color: '#f472b6' },
+      arch_dodge:  { dur: 0.42, tag: { zh: '⚡ 拱背躲刀！', en: '⚡ MATRIX ARCH!' },  sfx: 'fishDodge',  color: '#c4b5fd' },
+      high_leap:   { dur: 0.56, tag: { zh: '🚀 鯉魚躍起！', en: '🚀 SKY LEAP!' },     sfx: 'dodgeLeap',  color: '#fdba74' },
+      moonwalk:    { dur: 0.50, tag: { zh: '✨ 月球漫步！', en: '✨ MOONWALK!' },     sfx: 'dodgeDance', color: '#93c5fd' },
+      corkscrew:   { dur: 0.48, tag: { zh: '🌪️ 螺旋鑽閃！', en: '🌪️ CORKSCREW!' },   sfx: 'dodgeFlip',  color: '#fda4af' },
+      zigzag_dash: { dur: 0.54, tag: { zh: '🐍 S形蛇行！', en: '🐍 ZIG-ZAG!' },      sfx: 'fishDodge',  color: '#86efac' },
+      belly_flip:  { dur: 0.50, tag: { zh: '🙃 翻肚秒彈！', en: '🙃 BELLY FLIP!' },   sfx: 'dodgeFlip',  color: '#fef08a' },
+    };
+
+    const HIT_REACTION_TAGS = {
+      zh: ['💥 命中！', '⚡ 啪！', '✨ 削鱗！', '🔥 好準！', '💢 咚！', '🌟 漂亮！'],
+      en: ['💥 HIT!', '⚡ SMACK!', '✨ SCALES!', '🔥 NICE!', '💢 BONK!', '🌟 SHARP!'],
+    };
+
+    function createFishEntity(speciesId, idx, total, hiddenHits = 14, agility = 1.0) {
       const sp = FISH_SPECIES[speciesId];
       const spreadX = BOARD.x + BOARD.w * ((idx + 1) / (total + 1));
       const spreadY = BOARD.y + BOARD.h * (0.48 + (Math.random() - 0.5) * 0.24);
+      const reqHits = Math.max(10, Math.round(hiddenHits));
       return {
         speciesId, sp,
         x: spreadX, y: spreadY, z: 0,
-        vx: (Math.random() - 0.5) * 180, vy: (Math.random() - 0.5) * 140, vz: 0,
+        vx: (Math.random() - 0.5) * 280, vy: (Math.random() - 0.5) * 220, vz: 0,
         facing: -1,
-        hp: sp.hp, maxHp: sp.hp, alive: true,
-        state: 'swim', stateTimer: 0, dodgeCd: 0.4,
+        // Completely hidden toughness — NEVER shown as HP bar or number!
+        hitsRemaining: reqHits, hitsRequired: reqHits, hitsTaken: 0,
+        agility,
+        alive: true,
+        state: 'swim', stateTimer: 0, dodgeCd: 0.22,
+        dodgeMove: null, dodgeDur: 0.44, dodgeDir: 1, lastMove: null,
+        evadeGrace: 0, zigzagPhase: 0, microMoveCd: 0.9 + Math.random() * 1.1,
         frostTimer: 0, hurtFlash: 0, wigglePhase: Math.random() * 10,
         quip: '', quipTimer: 0, costume: null, afterimages: [], feintQueued: false,
       };
     }
 
-    function fishSay(fish, text, duration = 2.0) { fish.quip = text; fish.quipTimer = duration; }
+    function fishSay(fish, text, duration = 1.8) { fish.quip = text; fish.quipTimer = duration; }
 
     function triggerShowtime(fishes) {
       const living = fishes.filter((f) => f.alive);
@@ -1730,7 +1760,7 @@
         showToast(lang === 'zh' ? `✨ 繪本收錄演出：${show.title.zh}！` : `✨ Unlocked Show: ${show.title.en}!`);
       }
 
-      state.showtimeTimer = 3.6;
+      state.showtimeTimer = 3.2;
       state.activeShow = show;
       state.smugness = 0;
       AudioEngine.SFX.showtime();
@@ -1740,24 +1770,47 @@
       banner.textContent = `🕺✨ ${show.title[lang]} ✨💃`;
       banner.classList.add('active');
 
-      const cx = clamp(leadFish.x, BOARD.x + 280, BOARD.x + BOARD.w - 280);
-      const cy = clamp(leadFish.y, BOARD.y + 200, BOARD.y + BOARD.h - 200);
+      const cx = clamp(leadFish.x, BOARD.x + 300, BOARD.x + BOARD.w - 300);
+      const cy = clamp(leadFish.y, BOARD.y + 340, BOARD.y + BOARD.h - 220);
       state.targetCamX = cx; state.targetCamY = cy;
 
       living.forEach((f, idx) => {
-        f.state = 'dancing'; f.stateTimer = 3.6; f.vx = 0; f.vy = 0; f.z = 0;
+        f.state = 'dancing'; f.stateTimer = 3.2; f.dodgeMove = null; f.vx = 0; f.vy = 0; f.z = 0;
+        f.y = Math.max(f.y, BOARD.y + 340);
         f.costume = show.id === 'skirt_twirl' ? 'skirt' : (show.id === 'ink_rap' ? 'shades' : (show.id === 'broadway_finale' ? 'crown' : 'hat'));
         if (isDuo && idx < 2) {
-          f.x = cx + (idx === 0 ? -92 : 92); f.y = cy; f.facing = idx === 0 ? 1 : -1;
+          f.x = cx + (idx === 0 ? -125 : 125); f.y = cy; f.facing = idx === 0 ? 1 : -1;
           fishSay(f, lang === 'zh'
             ? (idx === 0 ? '兄弟這舞步太頂了吧！' : '過獎！主廚水果切得也不錯！')
-            : (idx === 0 ? 'Bro, those moves are FIRE!' : 'Thx! Nice fruit salad, Chef!'), 3.4);
+            : (idx === 0 ? 'Bro, those moves are FIRE!' : 'Thx! Nice fruit salad, Chef!'), 3.0);
         } else {
-          fishSay(f, lang === 'zh' ? '♪ 切不到～切不到～來跳舞吧！♪' : '♪ Can’t touch this! Let’s dance! ♪', 3.4);
+          fishSay(f, lang === 'zh' ? '♪ 切不到～切不到～來跳舞吧！♪' : '♪ Can’t touch this! Let’s dance! ♪', 3.0);
         }
       });
 
-      setMascot('天哪！！魚居然站在妖精砧板上開舞會了！！等牠跳完趁機砍！', 'OMG!! The fish is throwing a fairy dance party on the board!!');
+      setMascot('天哪！！大魚居然站在妖精砧板上開舞會了！！等牠跳完趁機連斬！', 'OMG!! The giant fish is throwing a dance party on the board!!');
+    }
+
+    function pickAgileDodgeMove(f, threatX, threatY) {
+      // Context-aware selection: react specifically to whether the blade aims at head, tail, or middle!
+      const relX = (threatX - f.x) * f.facing;
+      const dist = Math.hypot(threatX - f.x, threatY - f.y);
+      let pool;
+      if (relX > f.sp.size * 0.25 && dist < 240) {
+        pool = ['head_lift', 'head_lift', 'moonwalk', 'side_roll', 'arch_dodge', 'quick_dance'];
+      } else if (relX < -f.sp.size * 0.25 && dist < 240) {
+        pool = ['tail_lift', 'tail_lift', 'high_leap', 'zigzag_dash', 'side_roll', 'corkscrew'];
+      } else {
+        pool = ['head_lift', 'tail_lift', 'side_roll', 'quick_dance', 'arch_dodge', 'high_leap', 'moonwalk', 'corkscrew', 'zigzag_dash', 'belly_flip'];
+      }
+      if (f.sp.discoDuo) pool.push('quick_dance', 'moonwalk');
+      if (f.sp.mirage) pool.push('zigzag_dash', 'corkscrew');
+      if (f.sp.fakeDeath) pool.push('belly_flip', 'tail_lift');
+      if (f.sp.feint) pool.push('arch_dodge', 'zigzag_dash');
+      // Avoid repeating the exact same dodge move back-to-back so the repertoire feels wildly varied!
+      const filtered = pool.filter((m) => m !== f.lastMove);
+      const list = filtered.length ? filtered : pool;
+      return list[Math.floor(Math.random() * list.length)];
     }
 
     function updateChefFishes(dt) {
@@ -1772,17 +1825,31 @@
 
       for (const f of state.fishes) {
         if (!f.alive) continue;
-        f.wigglePhase += dt * (f.state === 'dancing' ? 14 : (f.frostTimer > 0 ? 4 : 9));
+        const ag = f.agility || 1.0;
+        const fatigueRatio = f.hitsRequired > 0 ? (f.hitsTaken / f.hitsRequired) : 0;
+        const animSpeed = f.state === 'dancing' ? 16 : (f.state === 'dodge' ? 22 : (f.frostTimer > 0 ? 5 : 13.5 * Math.min(1.4, ag)));
+        f.wigglePhase += dt * animSpeed;
+
         if (f.dodgeCd > 0) f.dodgeCd -= dt;
+        if (f.evadeGrace > 0) f.evadeGrace -= dt;
+        if (f.microMoveCd > 0) f.microMoveCd -= dt;
         if (f.frostTimer > 0) f.frostTimer -= dt;
         if (f.hurtFlash > 0) f.hurtFlash -= dt;
         if (f.quipTimer > 0) f.quipTimer -= dt;
 
-        if (f.sp.mirage && Math.hypot(f.vx, f.vy) > 220 && Math.random() < 0.45) {
-          f.afterimages.push({ x: f.x, y: f.y, z: f.z, facing: f.facing, alpha: 0.45 });
+        // Subtle HP-free fatigue visuals (sweat drops & dizzy stars as fish wears down — NO HP bar!)
+        if (fatigueRatio > 0.45 && Math.random() < (fatigueRatio > 0.78 ? 0.24 : 0.10)) {
+          spawnParticles(f.x + (Math.random() - 0.5) * f.sp.size, f.y - f.z - 25, fatigueRatio > 0.78 ? '#fde047' : '#bae6fd', 1, 110);
+        }
+
+        // Oil-paint motion afterimages during fast dodges / corkscrew / zigzag / mirage!
+        const speedNow = Math.hypot(f.vx, f.vy);
+        const wantsTrail = f.sp.mirage || f.dodgeMove === 'corkscrew' || f.dodgeMove === 'zigzag_dash' || f.dodgeMove === 'moonwalk' || speedNow > 460;
+        if (wantsTrail && speedNow > 220 && Math.random() < 0.55) {
+          f.afterimages.push({ x: f.x, y: f.y, z: f.z, facing: f.facing, alpha: 0.42, move: f.dodgeMove, p: f.dodgeDur > 0 ? clamp(1 - f.stateTimer / f.dodgeDur, 0, 1) : 0 });
         }
         for (let i = f.afterimages.length - 1; i >= 0; i--) {
-          f.afterimages[i].alpha -= dt * 1.9;
+          f.afterimages[i].alpha -= dt * 2.4;
           if (f.afterimages[i].alpha <= 0) f.afterimages.splice(i, 1);
         }
 
@@ -1790,116 +1857,239 @@
 
         if (f.state === 'dancing') {
           f.stateTimer -= dt;
-          f.z = Math.abs(Math.sin(f.wigglePhase * 0.7)) * 22;
-          if (Math.random() < 0.16) spawnParticles(f.x + (Math.random() - 0.5) * 70, f.y - 45, ['#f472b6', '#fde047', '#38bdf8', '#a855f7'][Math.floor(Math.random() * 4)], 1, 70);
+          f.z = Math.abs(Math.sin(f.wigglePhase * 0.75)) * 28;
+          if (Math.random() < 0.22) spawnParticles(f.x + (Math.random() - 0.5) * 95, f.y - 55, ['#f472b6', '#fde047', '#38bdf8', '#a855f7'][Math.floor(Math.random() * 4)], 1, 85);
           if (f.stateTimer <= 0) {
-            f.state = 'swim'; f.costume = null; f.z = 0; f.vz = 140;
-            fishSay(f, lang === 'zh' ? '跳完了，來切我呀！' : 'Show’s over! Try again!', 1.6);
+            f.state = 'swim'; f.costume = null; f.z = 0; f.vz = 175;
+            fishSay(f, lang === 'zh' ? '跳完了，再來追我呀！' : 'Show’s over! Catch me!', 1.5);
           }
           continue;
         }
         if (f.state === 'stunned') {
-          f.stateTimer -= dt; f.vx *= 0.9; f.vy *= 0.9; f.x += f.vx * dt; f.y += f.vy * dt;
-          if (f.stateTimer <= 0) f.state = 'swim';
+          f.stateTimer -= dt; f.vx *= Math.pow(0.08, dt); f.vy *= Math.pow(0.08, dt);
+          f.x += f.vx * dt; f.y += f.vy * dt;
+          if (f.z > 0 || f.vz !== 0) { f.z += f.vz * dt; f.vz -= 1100 * dt; if (f.z < 0) { f.z = 0; f.vz = 0; } }
+          if (f.stateTimer <= 0) {
+            f.state = 'swim';
+            // Immediately slip into an agile counter-dodge after recoil!
+            if (f.dodgeCd <= 0 && Math.random() < 0.72) {
+              performFishDodge(f, state.cleaver.x, state.cleaver.y, 1.08);
+            }
+          }
           clampFishToBoard(f); continue;
         }
         if (f.state === 'fakedead') {
           f.stateTimer -= dt; f.vx *= 0.85; f.vy *= 0.85;
-          if (state.cleaver.swinging && Math.hypot(f.x - state.cleaver.x, f.y - state.cleaver.y) < 185 && f.dodgeCd <= 0) {
-            performFishDodge(f, state.cleaver.x, state.cleaver.y, 1.35);
-            fishSay(f, lang === 'zh' ? '哈！裝死你也信！' : 'HA! Played dead!', 1.7);
-            addSmugness(22);
+          if (state.cleaver.swinging && Math.hypot(f.x - state.cleaver.x, f.y - state.cleaver.y) < 245 && f.dodgeCd <= 0) {
+            performFishDodge(f, state.cleaver.x, state.cleaver.y, 1.32, 'belly_flip');
+            fishSay(f, lang === 'zh' ? '哈！裝死你也信！' : 'HA! Played dead!', 1.6);
+            addSmugness(18);
           } else if (f.stateTimer <= 0) {
-            f.state = 'swim'; fishSay(f, lang === 'zh' ? '演累了起來活動一下' : 'Done acting!', 1.4);
+            f.state = 'swim'; fishSay(f, lang === 'zh' ? '演累了起來活動筋骨！' : 'Done acting!', 1.3);
           }
           continue;
         }
         if (f.state === 'puffed') {
-          f.stateTimer -= dt; f.vx *= 0.92; f.vy *= 0.92; f.x += f.vx * dt; f.y += f.vy * dt;
+          f.stateTimer -= dt; f.vx *= 0.90; f.vy *= 0.90; f.x += f.vx * dt; f.y += f.vy * dt;
           clampFishToBoard(f);
-          if (f.stateTimer <= 0) { f.state = 'swim'; fishSay(f, lang === 'zh' ? '呼～洩氣了…快逃！' : 'Phew, deflated!', 1.3); }
+          if (f.stateTimer <= 0) { f.state = 'swim'; fishSay(f, lang === 'zh' ? '呼～洩氣了…快溜！' : 'Phew, deflated!', 1.3); }
           continue;
         }
 
         const distToBlade = Math.hypot(f.x - state.cleaver.x, f.y - state.cleaver.y);
-        if (f.dodgeCd <= 0) {
-          if (f.sp.puffer && distToBlade < 155 && Math.random() < 0.045) {
-            f.state = 'puffed'; f.stateTimer = 2.1; AudioEngine.SFX.bounce();
-            fishSay(f, lang === 'zh' ? '鼓氣防彈模式！' : 'PUFF ARMOR!', 1.6); continue;
+        if (f.dodgeCd <= 0 && f.state !== 'dodge') {
+          if (f.sp.puffer && distToBlade < 195 && Math.random() < 0.045) {
+            f.state = 'puffed'; f.stateTimer = 1.75; AudioEngine.SFX.bounce();
+            fishSay(f, lang === 'zh' ? '鼓氣防彈模式！' : 'PUFF ARMOR!', 1.5); continue;
           }
-          if (f.sp.fakeDeath && distToBlade > 230 && Math.random() < 0.008) {
-            f.state = 'fakedead'; f.stateTimer = 3.2;
-            fishSay(f, lang === 'zh' ? 'X_X 我已經是一條鹹魚了…' : 'X_X Totally dead...', 2.4); continue;
+          if (f.sp.fakeDeath && distToBlade > 270 && Math.random() < 0.008) {
+            f.state = 'fakedead'; f.stateTimer = 2.6;
+            fishSay(f, lang === 'zh' ? 'X_X 我已經是一條鹹魚了…' : 'X_X Totally dead...', 2.1); continue;
           }
-          if (state.cleaver.swinging && state.cleaver.swingPhase < 0.45 && distToBlade < f.sp.dodgeDist * slowMult) {
-            performFishDodge(f, state.cleaver.x, state.cleaver.y, 1.0); addSmugness(14); continue;
+          // Reactive agile dodge right when the blade begins swinging nearby
+          if (state.cleaver.swinging && state.cleaver.swingPhase < 0.48 && distToBlade < f.sp.dodgeDist * slowMult * Math.min(1.22, 0.92 + ag * 0.14)) {
+            performFishDodge(f, state.cleaver.x, state.cleaver.y, 1.05); addSmugness(12); continue;
           }
-          if (distToBlade < 105 && Math.random() < 0.055 * slowMult) {
-            performFishDodge(f, state.cleaver.x, state.cleaver.y, 0.9); continue;
+          // Proactive cursor-awareness dodge when the cleaver crowds the fish!
+          if (distToBlade < 165 * slowMult && Math.random() < 0.11 * ag * slowMult) {
+            performFishDodge(f, state.cleaver.x, state.cleaver.y, 0.96); continue;
+          }
+          // Playful spontaneous acrobatics while darting across the board!
+          if (f.microMoveCd <= 0 && distToBlade < 420) {
+            f.microMoveCd = (1.1 + Math.random() * 1.1) / Math.min(1.4, ag);
+            const showy = ['quick_dance', 'side_roll', 'head_lift', 'tail_lift', 'zigzag_dash'][Math.floor(Math.random() * 5)];
+            performFishDodge(f, state.cleaver.x, state.cleaver.y, 0.85, showy);
+            continue;
           }
         }
 
-        if (f.feintQueued && f.stateTimer <= 0.12) {
-          f.feintQueued = false; f.vx = -f.vx * 1.15; f.vy = -f.vy * 1.15; f.vz = 150;
-          AudioEngine.SFX.fishDodge(); fishSay(f, lang === 'zh' ? '回馬槍！' : 'FEINT!!', 1.3);
+        if (f.feintQueued && f.state === 'dodge' && f.stateTimer <= f.dodgeDur * 0.36) {
+          f.feintQueued = false; f.vx = -f.vx * 1.18; f.vy = -f.vy * 1.18; f.vz = Math.max(f.vz, 190);
+          AudioEngine.SFX.dodgeWhip(); fishSay(f, lang === 'zh' ? '回馬槍折返！' : 'FEINT SNAP!!', 1.3);
         }
 
         if (f.state === 'dodge') {
-          f.stateTimer -= dt; if (f.stateTimer <= 0) f.state = 'swim';
+          f.stateTimer -= dt;
+          const p = clamp(1 - f.stateTimer / Math.max(0.05, f.dodgeDur), 0, 1);
+
+          // Move-specific live agile motion physics!
+          if (f.dodgeMove === 'zigzag_dash') {
+            const perpAng = Math.atan2(f.vy, f.vx) + Math.PI * 0.5;
+            const zig = Math.sin(p * Math.PI * 3.5) * 920 * f.dodgeDir * dt;
+            f.vx += Math.cos(perpAng) * zig;
+            f.vy += Math.sin(perpAng) * zig;
+          } else if (f.dodgeMove === 'quick_dance') {
+            f.z = Math.abs(Math.sin(p * Math.PI * 4)) * 26;
+            f.vx *= Math.pow(0.28, dt); f.vy *= Math.pow(0.28, dt);
+            f.x += Math.sin(p * Math.PI * 4) * 145 * f.dodgeDir * dt;
+            if (Math.random() < 0.35) spawnParticles(f.x + (Math.random() - 0.5) * 80, f.y - 60, ['#f472b6', '#fde047', '#38bdf8'][Math.floor(Math.random() * 3)], 1, 80);
+          } else if (f.dodgeMove === 'belly_flip' && p > 0.45 && p < 0.55 && Math.hypot(f.vx, f.vy) < 300) {
+            const away = Math.atan2(f.y - state.cleaver.y, f.x - state.cleaver.x);
+            f.vx = Math.cos(away) * f.sp.speed * 1.65;
+            f.vy = Math.sin(away) * f.sp.speed * 1.65;
+            f.vz = 230;
+          } else if (f.dodgeMove === 'moonwalk') {
+            if (Math.random() < 0.4) spawnParticles(f.x, f.y + 18, '#e0f2fe', 1, 70);
+          }
+
+          if (f.stateTimer <= 0) { f.state = 'swim'; f.dodgeMove = null; }
         } else {
+          // Hyper-agile serpentine swimming + proactive corner-escape steering!
           const angleAway = Math.atan2(f.y - state.cleaver.y, f.x - state.cleaver.x);
-          const wander = Math.sin(state.time * 2.2 + f.wigglePhase * 0.15) * 1.4;
-          const desiredSpd = f.sp.speed * 0.72 * slowMult;
-          const steerAngle = distToBlade < 270 ? angleAway + wander * 0.55 : Math.atan2(f.vy, f.vx) + wander * dt * 2.2;
-          f.vx += (Math.cos(steerAngle) * desiredSpd - f.vx) * Math.min(1, dt * 3.8);
-          f.vy += (Math.sin(steerAngle) * desiredSpd - f.vy) * Math.min(1, dt * 3.8);
-          if (f.sp.mirage) { f.vx += Math.cos(state.time * 6) * 260 * dt; f.vy += Math.sin(state.time * 5.2) * 260 * dt; }
+          const toCenter = Math.atan2((BOARD.y + BOARD.h * 0.5) - f.y, (BOARD.x + BOARD.w * 0.5) - f.x);
+          const nearEdge = (f.x < BOARD.x + 260 || f.x > BOARD.x + BOARD.w - 260 || f.y < BOARD.y + 210 || f.y > BOARD.y + BOARD.h - 210);
+          const slither = Math.sin(state.time * 5.8 + f.wigglePhase * 0.25) * 0.95;
+          const desiredSpd = f.sp.speed * (distToBlade < 360 ? 0.98 : 0.78) * slowMult * Math.min(1.38, 0.92 + ag * 0.16);
+
+          let steerAngle;
+          if (nearEdge && distToBlade < 340) {
+            // Dart smoothly along tangent toward open center instead of getting trapped in corners!
+            steerAngle = toCenter + (f.dodgeDir || 1) * 0.65 + slither * 0.35;
+          } else if (distToBlade < 360) {
+            steerAngle = angleAway + slither * 0.62;
+          } else {
+            steerAngle = Math.atan2(f.vy, f.vx) + slither * dt * 3.8;
+          }
+          const accel = Math.min(1, dt * 7.2 * Math.min(1.35, ag));
+          f.vx += (Math.cos(steerAngle) * desiredSpd - f.vx) * accel;
+          f.vy += (Math.sin(steerAngle) * desiredSpd - f.vy) * accel;
+          // Lively lateral wiggle impulse for all fish (stronger on mirage/ribbon)
+          const lateralBoost = f.sp.mirage ? 340 : 140;
+          f.vx += Math.cos(state.time * 7.5 + f.wigglePhase * 0.2) * lateralBoost * dt;
+          f.vy += Math.sin(state.time * 6.8 + f.wigglePhase * 0.2) * lateralBoost * dt;
         }
 
         f.x += f.vx * dt; f.y += f.vy * dt;
         if (f.z > 0 || f.vz !== 0) {
-          f.z += f.vz * dt; f.vz -= 980 * dt;
-          if (f.z <= 0) { f.z = 0; f.vz = 0; spawnParticles(f.x, f.y, '#fef3c7', 4, 80); }
+          f.z += f.vz * dt; f.vz -= 1080 * dt;
+          if (f.z <= 0) { f.z = 0; f.vz = 0; spawnParticles(f.x, f.y, '#fef3c7', 5, 95); }
         }
-        if (Math.abs(f.vx) > 12) f.facing = f.vx >= 0 ? 1 : -1;
+        // Keep facing toward blade during moonwalk so it visually slides backward!
+        if (f.dodgeMove === 'moonwalk') {
+          f.facing = state.cleaver.x >= f.x ? 1 : -1;
+        } else if (Math.abs(f.vx) > 16 && f.dodgeMove !== 'quick_dance') {
+          f.facing = f.vx >= 0 ? 1 : -1;
+        }
         clampFishToBoard(f);
       }
 
       if (state.smugness >= 100 && state.showtimeTimer <= 0 && living.length > 0) triggerShowtime(living);
     }
 
-    function performFishDodge(f, threatX, threatY, power = 1.0) {
+    function performFishDodge(f, threatX, threatY, power = 1.0, forcedMove = null) {
+      const move = forcedMove || pickAgileDodgeMove(f, threatX, threatY);
+      const spec = DODGE_MOVES[move] || DODGE_MOVES.side_roll;
+      const ag = f.agility || 1.0;
+
       const away = Math.atan2(f.y - threatY, f.x - threatX);
-      const side = (Math.random() < 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.6);
+      const sideSign = Math.random() < 0.5 ? 1 : -1;
+      const side = sideSign * (0.48 + Math.random() * 0.65);
       let angle = away + side;
-      if (f.x < BOARD.x + 220) angle = (Math.random() - 0.5) * 1.1;
-      else if (f.x > BOARD.x + BOARD.w - 220) angle = Math.PI + (Math.random() - 0.5) * 1.1;
-      if (f.y < BOARD.y + 180) angle = Math.PI * 0.5 + (Math.random() - 0.5) * 1.0;
-      else if (f.y > BOARD.y + BOARD.h - 180) angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.0;
+
+      // Smart open-board vectoring so agile fish curve cleanly around walls instead of slamming into edges
+      if (f.x < BOARD.x + 270) angle = (Math.random() - 0.5) * 1.1;
+      else if (f.x > BOARD.x + BOARD.w - 270) angle = Math.PI + (Math.random() - 0.5) * 1.1;
+      if (f.y < BOARD.y + 220) angle = Math.PI * 0.5 + (Math.random() - 0.5) * 1.0;
+      else if (f.y > BOARD.y + BOARD.h - 220) angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.0;
 
       const slowMult = f.frostTimer > 0 ? 0.58 : 1.0;
-      const spd = f.sp.speed * 1.65 * power * slowMult;
-      f.vx = Math.cos(angle) * spd; f.vy = Math.sin(angle) * spd; f.vz = 230 + Math.random() * 90;
-      f.state = 'dodge'; f.stateTimer = 0.34;
-      f.dodgeCd = f.sp.dodgeCd * (f.frostTimer > 0 ? 1.45 : 1.0);
-      f.feintQueued = Boolean(f.sp.feint && Math.random() < 0.58);
+      let spd = f.sp.speed * 1.72 * power * slowMult * Math.min(1.32, 0.90 + ag * 0.16);
+      let vz = 210 + Math.random() * 90;
 
-      if (f.sp.ink && Math.random() < 0.68) {
-        state.inkBlots.push({ x: f.x, y: f.y, r: 95 + Math.random() * 35, alpha: 0.90, life: 4.5 });
+      if (move === 'head_lift') {
+        // Snap head up and scoot back diagonally!
+        angle = away + sideSign * 0.35;
+        spd *= 0.94; vz = 165;
+      } else if (move === 'tail_lift') {
+        // Whip tail skyward with water spray and dart forward!
+        angle = away + sideSign * 0.85;
+        spd *= 1.12; vz = 205;
+        spawnParticles(f.x - f.facing * f.sp.size * 0.6, f.y, '#bae6fd', 12, 240);
+      } else if (move === 'side_roll') {
+        // Crisp perpendicular barrel roll across the board!
+        angle = away + sideSign * (Math.PI * 0.52);
+        spd *= 1.18; vz = 230;
+      } else if (move === 'quick_dance') {
+        // Pop up on tailtip and boogie-sidestep!
+        angle = away + sideSign * (Math.PI * 0.48);
+        spd *= 0.68; vz = 140;
+      } else if (move === 'arch_dodge') {
+        // Sudden Matrix back-arch snap-step!
+        spd *= 1.06; vz = 190;
+      } else if (move === 'high_leap') {
+        // High vaulting arc straight over the blade!
+        spd *= 1.14; vz = 445;
+      } else if (move === 'moonwalk') {
+        // Slick straight-back glide facing the cleaver!
+        angle = away + (Math.random() - 0.5) * 0.25;
+        spd *= 1.24; vz = 95;
+      } else if (move === 'corkscrew') {
+        // Blazing spiral spin-dash!
+        spd *= 1.32; vz = 265;
+      } else if (move === 'zigzag_dash') {
+        // Fast serpentine dash!
+        spd *= 1.26; vz = 165;
+      } else if (move === 'belly_flip') {
+        // Sudden belly-up tease then explosive spring!
+        spd *= 0.65; vz = 215;
+      }
+
+      f.vx = Math.cos(angle) * spd; f.vy = Math.sin(angle) * spd; f.vz = vz;
+      f.state = 'dodge';
+      f.dodgeMove = move;
+      f.lastMove = move;
+      f.dodgeDir = sideSign;
+      f.dodgeDur = spec.dur;
+      f.stateTimer = spec.dur;
+      f.evadeGrace = move === 'high_leap' ? 0.16 : 0.10;
+      f.dodgeCd = Math.max(0.28, (f.sp.dodgeCd / Math.min(1.42, 0.88 + ag * 0.18)) * (f.frostTimer > 0 ? 1.5 : 1.0));
+      f.feintQueued = Boolean((f.sp.feint || move === 'arch_dodge') && Math.random() < 0.48);
+
+      if (f.sp.ink && Math.random() < 0.52) {
+        state.inkBlots.push({ x: f.x, y: f.y, r: 105 + Math.random() * 40, alpha: 0.88, life: 4.0 });
         AudioEngine.SFX.ink();
-      } else AudioEngine.SFX.fishDodge();
+      } else if (AudioEngine.SFX[spec.sfx]) {
+        AudioEngine.SFX[spec.sfx]();
+      } else {
+        AudioEngine.SFX.fishDodge();
+      }
 
-      spawnParticles(f.x, f.y, '#fef3c7', 8, 160);
-      const qList = f.sp.quips[lang] || f.sp.quips.zh;
-      fishSay(f, qList[Math.floor(Math.random() * qList.length)], 1.5);
+      spawnParticles(f.x, f.y, spec.color || '#fef3c7', 10, 190);
+      addFloatText(f.x, f.y - f.z - f.sp.size * 0.72, spec.tag[lang] || spec.tag.zh, spec.color || '#fde047');
+
+      if (Math.random() < 0.48) {
+        const qList = f.sp.quips[lang] || f.sp.quips.zh;
+        fishSay(f, qList[Math.floor(Math.random() * qList.length)], 1.4);
+      }
     }
 
     function clampFishToBoard(f) {
-      const pad = 95;
-      if (f.x < BOARD.x + pad) { f.x = BOARD.x + pad; f.vx = Math.abs(f.vx) * 0.85; }
-      if (f.x > BOARD.x + BOARD.w - pad) { f.x = BOARD.x + BOARD.w - pad; f.vx = -Math.abs(f.vx) * 0.85; }
-      if (f.y < BOARD.y + pad) { f.y = BOARD.y + pad; f.vy = Math.abs(f.vy) * 0.85; }
-      if (f.y > BOARD.y + BOARD.h - pad) { f.y = BOARD.y + BOARD.h - pad; f.vy = -Math.abs(f.vy) * 0.85; }
+      const pad = Math.max(120, (f.sp.size || 110) * 1.15);
+      const topPad = Math.max(195, (f.sp.size || 110) * 1.68);
+      if (f.x < BOARD.x + pad) { f.x = BOARD.x + pad; f.vx = Math.abs(f.vx) * 0.9; }
+      if (f.x > BOARD.x + BOARD.w - pad) { f.x = BOARD.x + BOARD.w - pad; f.vx = -Math.abs(f.vx) * 0.9; }
+      if (f.y < BOARD.y + topPad) { f.y = BOARD.y + topPad; f.vy = Math.abs(f.vy) * 0.9; }
+      if (f.y > BOARD.y + BOARD.h - pad) { f.y = BOARD.y + BOARD.h - pad; f.vy = -Math.abs(f.vy) * 0.9; }
     }
 
     function addSmugness(amount) {
@@ -1922,10 +2112,10 @@
       const knife = getKnife();
       const strikePoints = [{ x: cx, y: cy }];
       if (knife.doubleHit) {
-        strikePoints[0] = { x: cx - 40, y: cy };
-        strikePoints.push({ x: cx + 40, y: cy });
+        strikePoints[0] = { x: cx - 44, y: cy };
+        strikePoints.push({ x: cx + 44, y: cy });
       } else if (knife.tripleWave) {
-        strikePoints.push({ x: cx - 68, y: cy - 16 }, { x: cx + 68, y: cy + 16 });
+        strikePoints.push({ x: cx - 72, y: cy - 18 }, { x: cx + 72, y: cy + 18 });
       }
 
       let hitFishCount = 0;
@@ -1939,7 +2129,7 @@
       for (const pt of strikePoints) {
         addKnifeScar(pt.x, pt.y, baseCutAngle, knife.radius * 1.45);
         state.slashEffects.push({
-          x: pt.x, y: pt.y, r: knife.radius, life: 0.22, maxLife: 0.22,
+          x: pt.x, y: pt.y, r: knife.radius, life: 0.20, maxLife: 0.20,
           color: knife.rainbow ? `hsl(${(state.time * 220) % 360}, 95%, 72%)` : (knife.glow || '#fef3c7')
         });
 
@@ -1949,51 +2139,78 @@
         for (const f of state.fishes) {
           if (!f.alive) continue;
           const dist = Math.hypot(f.x - pt.x, f.y - pt.y);
-          const hitDist = knife.radius + f.sp.size * 0.68;
+          const hitDist = knife.radius + f.sp.size * 0.76;
 
-          if (knife.frost && dist < hitDist + 95) {
+          if (knife.frost && dist < hitDist + 110) {
             f.frostTimer = 2.6;
             spawnParticles(f.x, f.y, '#7dd3fc', 6, 100);
           }
 
-          if (dist <= hitDist && f.z < 55) {
-            if (f.state === 'dancing' && f.stateTimer > 1.0) {
-              bounced = true; addFloatText(f.x, f.y - 52, lang === 'zh' ? '🕺 演出無敵中！' : '🕺 SHOWTIME!', '#f472b6');
+          if (dist <= hitDist) {
+            // High leap or peak split-second dodge grace visibly whiffs over/under the fish!
+            if (f.z >= 75 || f.evadeGrace > 0) {
+              bounced = true;
+              addFloatText(f.x, f.y - f.z - 62, lang === 'zh' ? '💨 差一點！閃過了！' : '💨 SO CLOSE! DODGED!', '#bae6fd');
+              continue;
+            }
+            if (f.state === 'dancing' && f.stateTimer > 0.9) {
+              bounced = true; addFloatText(f.x, f.y - 78, lang === 'zh' ? '🕺 演出無敵中！' : '🕺 SHOWTIME!', '#f472b6');
               AudioEngine.SFX.bounce(); continue;
             }
             if (f.state === 'puffed' && !knife.pierce) {
               bounced = true; AudioEngine.SFX.bounce();
-              addFloatText(f.x, f.y - 44, lang === 'zh' ? '彈開！等牠洩氣！' : 'BOUNCED!', '#fde047');
+              addFloatText(f.x, f.y - 68, lang === 'zh' ? '彈開！等牠洩氣！' : 'BOUNCED!', '#fde047');
               state.shake = Math.max(state.shake, 10); continue;
             }
             if (f.sp.armoredHead && !knife.pierce) {
-              const headX = f.x + f.facing * f.sp.size * 0.52;
-              if (Math.hypot(pt.x - headX, pt.y - f.y) < 42) {
+              const headX = f.x + f.facing * f.sp.size * 0.56;
+              if (Math.hypot(pt.x - headX, pt.y - f.y) < 58) {
                 bounced = true; AudioEngine.SFX.bounce();
                 spawnParticles(headX, f.y, '#fde047', 10, 220);
-                addFloatText(headX, f.y - 40, lang === 'zh' ? '鐵頭！砍身體/尾巴！' : 'IRON HEAD! Hit tail!', '#93c5fd'); continue;
+                addFloatText(headX, f.y - 62, lang === 'zh' ? '🛡️ 鐵頭！砍身體/尾巴！' : '🛡️ IRON HEAD! Hit tail!', '#93c5fd'); continue;
               }
             }
 
             hitFishCount++;
-            f.hp -= 1; f.hurtFlash = 0.25;
-            state.hitstop = 0.045; state.shake = 14;
+            f.hitsRemaining -= 1;
+            f.hitsTaken += 1;
+            f.hurtFlash = 0.16;
+            state.hitstop = f.hitsRemaining <= 0 ? 0.055 : 0.016;
+            state.shake = f.hitsRemaining <= 0 ? 16 : 8;
             AudioEngine.SFX.fishHit();
-            spawnParticles(f.x, f.y, f.sp.rim, 14, 260);
-            spawnParticles(f.x, f.y, '#fef08a', 10, 220);
+            spawnParticles(f.x, f.y, f.sp.rim, 10, 230);
+            spawnParticles(f.x, f.y, '#fef08a', 7, 195);
 
-            if (f.hp <= 0) {
-              f.alive = false; f.state = 'sliced';
+            if (f.hitsRemaining <= 0) {
+              f.alive = false; f.state = 'sliced'; f.dodgeMove = null;
               spawnInitialFishSlices(f, pt.x, pt.y, baseCutAngle);
-              const coinGain = Math.round(25 * knife.coinMult);
+              const coinGain = Math.round(45 * knife.coinMult);
               state.coinsEarned += coinGain; save.coins += coinGain;
-              addFloatText(f.x, f.y - 46, lang === 'zh' ? `💥 斬殺！繼續狂切！+${coinGain}🪙` : `💥 SLICED! KEEP CHOPPING! +${coinGain}🪙`, '#fde047');
+              addFloatText(f.x, f.y - 62, lang === 'zh' ? `💥 斬殺破防！繼續狂切！+${coinGain}🪙` : `💥 SLICED THROUGH! KEEP CHOPPING! +${coinGain}🪙`, '#fde047');
               if (!save.discoveredFish.includes(f.speciesId)) { save.discoveredFish.push(f.speciesId); persistSave(); }
             } else {
-              f.state = 'stunned'; f.stateTimer = knife.bonk ? 0.95 : 0.48;
-              f.vx = (f.x - pt.x) * 3.5; f.vy = (f.y - pt.y) * 3.5;
-              addFloatText(f.x, f.y - 44, `HIT! HP ${f.hp}/${f.maxHp}`, '#fb7185');
-              fishSay(f, lang === 'zh' ? '痛痛痛！！認真了喔！' : 'OUCH!! Getting serious!', 1.4);
+              // Chip coins per hit & snappy recoil -> fast counter-dodge (ZERO HP numbers displayed!)
+              const chipCoin = Math.max(1, Math.round(2 * knife.coinMult));
+              state.coinsEarned += chipCoin; save.coins += chipCoin;
+              f.state = 'stunned';
+              f.dodgeMove = null;
+              f.stateTimer = knife.bonk ? 0.42 : 0.12;
+              const knock = 2.6;
+              f.vx = clamp((f.x - pt.x) * knock, -360, 360);
+              f.vy = clamp((f.y - pt.y) * knock, -360, 360);
+              f.vz = Math.max(f.vz, 95);
+
+              const tags = HIT_REACTION_TAGS[lang] || HIT_REACTION_TAGS.zh;
+              addFloatText(f.x + (Math.random() - 0.5) * 44, f.y - f.z - 62, tags[f.hitsTaken % tags.length], '#fb7185');
+
+              const ratio = f.hitsTaken / f.hitsRequired;
+              if (ratio > 0.78 && Math.random() < 0.25) {
+                fishSay(f, lang === 'zh' ? '喘…快撐不住了！別再砍啦！' : 'Gasp... almost cracked!', 1.2);
+              } else if (ratio > 0.45 && Math.random() < 0.18) {
+                fishSay(f, lang === 'zh' ? '鱗片都在飛啦！我要加速閃了！' : 'My scales! Turning up the speed!', 1.2);
+              } else if (Math.random() < 0.14) {
+                fishSay(f, lang === 'zh' ? '痛痛痛！看我翻身溜！' : 'OUCH! Catch me if you can!', 1.1);
+              }
             }
           }
         }
@@ -2001,17 +2218,17 @@
 
       if (hitFishCount === 0 && slicedAnyObject === 0) {
         AudioEngine.SFX.chopWood();
-        state.shake = Math.max(state.shake, 5);
+        state.shake = Math.max(state.shake, 4.5);
         spawnParticles(cx, cy, '#f5deb3', 6, 120);
       }
 
       if (hitFishCount === 0 && !bounced && !state.sashimiBonusActive) {
         state.whiffs++;
-        addSmugness(16);
+        addSmugness(13);
         if (state.whiffs === 4) {
           setMascotPortrait(1);
-          setMascot('蘋果、草莓跟蘿蔔都被切成果泥沙拉了，魚還在旁邊看戲！預判牠的落點吧～', 'The apples & strawberries are fruit salad now! Predict where the fish lands!');
-        } else if (state.whiffs === 9) {
+          setMascot('這尾大魚超會抬頭、側翻又跳舞！按住左鍵或連點緊追牠連擊破防吧！', 'This giant fish head-lifts, rolls & dances! Hold click or rapid-tap to chase & break it!');
+        } else if (state.whiffs === 10) {
           setMascotPortrait(0);
           setMascot('小心！魚的囂張值快滿了，牠要在妖精酒館開舞會啦！', 'Watch out! The fish’s smugness is almost full!');
         }
@@ -2025,7 +2242,7 @@
         if (!state.speedrun) {
           document.getElementById('btnFinishFever').classList.remove('hidden');
           setMascotPortrait(0);
-          setMascot('斬殺成功！這 5.5 秒盡情把海鮮、水果、蔬菜全部切成超多小塊賺金幣吧！', 'SLICED! Dice the seafood & fairy fruits into tiny pieces for 5.5s!');
+          setMascot('終於切開了！！這 5.5 秒盡情把大魚、水果、蔬菜全部切成超多小塊賺金幣吧！', 'FINALLY SLICED! Dice the giant seafood & fairy fruits into tiny pieces for 5.5s!');
         }
       }
     }
@@ -2253,7 +2470,11 @@
       bakeKitchenBoard();
       clearScars();
       spawnBoardProduceAndDish();
-      state.fishes = stage.fish.map((id, i) => createFishEntity(id, i, stage.fish.length));
+      state.holdingChop = false;
+      state.fishes = stage.fish.map((id, i) => {
+        const reqHits = (stage.hitsPerFish && stage.hitsPerFish[i]) || (14 + state.stageIndex * 10);
+        return createFishEntity(id, i, stage.fish.length, reqHits, stage.agility || 1.0);
+      });
 
       state.camX = WORLD_W / 2; state.camY = WORLD_H / 2;
       state.targetCamX = WORLD_W / 2; state.targetCamY = WORLD_H / 2;
@@ -2271,8 +2492,8 @@
       setMascotPortrait(stage.id % 2);
       const leadSp = FISH_SPECIES[stage.fish[0]];
       setMascot(
-        `第 ${stage.id} 章「${stage.name.zh}」— ${leadSp.name.zh}！所有蔬果、瓷盤與海鮮都可層層切割喔！`,
-        `Ch.${stage.id} "${stage.name.en}" — ${leadSp.name.en}! Every fruit, veggie, dish & fish can be sliced!`
+        `第 ${stage.id} 章「${stage.name.zh}」— 巨型${leadSp.name.zh}！牠超靈活又會抬頭、側翻、跳舞閃刀，按住左鍵或連點狂斬吧！`,
+        `Ch.${stage.id} "${stage.name.en}" — Giant ${leadSp.name.en}! Hold click or rapid-tap to outplay its agile dodges!`
       );
       updateHUD();
     }
@@ -2428,11 +2649,14 @@
       if (state.mode === 'chef') {
         const cl = state.cleaver, knife = getKnife();
         if (cl.cooldown > 0) cl.cooldown -= dt;
-        cl.x += (state.mouseWorldX - cl.x) * Math.min(1, dt * 26);
-        cl.y += (state.mouseWorldY - cl.y) * Math.min(1, dt * 26);
+        if ((state.holdingChop || state.keys.has('Space')) && !cl.swinging && cl.cooldown <= 0) {
+          triggerChefChop();
+        }
+        cl.x += (state.mouseWorldX - cl.x) * Math.min(1, dt * 30);
+        cl.y += (state.mouseWorldY - cl.y) * Math.min(1, dt * 30);
 
         if (cl.swinging) {
-          cl.swingPhase += dt / 0.17;
+          cl.swingPhase += dt / 0.115;
           if (cl.swingPhase < 0.45) {
             cl.z = 96 + (cl.swingPhase / 0.45) * 44;
             cl.angle = -0.34 - (cl.swingPhase / 0.45) * 0.42;
@@ -2672,9 +2896,9 @@
       const breathe = 1 + Math.sin(state.time * 2.4) * 0.018;
       ctx.save();
       ctx.translate(w * 0.44, h * 0.49);
-      ctx.scale(unit * 1.82 * breathe, unit * 1.82 / breathe);
+      ctx.scale(unit * 1.32 * breathe, unit * 1.32 / breathe);
       ctx.rotate(Math.sin(state.time * 1.7) * 0.035);
-      drawOdinFishSprite(heroSp, -1, state.time * 3.5, 'swim', null, 0, false, 0);
+      drawOdinFishSprite(heroSp, -1, state.time * 4.5, 'swim', null, 0, false, 0);
       ctx.restore();
 
       // Ornate Odin Sphere Filigree Chef Cleaver resting beside fish!
@@ -2696,81 +2920,177 @@
 
     function drawFishEntity(f) {
       if (!f.alive) return;
+      const dodgeP = (f.state === 'dodge' && f.dodgeDur > 0) ? clamp(1 - f.stateTimer / f.dodgeDur, 0, 1) : 0;
       for (const im of f.afterimages) {
-        ctx.save(); ctx.globalAlpha = im.alpha * 0.48; ctx.translate(im.x, im.y);
-        drawOdinFishSprite(f.sp, im.facing, f.wigglePhase, 'swim', null, 0, false, im.z);
+        ctx.save(); ctx.globalAlpha = im.alpha * 0.45; ctx.translate(im.x, im.y);
+        drawOdinFishSprite(f.sp, im.facing, f.wigglePhase, im.move ? 'dodge' : 'swim', null, 0, false, im.z, im.move || null, im.p || 0, f.dodgeDir || 1);
         ctx.restore();
       }
       ctx.save(); ctx.translate(f.x, f.y);
-      drawOdinFishSprite(f.sp, f.facing, f.wigglePhase, f.state, f.costume, f.hurtFlash, f.frostTimer > 0, f.z);
+      drawOdinFishSprite(f.sp, f.facing, f.wigglePhase, f.state, f.costume, f.hurtFlash, f.frostTimer > 0, f.z, f.dodgeMove, dodgeP, f.dodgeDir || 1);
       ctx.restore();
 
-      if (f.maxHp > 1) {
-        const bw = f.maxHp * 16;
-        for (let i = 0; i < f.maxHp; i++) {
-          ctx.fillStyle = i < f.hp ? '#fb7185' : 'rgba(0,0,0,0.5)';
-          ctx.strokeStyle = '#2d1609'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(f.x - bw / 2 + i * 16 + 8, f.y - f.z - 70, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        }
+      // NOTE: Intentionally NO HP bar or numeric HP above fish!
+      if (f.quipTimer > 0 && f.quip) {
+        const bubbleLift = (f.state === 'dancing' || f.dodgeMove === 'quick_dance') ? (f.sp.size * 1.38) : (f.sp.size * 0.96);
+        drawSpeechBubble(f.x, f.y - f.z - bubbleLift, f.quip);
       }
-      if (f.quipTimer > 0 && f.quip) drawSpeechBubble(f.x, f.y - f.z - (f.state === 'dancing' ? 128 : 82), f.quip);
     }
 
     function drawPlayerFish(pf) {
       ctx.save();
       if (pf.invuln > 0 && Math.floor(state.time * 18) % 2 === 0) ctx.globalAlpha = 0.52;
       ctx.translate(pf.x, pf.y);
-      drawOdinFishSprite(FISH_SPECIES.mackerel, pf.facing, pf.wiggle, pf.taunting ? 'dancing' : 'swim', pf.taunting ? 'hat' : null, 0, false, pf.z);
+      drawOdinFishSprite(FISH_SPECIES.mackerel, pf.facing, pf.wiggle, pf.taunting ? 'dancing' : 'swim', pf.taunting ? 'hat' : null, 0, false, pf.z, null, 0, 1);
       ctx.restore();
-      if (pf.quipTimer > 0 && pf.quip) drawSpeechBubble(pf.x, pf.y - pf.z - 102, pf.quip);
+      if (pf.quipTimer > 0 && pf.quip) drawSpeechBubble(pf.x, pf.y - pf.z - 122, pf.quip);
     }
 
-    function drawOdinFishSprite(sp, facing, wiggle, fState, costume, hurtFlash, frosted, z) {
+    function drawOdinFishSprite(sp, facing, wiggle, fState, costume, hurtFlash, frosted, z, dodgeMove = null, dodgeP = 0, dodgeDir = 1) {
       const img = ASSETS.sprites[sp.id];
-      const dw = sp.spriteW || 220;
+      const dw = sp.spriteW || 330;
       const dh = img ? (dw * img.height / img.width) : (dw * 0.44);
-      const isDancing = fState === 'dancing', isDeadFake = fState === 'fakedead', isPuffed = fState === 'puffed';
+      const isDancing = fState === 'dancing';
+      const isQuickDance = fState === 'dodge' && dodgeMove === 'quick_dance';
+      const isDeadFake = fState === 'fakedead' || (fState === 'dodge' && dodgeMove === 'belly_flip' && dodgeP < 0.55);
+      const isPuffed = fState === 'puffed';
+      const env = Math.sin(clamp(dodgeP, 0, 1) * Math.PI);
 
-      const shadowScale = clamp(1 - z / 320, 0.42, 1);
-      ctx.save(); ctx.fillStyle = 'rgba(26, 10, 2, 0.42)';
-      ctx.beginPath(); ctx.ellipse(10, 18, dw * 0.42 * shadowScale, dh * 0.34 * shadowScale, 0.04, 0, Math.PI * 2); ctx.fill();
+      // Dynamic warm sepia shadow shrinking with altitude
+      const shadowScale = clamp(1 - z / 380, 0.36, 1);
+      ctx.save(); ctx.fillStyle = 'rgba(26, 10, 2, 0.40)';
+      ctx.beginPath(); ctx.ellipse(12, 22, dw * 0.42 * shadowScale, dh * 0.34 * shadowScale, 0.04, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       ctx.save();
       ctx.translate(0, -z);
+
+      let wholeFlipX = facing === 1 ? -1 : 1;
+      let wholeScaleY = 1;
+      let wholeRot = 0;
+
       if (isDancing) {
         ctx.translate(0, -dw * 0.28);
-        ctx.rotate(Math.PI * 0.5 + Math.sin(wiggle) * 0.24);
-        const s = 1 + Math.sin(wiggle * 2) * 0.08;
+        wholeRot = Math.PI * 0.5 + Math.sin(wiggle) * 0.26;
+        const s = 1 + Math.sin(wiggle * 2) * 0.09;
+        ctx.rotate(wholeRot);
         ctx.scale(s, 1 / s);
+      } else if (isQuickDance) {
+        // Spontaneous mid-dodge upright boogie dance on tailtip!
+        ctx.translate(0, -dw * 0.24 * env);
+        wholeRot = env * (Math.PI * 0.48) + Math.sin(dodgeP * Math.PI * 6) * 0.34 * env;
+        const s = 1 + Math.sin(dodgeP * Math.PI * 12) * 0.11 * env;
+        ctx.rotate(wholeRot);
+        ctx.scale(wholeFlipX * s, 1 / s);
       } else if (isDeadFake) {
-        ctx.scale(facing === 1 ? -1 : 1, -1);
+        ctx.scale(wholeFlipX, -1);
       } else {
-        const sx = (facing === 1 ? -1 : 1) * (1 + Math.sin(wiggle) * 0.035);
-        ctx.scale(sx, 1 - Math.sin(wiggle) * 0.035);
-        ctx.rotate(Math.sin(wiggle * 0.85) * 0.065);
+        if (fState === 'dodge') {
+          if (dodgeMove === 'side_roll') {
+            const c = Math.cos(dodgeP * Math.PI * 2);
+            wholeScaleY = (c >= 0 ? 1 : -1) * Math.max(0.18, Math.abs(c));
+            wholeRot = Math.sin(dodgeP * Math.PI * 2) * 0.22 * dodgeDir;
+          } else if (dodgeMove === 'corkscrew') {
+            wholeRot = dodgeP * Math.PI * 4 * dodgeDir;
+            wholeScaleY = 0.52 + 0.48 * Math.abs(Math.cos(dodgeP * Math.PI * 4));
+          } else if (dodgeMove === 'high_leap') {
+            wholeRot = (0.45 - dodgeP) * 0.78 * (facing === 1 ? -1 : 1);
+          } else if (dodgeMove === 'moonwalk') {
+            wholeRot = -0.14 * env;
+          } else if (dodgeMove === 'belly_flip') {
+            const p2 = clamp((dodgeP - 0.55) / 0.45, 0, 1);
+            wholeScaleY = -1 + 2 * p2;
+            if (Math.abs(wholeScaleY) < 0.2) wholeScaleY = 0.2;
+          }
+        }
+        const breath = Math.sin(wiggle) * 0.04;
+        ctx.rotate(wholeRot + Math.sin(wiggle * 0.9) * 0.055);
+        ctx.scale(wholeFlipX * (1 + breath), wholeScaleY * (1 - breath));
       }
       if (isPuffed) ctx.scale(1.42, 1.48);
 
+      // 8-strip multi-segment procedural bending (head u=0 -> tail u=1) for lively Vanillaware 2D flexibility!
       if (img) {
         ctx.save();
-        if (hurtFlash > 0) ctx.filter = 'brightness(2.0) saturate(1.4)';
+        if (hurtFlash > 0) ctx.filter = 'brightness(2.05) saturate(1.45)';
         else if (frosted) ctx.filter = 'hue-rotate(175deg) brightness(1.22) saturate(1.5)';
-        ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+        else if (fState === 'dodge' && dodgeMove === 'side_roll' && Math.abs(Math.sin(dodgeP * Math.PI * 2)) > 0.7) {
+          ctx.filter = 'brightness(1.28)';
+        }
+
+        const STRIPS = 8;
+        const srcStep = img.width / STRIPS;
+        const dstStep = dw / STRIPS;
+        const overlap = 1.6;
+
+        for (let i = 0; i < STRIPS; i++) {
+          const u = (i + 0.5) / STRIPS; // 0 = head, 1 = tail
+          let dy = 0;
+          let tilt = 0;
+
+          if (fState === 'dodge' && dodgeMove === 'head_lift') {
+            const hf = Math.max(0, 1 - u * 1.75);
+            dy = -env * hf * hf * (dh * 0.62);
+            tilt = env * hf * 0.46;
+          } else if (fState === 'dodge' && dodgeMove === 'tail_lift') {
+            const tf = Math.max(0, (u - 0.28) / 0.72);
+            dy = -env * tf * tf * (dh * 0.74);
+            tilt = -env * tf * 0.54;
+          } else if (fState === 'dodge' && dodgeMove === 'arch_dodge') {
+            const arch = Math.sin(u * Math.PI);
+            dy = -env * arch * (dh * 0.56);
+            tilt = -env * Math.cos(u * Math.PI) * 0.28;
+          } else if (fState === 'dodge' && dodgeMove === 'zigzag_dash') {
+            dy = Math.sin(u * 7.5 - dodgeP * 19) * (dh * 0.26) * env;
+            tilt = Math.cos(u * 7.5 - dodgeP * 19) * 0.22 * env;
+          } else if (fState === 'dodge' && dodgeMove === 'high_leap') {
+            dy = -Math.sin(u * Math.PI) * (dh * 0.30) * env;
+          } else if (fState === 'dodge' && dodgeMove === 'moonwalk') {
+            dy = Math.sin(dodgeP * 28 + u * 6.5) * (dh * 0.14) * u;
+          } else if (!isDeadFake) {
+            // Fluid organic live-fish spine swimming wave!
+            dy = Math.sin(wiggle - u * 4.4) * (3 + u * (dh * 0.095));
+          }
+
+          const sx = i * srcStep;
+          const sw = Math.min(img.width - sx, srcStep + (i < STRIPS - 1 ? 1.5 : 0));
+          const dx = -dw * 0.5 + i * dstStep;
+
+          ctx.save();
+          ctx.translate(dx + dstStep * 0.5, dy);
+          if (tilt) ctx.rotate(tilt);
+          ctx.drawImage(img, sx, 0, sw, img.height, -dstStep * 0.5 - overlap * 0.5, -dh * 0.5, dstStep + overlap, dh);
+          ctx.restore();
+        }
         ctx.restore();
       } else {
         ctx.fillStyle = sp.bodyA; ctx.beginPath(); ctx.ellipse(0, 0, dw * 0.45, dh * 0.45, 0, 0, Math.PI * 2); ctx.fill();
       }
 
+      // Floating musical notes during spontaneous quick_dance!
+      if (isQuickDance) {
+        ctx.save();
+        ctx.font = '900 26px "Noto Serif TC", serif';
+        ctx.fillStyle = '#fde047';
+        ctx.strokeStyle = '#3b1c0a'; ctx.lineWidth = 4;
+        const nOff = Math.sin(dodgeP * Math.PI * 6) * 14;
+        ctx.strokeText('♪', -dw * 0.44, -dh * 0.58 + nOff);
+        ctx.fillText('♪', -dw * 0.44, -dh * 0.58 + nOff);
+        ctx.fillStyle = '#f472b6';
+        ctx.strokeText('♫', dw * 0.34, -dh * 0.66 - nOff);
+        ctx.fillText('♫', dw * 0.34, -dh * 0.66 - nOff);
+        ctx.restore();
+      }
+
       if (isDeadFake) {
         const ex = -dw * 0.34, ey = -dh * 0.08;
-        ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(ex - 10, ey - 10); ctx.lineTo(ex + 10, ey + 10); ctx.moveTo(ex + 10, ey - 10); ctx.lineTo(ex - 10, ey + 10); ctx.stroke();
-        ctx.strokeStyle = '#2d1609'; ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(ex - 10, ey - 10); ctx.lineTo(ex + 10, ey + 10); ctx.moveTo(ex + 10, ey - 10); ctx.lineTo(ex - 10, ey + 10); ctx.stroke();
+        ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(ex - 12, ey - 12); ctx.lineTo(ex + 12, ey + 12); ctx.moveTo(ex + 12, ey - 12); ctx.lineTo(ex - 12, ey + 12); ctx.stroke();
+        ctx.strokeStyle = '#2d1609'; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.moveTo(ex - 12, ey - 12); ctx.lineTo(ex + 12, ey + 12); ctx.moveTo(ex + 12, ey - 12); ctx.lineTo(ex - 12, ey + 12); ctx.stroke();
       }
       if (isPuffed) {
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.9)'; ctx.strokeStyle = '#5c2c0e'; ctx.lineWidth = 2;
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.9)'; ctx.strokeStyle = '#5c2c0e'; ctx.lineWidth = 2.4;
         for (let a = 0; a < Math.PI * 2; a += Math.PI / 7) {
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * dw * 0.40, Math.sin(a) * dh * 0.42);
@@ -2781,21 +3101,21 @@
       }
       if (sp.crown || costume === 'crown') {
         ctx.save(); ctx.translate(-dw * 0.28, -dh * 0.44); ctx.rotate(-0.14);
-        ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#5c2c0e'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(-18, 8); ctx.lineTo(-22, -16); ctx.lineTo(-8, -4); ctx.lineTo(0, -22); ctx.lineTo(8, -4); ctx.lineTo(22, -16); ctx.lineTo(18, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#5c2c0e'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(-22, 10); ctx.lineTo(-27, -20); ctx.lineTo(-10, -5); ctx.lineTo(0, -28); ctx.lineTo(10, -5); ctx.lineTo(27, -20); ctx.lineTo(22, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
-      if (costume === 'hat') {
+      if (costume === 'hat' || isQuickDance) {
         ctx.save(); ctx.translate(-dw * 0.34, -dh * 0.44); ctx.rotate(-0.22);
-        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.2;
-        ctx.fillRect(-24, -2, 48, 8); ctx.fillRect(-16, -34, 32, 32);
-        ctx.fillStyle = '#ec4899'; ctx.fillRect(-16, -10, 32, 7); ctx.restore();
+        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.4;
+        ctx.fillRect(-28, -3, 56, 9); ctx.fillRect(-19, -40, 38, 38);
+        ctx.fillStyle = '#ec4899'; ctx.fillRect(-19, -12, 38, 8); ctx.restore();
       } else if (costume === 'shades') {
         ctx.save(); const ex = -dw * 0.34, ey = -dh * 0.08;
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
-        ctx.fillRect(ex - 15, ey - 10, 30, 17); ctx.strokeRect(ex - 15, ey - 10, 30, 17); ctx.restore();
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.8;
+        ctx.fillRect(ex - 18, ey - 12, 36, 20); ctx.strokeRect(ex - 18, ey - 12, 36, 20); ctx.restore();
       } else if (costume === 'skirt') {
-        ctx.save(); ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 2.5;
+        ctx.save(); ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 2.8;
         ctx.beginPath(); ctx.moveTo(dw * 0.05, -dh * 0.42); ctx.lineTo(dw * 0.32, -dh * 0.68); ctx.lineTo(dw * 0.32, dh * 0.68); ctx.lineTo(dw * 0.05, dh * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       }
       ctx.restore();
@@ -2897,7 +3217,10 @@
         state.draggingCam = true; state.dragMoved = false;
         state.dragStartX = e.clientX; state.dragStartY = e.clientY;
         state.dragCamStartX = state.targetCamX; state.dragCamStartY = state.targetCamY;
-      } else triggerChefChop();
+      } else {
+        state.holdingChop = true;
+        triggerChefChop();
+      }
     });
 
     canvas.addEventListener('pointermove', (e) => {
@@ -2913,12 +3236,14 @@
     });
 
     window.addEventListener('pointerup', (e) => {
+      state.holdingChop = false;
       if (state.draggingCam) {
         const wasTap = e.pointerType === 'touch' && !state.dragMoved;
         state.draggingCam = false;
         if (wasTap && state.mode === 'chef') triggerChefChop();
       }
     });
+    window.addEventListener('blur', () => { state.holdingChop = false; state.keys.clear(); });
 
     window.addEventListener('keydown', (e) => {
       if (document.querySelector('dialog[open]')) return;
@@ -3036,7 +3361,7 @@
         const caught = save.discoveredFish.includes(sp.id);
         const card = document.createElement('div'); card.className = `item-card ${caught ? 'equipped' : ''}`;
         card.innerHTML = `
-          <div class="item-top"><span style="color:${sp.bodyA};">🐟 ${sp.name[lang]}</span><span class="tag ${caught ? 'mint' : ''}">${caught ? '✔ 已捕獲' : `HP ${sp.hp}`}</span></div>
+          <div class="item-top"><span style="color:${sp.bodyA};">🐟 ${sp.name[lang]}</span><span class="tag ${caught ? 'mint' : ''}">${caught ? (lang === 'zh' ? '✔ 已捕獲' : '✔ Caught') : (lang === 'zh' ? '❓ 尚未收服' : '❓ Uncaught')}</span></div>
           <div class="item-thumb"><img src="${FISH_SPRITE_PATHS[sp.id]}" alt="${sp.name[lang]}" /></div>
           <div class="item-desc">${sp.bio[lang]}</div>
         `;
