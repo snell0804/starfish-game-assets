@@ -639,6 +639,29 @@
         "victory"
       ],
       "transparent": true
+    },
+    {
+      "id": "asset_hero_girl_run8_atlas_v1",
+      "name": "海星少女・小星 8幀細膩跑步循環圖集 (4x2 24FPS專用)",
+      "category": "character_animation",
+      "style": "vanillaware_odin_sphere",
+      "path": "assets/vanillaware/hero_girl_run8_atlas.png",
+      "url": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware/hero_girl_run8_atlas.png",
+      "width": 1440,
+      "height": 720,
+      "grid": "4x2",
+      "cell_size": "360x360",
+      "frames": [
+        "r_contact",
+        "r_squash",
+        "r_pass",
+        "r_pushoff",
+        "l_contact",
+        "l_squash",
+        "l_pass",
+        "l_pushoff"
+      ],
+      "transparent": true
     }
   ],
   "activeSelection": {
@@ -670,5 +693,5 @@
     "boss:boss_os_lobster": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware-slice/asset_os_fish_lobster_v1.png",
     "boss:boss_os_starboss": "https://raw.githubusercontent.com/snell0804/starfish-game-assets/main/assets/vanillaware-slice/asset_os_fish_starboss_v1.png"
   },
-  "updated_at": "2027-01-01T00:26:00Z"
+  "updated_at": "2027-01-02T15:53:00Z"
 }

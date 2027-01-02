@@ -221,6 +221,7 @@
         <option value="boss">🔥 直戰：鐘樓古龍 Boss</option>
       </select>
       <button class="btn-vw gold" id="btnFeastQuick" title="立即開啟星光繪本食堂享用香草飯">🍽️ 香草飯</button>
+      <button class="btn-vw active" id="btnAnimFps" title="點擊切換主角動作幀率：24 FPS 細膩 / 12 FPS 原版 / 60 FPS 絲滑">🎞️ 24 FPS</button>
       <button class="btn-vw" id="btnDepthGuide" title="顯示／隱藏 遠景、可行走道路與近景不可進入分區">📐 景深分區</button>
       <button class="btn-vw" id="btnAssets">🎨 美術素材庫 (<span id="assetLoadedCnt">0</span>)</button>
       <button class="btn-vw" id="btnHelp">📜 奧義出招表</button>
@@ -269,7 +270,7 @@
       <b>享用香草飯</b> <kbd>E</kbd> ·
       <b>勝利動作</b> <kbd>H</kbd>
     </div>
-    <div id="gpStatus" style="color:var(--gold);">🎮 支援藍牙手把 · 雙主角 32 影格連續動畫</div>
+    <div id="gpStatus" style="color:var(--gold);">🎮 支援藍牙手把 · 主角 24 FPS 細膩動畫模式</div>
   </footer>
 </div>
 
@@ -277,23 +278,28 @@
 <div class="modal-bg" id="assetModal">
   <div class="modal-card">
     <div class="modal-hdr">
-      <h2>🎨 香草社美術升級工作室 &amp; 雙主角連續動作預覽（32 影格全動作圖集）</h2>
+      <h2>🎨 香草社美術升級工作室 &amp; 雙主角 24 FPS 連續動作預覽（40 影格圖集）</h2>
       <button class="btn-vw" id="closeAssetModal">✕ 關閉</button>
     </div>
     <div style="background:rgba(14,9,22,0.88);border:1px solid rgba(229,193,108,0.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-        <span style="font-size:12.5px;font-weight:700;color:var(--gold-hi);">🎬 雙主角連續動作即時預覽（海星少女・小星 × 海星少年・阿海）</span>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;" id="animPreviewTabs">
-          <button class="btn-vw active" data-anim="all">🔄 全動作輪播</button>
-          <button class="btn-vw" data-anim="run">🏃 連續跑步</button>
-          <button class="btn-vw" data-anim="combo">⚔️ 四段連擊</button>
-          <button class="btn-vw" data-anim="heavy">💥 重擊破防</button>
-          <button class="btn-vw" data-anim="air">🌪️ 空中斬擊</button>
-          <button class="btn-vw" data-anim="dash">💨 衝刺閃避</button>
-          <button class="btn-vw" data-anim="ult">🌟 秘技／奧義</button>
-          <button class="btn-vw" data-anim="hurt">🤕 受傷硬直</button>
-          <button class="btn-vw" data-anim="victory">✌️ 勝利動作</button>
+        <span style="font-size:12.5px;font-weight:700;color:var(--gold-hi);">🎬 雙主角連續動作即時對比（海星少女・小星 × 海星少年・阿海）</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;" id="animPreviewFpsBtns">
+          <button class="btn-vw" data-fps="12">12 FPS 原版</button>
+          <button class="btn-vw active" data-fps="24">🎞️ 24 FPS 細膩</button>
+          <button class="btn-vw" data-fps="60">✨ 60 FPS 絲滑</button>
         </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;" id="animPreviewTabs">
+        <button class="btn-vw active" data-anim="all">🔄 全動作輪播</button>
+        <button class="btn-vw" data-anim="run">🏃 連續跑步</button>
+        <button class="btn-vw" data-anim="combo">⚔️ 四段連擊</button>
+        <button class="btn-vw" data-anim="heavy">💥 重擊破防</button>
+        <button class="btn-vw" data-anim="air">🌪️ 空中斬擊</button>
+        <button class="btn-vw" data-anim="dash">💨 衝刺閃避</button>
+        <button class="btn-vw" data-anim="ult">🌟 秘技／奧義</button>
+        <button class="btn-vw" data-anim="hurt">🤕 受傷硬直</button>
+        <button class="btn-vw" data-anim="victory">✌️ 勝利動作</button>
       </div>
       <canvas id="animPreviewCanvas" width="820" height="220" style="width:100%;height:190px;border-radius:8px;background:radial-gradient(circle at 50% 45%,#2c1f3a,#140d1c);border:1px solid rgba(156,116,50,0.4);display:block;"></canvas>
     </div>
@@ -370,6 +376,7 @@
     { key: 'boss_dragon', label: '頭目：鐘樓書包古龍機兵', path: 'assets/vanillaware/boss_clockwork_dragon.png' },
     { key: 'prop_feast', label: '傳說「香草飯」海星饗宴盤', path: 'assets/vanillaware/prop_vanillaware_feast.png' },
     { key: 'hero_girl_loco', label: '小星動作圖集：跑步/待機/跳躍/閃避/受傷 (4×2)', path: 'assets/vanillaware/hero_girl_locomotion_atlas.png' },
+    { key: 'hero_girl_run8', label: '小星 24FPS 細膩 8 幀跑步循環圖集 (4×2)', path: 'assets/vanillaware/hero_girl_run8_atlas.png' },
     { key: 'hero_girl_combat', label: '小星戰鬥圖集：連擊/重擊/空斬/秘技/奧義/勝利 (4×2)', path: 'assets/vanillaware/hero_girl_combat_atlas.png' },
     { key: 'hero_boy_loco', label: '阿海動作圖集：跑步/待機/跳躍/閃避/受傷 (4×2)', path: 'assets/vanillaware/hero_boy_locomotion_atlas.png' },
     { key: 'hero_boy_combat', label: '阿海戰鬥圖集：連擊/重擊/空斬/秘技/奧義/勝利 (4×2)', path: 'assets/vanillaware/hero_boy_combat_atlas.png' }
@@ -417,6 +424,7 @@
       enTitle: 'Starlight Ribbon Dancer',
       assetKey: 'hero_girl',
       locoAtlasKey: 'hero_girl_loco',
+      run8AtlasKey: 'hero_girl_run8',
       combatAtlasKey: 'hero_girl_combat',
       maxHp: 140,
       speedX: 310,
@@ -763,6 +771,7 @@
     koCount: 0,
     feastBuffTimer: 0,
     showDepthGuide: false,
+    animFps: 24, // 24 FPS fine-detail Vanillaware animation cadence (switchable: 24 / 12 / 60)
     stepDustTimer: 0,
     // Iconic Vanillaware 3-stage dining table state
     dining: { bitesLeft: 3, jiggle: 0, msg: '', done: false, returnTo: 'next_chapter' },
@@ -797,6 +806,9 @@
       stateDur: 0.3,
       animTime: 0,
       runPhase: 0,
+      landSquash: 0,
+      dashGhostAcc: 0,
+      smearAcc: 0,
       comboStep: 0,
       comboWindow: 0,
       attack: null,
@@ -1111,11 +1123,15 @@
       return;
     }
 
+    // Decay 24 FPS landing knee-bend compression spring
+    if (p.landSquash > 0) p.landSquash = Math.max(0, p.landSquash - dt * 5.2);
+
     // Dash / Painterly Evade (L / Shift)
     if (input.consume('dash') && p.state !== 'dash' && p.state !== 'hurt' && p.state !== 'ult') {
       p.state = 'dash';
       p.stateTimer = 0.24;
       p.stateDur = 0.24;
+      p.dashGhostAcc = 0.05;
       p.invuln = Math.max(p.invuln, 0.30);
       const dirX = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0);
       if (dirX !== 0) p.facing = dirX;
@@ -1129,17 +1145,32 @@
       p.stateTimer -= dt;
       p.x += p.vx * dt;
       p.z += p.vz * dt;
-      if (Math.random() < 0.72) {
+      // Evenly spaced 24 Hz (or current animFps) painterly afterimage ribbon!
+      p.dashGhostAcc += dt;
+      const ghostInterval = 1 / Math.min(30, Math.max(12, game.animFps));
+      if (p.dashGhostAcc >= ghostInterval) {
+        p.dashGhostAcc -= ghostInterval;
         game.ghosts.push({
           assetKey: p.def.assetKey,
           atlasKey: p.def.locoAtlasKey,
           frameIdx: 6, // Real aerodynamic Dash Lunge pose!
-          x: p.x, z: p.z, y: p.y, facing: p.facing, alpha: 0.55, tint: p.def.accent
+          x: p.x, z: p.z, y: p.y, facing: p.facing, alpha: 0.48, tint: p.def.accent
         });
       }
       if (p.stateTimer <= 0) { p.state = 'idle'; p.vx = 0; p.vz = 0; }
     } else if (p.state === 'ult' || p.state === 'sp') {
       p.stateTimer -= dt;
+      if (game.animFps >= 24) {
+        p.smearAcc += dt;
+        if (p.smearAcc >= 1 / 24) {
+          p.smearAcc = 0;
+          const spSpec = getHeroAnimSpec(p);
+          game.ghosts.push({
+            assetKey: p.def.assetKey, atlasKey: spSpec.atlasKey, frameIdx: spSpec.frameIdx,
+            x: p.x - p.facing * 6, z: p.z, y: p.y, facing: p.facing, alpha: 0.28, tint: p.def.accent
+          });
+        }
+      }
       if (p.stateTimer <= 0) p.state = 'idle';
     } else if (p.state === 'victory') {
       p.stateTimer -= dt;
@@ -1157,6 +1188,22 @@
       p.vx *= Math.pow(0.06, dt);
       if (p.attack) {
         const elapsed = p.attack.dur - p.stateTimer;
+        const prog = clamp(elapsed / (p.attack.dur || 0.25), 0, 1);
+        // 24 FPS painterly combat motion-smear echoes during peak swing velocity!
+        if (game.animFps >= 24 && prog >= 0.14 && prog <= 0.58) {
+          p.smearAcc += dt;
+          if (p.smearAcc >= 1 / 24) {
+            p.smearAcc = 0;
+            const atkSpec = getHeroAnimSpec(p);
+            game.ghosts.push({
+              assetKey: p.def.assetKey,
+              atlasKey: atkSpec.atlasKey,
+              frameIdx: atkSpec.frameIdx,
+              x: p.x - p.facing * 10, z: p.z, y: p.y,
+              facing: p.facing, alpha: p.attack.heavy ? 0.36 : 0.28, tint: p.def.accent
+            });
+          }
+        }
         if (elapsed >= p.attack.hitAt && !p.attack.fired) {
           p.attack.fired = true;
           spawnSlash(p.x + p.facing * 44, p.z, p.y + (p.attack.air ? 56 : 84), p.facing, p.def.accent, p.def.accent2, p.attack.reach, p.attack.arc, 0.22);
@@ -1185,7 +1232,8 @@
       p.z += (mz / len) * p.def.speedZ * (moving ? 1 : 0) * dt;
       p.state = moving ? 'walk' : 'idle';
       if (moving && p.y === 0) {
-        p.runPhase += dt * 10.5; // Smooth continuous 4-frame stride cycle (~10.5 fps!)
+        // Unified stride cycle accumulator (~1.65 full 2-step cycles/sec; supports 8-frame & 4-frame atlases smoothly!)
+        p.runPhase += dt * 1.65;
       }
 
       if (input.consume('victory') && p.y === 0) {
@@ -1197,6 +1245,7 @@
         spawnPopup('✦ ' + (p.heroIdx === 0 ? '小星勝利！' : '阿海必勝！'), p.x, p.z - 165, p.def.accent, 18);
       } else if (input.consume('jump') && p.y === 0) {
         p.vy = 760;
+        p.landSquash = 0;
         audio.sfx('dash');
       } else if (input.consume('light')) {
         const isAir = p.y > 16;
@@ -1204,8 +1253,9 @@
         p.comboWindow = 0.56;
         const isFinisher = !isAir && p.comboStep === 3;
         p.state = 'attack';
-        p.stateTimer = isAir ? 0.30 : (isFinisher ? 0.36 : 0.25);
+        p.stateTimer = isAir ? 0.30 : (isFinisher ? 0.38 : 0.26);
         p.stateDur = p.stateTimer;
+        p.smearAcc = 0;
         p.vx = p.facing * (isAir ? 200 : (isFinisher ? 220 : 120));
         if (isAir) p.vy = Math.max(p.vy, 180);
         p.hitSet.clear();
@@ -1226,23 +1276,25 @@
       } else if (input.consume('heavy')) {
         const isAir = p.y > 16;
         p.state = 'attack';
-        p.stateTimer = 0.40;
-        p.stateDur = 0.40;
+        p.stateTimer = 0.42;
+        p.stateDur = 0.42;
+        p.smearAcc = 0;
         p.vx = p.facing * 240;
         p.hitSet.clear();
         p.attack = {
-          dmg: 32, reach: 144, arc: 2.35, dur: 0.40, hitAt: 0.13,
+          dmg: 32, reach: 144, arc: 2.35, dur: 0.42, hitAt: 0.14,
           kbX: 380, kbY: 280, knockdown: true, heavy: true, air: isAir, step: 3, fired: false
         };
       }
     }
 
-    // Gravity + landing dust puff on the walkable road
+    // Gravity + 24 FPS landing knee-bend squash & road dust puff
     if (p.y > 0 || p.vy !== 0) {
       p.vy -= GRAVITY * dt;
       p.y += p.vy * dt;
       if (p.y <= 0) {
         p.y = 0; p.vy = 0;
+        p.landSquash = 1.0;
         const ch = CHAPTERS[game.chapterIdx];
         const col = ch.mood === 'forest' ? '#bbf7d0' : (ch.mood === 'twilight' ? '#c7d2fe' : '#fde68a');
         spawnParticles(p.x, p.z, 6, col, 6, 95);
@@ -2452,14 +2504,19 @@
   }
 
   // =========================================================================
-  // VANILLAWARE DUAL-HERO 32-FRAME CONTINUOUS ATLAS ANIMATION ENGINE
-  // Locomotion Atlas (4x2): 0-3 Run Cycle, 4 Idle Ready, 5 Jump, 6 Dash, 7 Hurt
-  // Combat Atlas     (4x2): 0 Combo1, 1 Combo2, 2 Combo3, 3 Heavy Overhead,
-  //                         4 Air Dive / Cleave Impact, 5 Special, 6 Ultimate, 7 Victory
+  // VANILLAWARE DUAL-HERO 24 FPS HIGH-PRECISION ANIMATION ENGINE (40 FRAMES)
+  // • True 24 FPS cinematic clock (switchable: 24 FPS / 12 FPS / 60 FPS)
+  // • 14-strip continuous 2D bend-mesh deformation (feet locked, secondary hair/torso lag!)
+  // • 小星 dedicated 8-frame run atlas + 阿海 stride + 4-stage combat anticipation/smear/settle
   // =========================================================================
   const ATLAS_COLS = 4;
   const ATLAS_ROWS = 2;
   const ATLAS_FOOT_RATIO = 344 / 360;
+
+  function quantizeAnimTime(t, fps) {
+    if (!fps || fps >= 60) return t;
+    return Math.floor(t * fps) / fps;
+  }
 
   function drawHeroAtlasCell(targetCtx, atlasImg, frameIdx, cellDrawSize) {
     const fw = atlasImg.naturalWidth / ATLAS_COLS;
@@ -2474,7 +2531,47 @@
     );
   }
 
-  function getHeroAnimSpec(p) {
+  // Smooth 14-strip continuous Vanillaware 2D soft-body bend mesh (zero seams, feet strictly anchored!)
+  function drawVanillawareDeformedCell(targetCtx, atlasImg, frameIdx, cellDrawSize, deform) {
+    if (!deform || (Math.abs(deform.headSway) < 0.05 && Math.abs(deform.torsoBend) < 0.05 && Math.abs(deform.chestBreath) < 0.002)) {
+      drawHeroAtlasCell(targetCtx, atlasImg, frameIdx, cellDrawSize);
+      return;
+    }
+    const fw = atlasImg.naturalWidth / ATLAS_COLS;
+    const fh = atlasImg.naturalHeight / ATLAS_ROWS;
+    const col = frameIdx % ATLAS_COLS;
+    const row = Math.floor(frameIdx / ATLAS_COLS);
+    const sx0 = col * fw;
+    const sy0 = row * fh;
+    const topY = -cellDrawSize * ATLAS_FOOT_RATIO;
+    const strips = 14;
+    const sh = fh / strips;
+    const dh = cellDrawSize / strips;
+
+    for (let i = 0; i < strips; i++) {
+      // u = 0 at feet (bottom), u = 1 at crown of head (top)
+      const u = clamp(1 - (i + 0.5) / strips, 0, 1);
+      const u2 = u * u;
+      const u3 = u2 * u;
+      // Smooth continuous horizontal displacement (torso bend + delayed head/hair wave)
+      const shiftX = deform.torsoBend * u2 + deform.headSway * u3;
+      // Smooth chest breathing expansion (peaks around chest u ≈ 0.58, feet u=0 stays 0)
+      const chestBell = Math.sin(u * Math.PI);
+      const scaleW = 1 + deform.chestBreath * chestBell * 0.8;
+      const liftY = -deform.chestBreath * u * cellDrawSize * 0.35;
+      const drawW = cellDrawSize * scaleW;
+      // Slight 0.75px overlap prevents any hairline sub-pixel seam between strips!
+      targetCtx.drawImage(
+        atlasImg,
+        sx0, sy0 + i * sh, fw, sh + 0.35,
+        -drawW * 0.5 + shiftX, topY + i * dh + liftY,
+        drawW, dh + 0.8
+      );
+    }
+  }
+
+  function getHeroAnimSpec(p, fpsOverride) {
+    const fps = fpsOverride || game.animFps || 24;
     const loco = p.def.locoAtlasKey;
     const comb = p.def.combatAtlasKey;
     // 1. Victory cheer pose
@@ -2495,23 +2592,143 @@
     }
     // 6. Combat Attacks (Air Attack, 4-hit Combo, 2-phase Heavy Overhead Smash)
     if (p.state === 'attack' && p.attack) {
-      const prog = 1 - clamp(p.stateTimer / (p.attack.dur || 0.25), 0, 1);
+      const prog = 1 - clamp(p.stateTimer / (p.attack.dur || 0.26), 0, 1);
       if (p.attack.air) return { atlasKey: comb, frameIdx: 4 };
       if (p.attack.heavy || p.attack.step === 3) {
-        // Dramatic 2-frame Overhead Windup (3) -> Downward Impact Follow-Through (4 or 0)
-        return { atlasKey: comb, frameIdx: prog < 0.44 ? 3 : (prog < 0.78 ? 4 : 0) };
+        // 3-stage 24 FPS heavy cleave: Anticipation Overhead (3) -> Smash Impact (4) -> Follow-through (0)
+        return { atlasKey: comb, frameIdx: prog < 0.42 ? 3 : (prog < 0.78 ? 4 : 0) };
       }
       // Light Combo Steps 0 -> 1 -> 2 (distinct Jab -> Upward Sweep -> Spinning Crescent)
       return { atlasKey: comb, frameIdx: clamp(p.attack.step || 0, 0, 2) };
     }
     // 7. Airborne Jump / Descent
     if (p.y > 10) return { atlasKey: loco, frameIdx: 5 };
-    // 8. Continuous 4-frame Running Stride Cycle!
+    // 8. Continuous Running Stride Cycle!
+    // In 24/60 FPS mode, 小星 uses her dedicated 8-frame high-density run atlas (2x keyframe density!)
     if (p.state === 'walk') {
-      return { atlasKey: loco, frameIdx: Math.floor(p.runPhase) % 4 };
+      const qPhase = quantizeAnimTime(p.runPhase, fps);
+      const run8Key = p.def.run8AtlasKey;
+      const run8Img = run8Key ? assets[run8Key] : null;
+      if (fps >= 24 && run8Img && run8Img.complete && run8Img.naturalWidth > 0) {
+        return { atlasKey: run8Key, frameIdx: Math.floor(qPhase * 8) % 8, isRun8: true };
+      }
+      return { atlasKey: loco, frameIdx: Math.floor(qPhase * 4) % 4, isRun8: false };
     }
     // 9. Battle-Ready Idle Stance
     return { atlasKey: loco, frameIdx: 4 };
+  }
+
+  function computeHero24FpsDeform(state, qTime, runPhase, attackProg, isHeavy, vy, landSquash, ds, fps) {
+    // In 12 FPS original mode, keep subtle classic rigid animation for clear side-by-side comparison!
+    if (fps < 24) {
+      let scaleX = 1, scaleY = 1, tilt = 0, bobY = 0;
+      if (state === 'idle') {
+        const b = Math.sin(qTime * 3.4);
+        scaleY = 1 + b * 0.018; scaleX = 1 - b * 0.012;
+      } else if (state === 'walk') {
+        const w = Math.sin(runPhase * Math.PI * 2);
+        bobY = -Math.abs(w) * 4 * ds; tilt = 0.03;
+      } else if (state === 'attack') {
+        const pulse = Math.sin(attackProg * Math.PI);
+        tilt = pulse * (isHeavy ? 0.09 : 0.05); scaleX = 1 + pulse * 0.05;
+      } else if (state === 'dash') {
+        tilt = 0.08; scaleX = 1.06; scaleY = 0.95;
+      } else if (state === 'victory') {
+        bobY = -Math.abs(Math.sin(qTime * 7)) * 10 * ds;
+      }
+      return { scaleX, scaleY, tilt, bobY, deform: null };
+    }
+
+    // 24 FPS / 60 FPS Vanillaware Fine-Detail Physics & 14-Strip Secondary Motion!
+    let scaleX = 1, scaleY = 1, tilt = 0, bobY = 0;
+    let torsoBend = 0, headSway = 0, chestBreath = 0;
+
+    if (state === 'idle') {
+      const b = Math.sin(qTime * 3.8);
+      const bLag = Math.sin(qTime * 3.8 - 0.65); // Secondary hair/head lag!
+      scaleY = 1 + b * 0.016;
+      scaleX = 1 - b * 0.010;
+      chestBreath = 0.024 * (0.5 + 0.5 * b);
+      torsoBend = b * 2.4 * ds;
+      headSway = bLag * 4.2 * ds;
+    } else if (state === 'walk') {
+      // Smooth 2-step per cycle Disney run arc (Contact -> Squash -> Pass -> Airborne)
+      const stepWave = Math.sin(runPhase * Math.PI * 4); // 2 bounces per full cycle
+      const stepLag = Math.sin(runPhase * Math.PI * 4 - 0.72);
+      bobY = -(stepWave * 0.5 + 0.5) * 6.5 * ds;
+      scaleY = 1 + stepWave * 0.024;
+      scaleX = 1 - stepWave * 0.018;
+      tilt = 0.025 + stepWave * 0.018;
+      torsoBend = (4.5 + stepWave * 3.2) * ds;
+      headSway = (-2.2 + stepLag * 4.5) * ds;
+      chestBreath = 0.018;
+    } else if (state === 'attack') {
+      // True 4-stage 24 FPS combat motion curve: Anticipation -> Snap Strike -> Overshoot -> Settle!
+      if (attackProg < 0.18) {
+        const a = attackProg / 0.18;
+        const ease = Math.sin(a * Math.PI * 0.5);
+        tilt = -ease * (isHeavy ? 0.10 : 0.06);
+        scaleX = 1 - ease * 0.05;
+        scaleY = 1 + ease * 0.04;
+        torsoBend = -ease * (isHeavy ? 14 : 9) * ds;
+        headSway = -ease * 7 * ds;
+      } else if (attackProg < 0.58) {
+        const s = (attackProg - 0.18) / 0.40;
+        const whip = Math.sin(s * Math.PI);
+        tilt = whip * (isHeavy ? 0.11 : 0.07);
+        scaleX = 1 + whip * (isHeavy ? 0.10 : 0.07);
+        scaleY = 1 - whip * (isHeavy ? 0.06 : 0.04);
+        torsoBend = whip * (isHeavy ? 18 : 13) * ds;
+        headSway = -whip * 6 * ds; // Hair/head trails slightly behind forward whip!
+      } else {
+        const r = (attackProg - 0.58) / 0.42;
+        const settle = Math.cos(r * Math.PI * 0.5);
+        tilt = settle * 0.03;
+        torsoBend = settle * 6 * ds;
+        headSway = settle * 5 * ds;
+      }
+    } else if (state === 'dash') {
+      const vib = Math.sin(qTime * 42);
+      tilt = 0.09; scaleX = 1.09; scaleY = 0.93;
+      torsoBend = 14 * ds;
+      headSway = (-6 + vib * 2.5) * ds;
+    } else if (state === 'sp' || state === 'ult') {
+      const pulse = Math.sin(qTime * 22);
+      bobY = (-12 + pulse * 3) * ds;
+      scaleX = 1.05 + pulse * 0.02;
+      scaleY = 1.06 - pulse * 0.02;
+      chestBreath = 0.035;
+      headSway = pulse * 4 * ds;
+    } else if (state === 'victory') {
+      const hop = Math.abs(Math.sin(qTime * 7.6));
+      const lag = Math.sin(qTime * 7.6 - 0.5);
+      bobY = -hop * 14 * ds;
+      scaleY = 1 + hop * 0.05;
+      scaleX = 1 - hop * 0.03;
+      headSway = lag * 5.5 * ds;
+      chestBreath = 0.025;
+    } else if (state === 'hurt') {
+      const shake = Math.sin(qTime * 48);
+      tilt = -0.11;
+      torsoBend = (-11 + shake * 4) * ds;
+      headSway = (-7 - shake * 4) * ds;
+    } else if (state === 'jump') {
+      const stretch = clamp(Math.abs(vy) / 950, 0, 1);
+      scaleY = 1 + stretch * 0.07;
+      scaleX = 1 - stretch * 0.05;
+      tilt = clamp(-vy / 2500, -0.12, 0.12);
+      headSway = clamp(vy / 120, -6, 7) * ds;
+    }
+
+    // Damped 24 FPS landing knee-bend compression spring!
+    if (landSquash > 0) {
+      const sq = Math.sin(landSquash * Math.PI);
+      scaleY *= (1 - sq * 0.12);
+      scaleX *= (1 + sq * 0.10);
+      torsoBend += sq * 4 * ds;
+    }
+
+    return { scaleX, scaleY, tilt, bobY, deform: { torsoBend, headSway, chestBreath } };
   }
 
   function drawPlayerActor(p) {
@@ -2522,47 +2739,26 @@
 
     if (p.invuln > 0 && Math.floor(game.time * 20) % 2 === 0 && p.state !== 'dash' && p.state !== 'ult') return;
 
-    const anim = getHeroAnimSpec(p);
+    const fps = game.animFps || 24;
+    const qTime = quantizeAnimTime(p.animTime, fps);
+    const qRunPhase = quantizeAnimTime(p.runPhase, fps);
+    const anim = getHeroAnimSpec(p, fps);
     const atlasImg = assets[anim.atlasKey];
     const hasAtlas = !!(atlasImg && atlasImg.complete && atlasImg.naturalWidth > 0);
     const fallbackImg = assets[p.def.assetKey];
     const cellDrawSize = 264 * ds;
 
-    // Subtle Vanillaware sub-frame elastic micro-deformation layered on top of real multi-frame animation!
-    let scaleX = 1, scaleY = 1, tilt = 0, bobY = 0;
-    if (p.state === 'idle' && p.y <= 10) {
-      const b = Math.sin(p.animTime * 3.6);
-      scaleY = 1 + b * 0.022;
-      scaleX = 1 - b * 0.015;
-    } else if (p.state === 'walk' && p.y <= 10) {
-      const stride = Math.sin(p.runPhase * Math.PI * 0.5);
-      bobY = -Math.abs(stride) * 4.5 * ds;
-      tilt = 0.03 + stride * 0.025;
-    } else if (p.state === 'attack') {
-      const t = 1 - clamp(p.stateTimer / (p.attack ? p.attack.dur : 0.25), 0, 1);
-      const pulse = Math.sin(t * Math.PI);
-      tilt = pulse * (p.attack?.heavy ? 0.09 : 0.05);
-      scaleX = 1 + pulse * 0.06;
-      scaleY = 1 - pulse * 0.03;
-    } else if (p.state === 'dash') {
-      tilt = 0.08; scaleX = 1.07; scaleY = 0.95;
-    } else if (p.state === 'sp' || p.state === 'ult') {
-      bobY = -10 * ds; scaleX = 1.05; scaleY = 1.05;
-    } else if (p.state === 'victory') {
-      const hop = Math.abs(Math.sin(p.animTime * 8));
-      bobY = -hop * 12 * ds;
-      scaleY = 1 + hop * 0.04;
-    } else if (p.state === 'hurt') {
-      tilt = -0.10;
-    } else if (p.y > 10) {
-      tilt = clamp(-p.vy / 2600, -0.12, 0.12);
-    }
+    const effState = (p.y > 10 && p.state !== 'attack' && p.state !== 'dash' && p.state !== 'hurt' && p.state !== 'sp' && p.state !== 'ult') ? 'jump' : p.state;
+    const atkDur = p.attack ? (p.attack.dur || 0.26) : 0.26;
+    const atkProg = p.state === 'attack' ? clamp(quantizeAnimTime(1 - clamp(p.stateTimer / atkDur, 0, 1), fps), 0, 1) : 0;
+    const qLand = quantizeAnimTime(p.landSquash || 0, fps);
+    const motion = computeHero24FpsDeform(effState, qTime, qRunPhase, atkProg, !!(p.attack?.heavy), p.vy, qLand, ds, fps);
 
     ctx.save();
-    ctx.translate(sx, sy + bobY);
+    ctx.translate(sx, sy + motion.bobY);
     if (p.facing < 0) ctx.scale(-1, 1);
-    ctx.rotate(tilt);
-    ctx.scale(scaleX, scaleY);
+    ctx.rotate(motion.tilt);
+    ctx.scale(motion.scaleX, motion.scaleY);
 
     // Warm golden rim-light aura when Starlight Feast Buff is active!
     if (game.feastBuffTimer > 0) {
@@ -2572,7 +2768,7 @@
     if (p.flash > 0) ctx.filter = 'brightness(1.85)';
 
     if (hasAtlas) {
-      drawHeroAtlasCell(ctx, atlasImg, anim.frameIdx, cellDrawSize);
+      drawVanillawareDeformedCell(ctx, atlasImg, anim.frameIdx, cellDrawSize, motion.deform);
     } else if (fallbackImg && fallbackImg.complete && fallbackImg.naturalWidth > 0) {
       const baseH = 192 * ds;
       const drawW = baseH * (fallbackImg.naturalWidth / fallbackImg.naturalHeight);
@@ -3249,6 +3445,34 @@
     else if (game.screen === 'feast') takeDiningBite();
     else { startNewAdventure(game.activeHeroIdx); loadChapterPlay(0); openDiningInterlude('resume'); }
   };
+  function setAnimFps(fps) {
+    game.animFps = fps;
+    const topBtn = document.getElementById('btnAnimFps');
+    if (topBtn) {
+      topBtn.textContent = fps === 24 ? '🎞️ 24 FPS' : (fps === 60 ? '✨ 60 FPS' : '📽️ 12 FPS');
+      topBtn.classList.toggle('active', fps >= 24);
+    }
+    document.querySelectorAll('#animPreviewFpsBtns [data-fps]').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.fps) === fps);
+    });
+    const st = document.getElementById('gpStatus');
+    if (st && st.dataset.on !== '1') {
+      st.textContent = `🎮 支援藍牙手把 · 主角 ${fps} FPS ${fps >= 24 ? '細膩柔體補幀' : '原版切幀'}模式`;
+    }
+  }
+  const btnAnimFps = document.getElementById('btnAnimFps');
+  if (btnAnimFps) {
+    btnAnimFps.onclick = () => {
+      const next = game.animFps === 24 ? 12 : (game.animFps === 12 ? 60 : 24);
+      setAnimFps(next);
+      showBanner(`主角動作幀率切換：${next} FPS ${next === 24 ? '（香草社 24fps 細膩柔體＋殘影）' : (next === 60 ? '（60fps 絲滑連續補幀）' : '（12fps 原版關鍵幀對比）')}`);
+      canvas.focus();
+    };
+  }
+  document.querySelectorAll('#animPreviewFpsBtns [data-fps]').forEach(btn => {
+    btn.onclick = () => setAnimFps(Number(btn.dataset.fps) || 24);
+  });
+
   const btnDepthGuide = document.getElementById('btnDepthGuide');
   if (btnDepthGuide) {
     btnDepthGuide.onclick = () => {
@@ -3286,48 +3510,45 @@
     if (fr) { fr.style.width = '100vw'; fr.style.height = '100vh'; fr.style.borderRadius = '0'; fr.style.border = '0'; }
   }
 
-  // Live Dual-Hero 32-Frame Animation Showcase inside Studio Modal
+  // Live Dual-Hero 24 FPS Animation Showcase inside Studio Modal
   let previewMode = 'all';
   const ANIM_SEQUENCES = {
-    all:     { label: '全動作連續輪播 (16 影格)', fps: 4.5, frames: [
-      { s: 'loco', f: 4, tag: '待機備戰' },
-      { s: 'loco', f: 0, tag: '跑步 1/4' }, { s: 'loco', f: 1, tag: '跑步 2/4' },
-      { s: 'loco', f: 2, tag: '跑步 3/4' }, { s: 'loco', f: 3, tag: '跑步 4/4' },
-      { s: 'loco', f: 5, tag: '跳躍騰空' }, { s: 'loco', f: 6, tag: '高速衝刺' },
-      { s: 'comb', f: 0, tag: '輕擊連段 1' }, { s: 'comb', f: 1, tag: '輕擊連段 2' },
-      { s: 'comb', f: 2, tag: '輕擊連段 3' }, { s: 'comb', f: 3, tag: '重擊蓄力' },
-      { s: 'comb', f: 4, tag: '空中斬擊 / 落劈' }, { s: 'comb', f: 5, tag: '星光秘技' },
-      { s: 'comb', f: 6, tag: '超必殺奧義' }, { s: 'loco', f: 7, tag: '受傷硬直' },
-      { s: 'comb', f: 7, tag: '戰鬥勝利' }
+    all:     { label: '全動作連續輪播', state: 'auto', stepDur: 0.34, frames: [
+      { s: 'loco', f: 4, st: 'idle', tag: '待機呼吸' },
+      { s: 'run',  f: 0, st: 'walk', tag: '奔跑著地' }, { s: 'run', f: 1, st: 'walk', tag: '奔跑緩衝' },
+      { s: 'run',  f: 2, st: 'walk', tag: '奔跑交錯' }, { s: 'run', f: 3, st: 'walk', tag: '奔跑騰空' },
+      { s: 'loco', f: 5, st: 'jump', tag: '跳躍騰空' }, { s: 'loco', f: 6, st: 'dash', tag: '24fps 衝刺殘影' },
+      { s: 'comb', f: 0, st: 'attack', tag: '輕擊連段 1' }, { s: 'comb', f: 1, st: 'attack', tag: '輕擊連段 2' },
+      { s: 'comb', f: 2, st: 'attack', tag: '輕擊連段 3' }, { s: 'comb', f: 3, st: 'attack', heavy: true, tag: '重擊蓄力' },
+      { s: 'comb', f: 4, st: 'attack', heavy: true, tag: '空中斬擊 / 落劈' }, { s: 'comb', f: 5, st: 'sp', tag: '星光秘技' },
+      { s: 'comb', f: 6, st: 'ult', tag: '超必殺奧義' }, { s: 'loco', f: 7, st: 'hurt', tag: '受傷硬直' },
+      { s: 'comb', f: 7, st: 'victory', tag: '戰鬥勝利' }
     ]},
-    run:     { label: '連續跑步循環 (4 影格)', fps: 9.5, frames: [
-      { s: 'loco', f: 0, tag: '右腳著地' }, { s: 'loco', f: 1, tag: '交錯推進' },
-      { s: 'loco', f: 2, tag: '左腳著地' }, { s: 'loco', f: 3, tag: '騰空蹬地' }
+    run:     { label: '連續跑步循環', state: 'walk', cycleSec: 0.62, frames: [] },
+    combo:   { label: '四段輕攻擊連段', state: 'attack', stepDur: 0.30, frames: [
+      { s: 'comb', f: 0, st: 'attack', tag: '第一段：突刺橫斬' }, { s: 'comb', f: 1, st: 'attack', tag: '第二段：上挑連斬' },
+      { s: 'comb', f: 2, st: 'attack', tag: '第三段：迴旋斜斬' }, { s: 'comb', f: 3, st: 'attack', heavy: true, tag: '終結段：舉頂蓄力' },
+      { s: 'comb', f: 4, st: 'attack', heavy: true, tag: '終結段：落劈衝擊' }
     ]},
-    combo:   { label: '四段輕攻擊連段', fps: 4.2, frames: [
-      { s: 'comb', f: 0, tag: '第一段：突刺橫斬' }, { s: 'comb', f: 1, tag: '第二段：上挑連斬' },
-      { s: 'comb', f: 2, tag: '第三段：迴旋斜斬' }, { s: 'comb', f: 3, tag: '終結段：舉頂重劈' },
-      { s: 'comb', f: 4, tag: '終結落地衝擊' }
+    heavy:   { label: '重擊破防 (蓄力→下劈)', state: 'attack', stepDur: 0.34, frames: [
+      { s: 'loco', f: 4, st: 'idle', tag: '備戰起手' }, { s: 'comb', f: 3, st: 'attack', heavy: true, tag: '雙手高舉蓄力' },
+      { s: 'comb', f: 4, st: 'attack', heavy: true, tag: '重擊下劈破防' }, { s: 'comb', f: 0, st: 'attack', tag: '收招延伸' }
     ]},
-    heavy:   { label: '重擊破防 (蓄力→下劈)', fps: 3.6, frames: [
-      { s: 'loco', f: 4, tag: '備戰起手' }, { s: 'comb', f: 3, tag: '雙手高舉蓄力' },
-      { s: 'comb', f: 4, tag: '重擊下劈破防' }, { s: 'comb', f: 0, tag: '收招延伸' }
+    air:     { label: '跳躍＋空中斬擊', state: 'jump', stepDur: 0.34, frames: [
+      { s: 'loco', f: 4, st: 'idle', tag: '起跳準備' }, { s: 'loco', f: 5, st: 'jump', tag: '騰空收腿' },
+      { s: 'comb', f: 4, st: 'attack', tag: '空中俯衝斬擊' }
     ]},
-    air:     { label: '跳躍＋空中斬擊', fps: 4.0, frames: [
-      { s: 'loco', f: 4, tag: '起跳準備' }, { s: 'loco', f: 5, tag: '騰空收腿' },
-      { s: 'comb', f: 4, tag: '空中俯衝斬擊' }
+    dash:    { label: '無敵閃避衝刺', state: 'dash', stepDur: 0.28, frames: [
+      { s: 'loco', f: 6, st: 'dash', tag: '24fps 前傾高速衝刺' }, { s: 'loco', f: 3, st: 'dash', tag: '衝刺加速' }
     ]},
-    dash:    { label: '無敵閃避衝刺', fps: 6.0, frames: [
-      { s: 'loco', f: 6, tag: '前傾高速衝刺' }, { s: 'loco', f: 3, tag: '衝刺加速' }
+    ult:     { label: '星光秘技 & 超必殺奧義', state: 'ult', stepDur: 0.45, frames: [
+      { s: 'comb', f: 6, st: 'ult', tag: '超必殺・舉武聚能' }, { s: 'comb', f: 5, st: 'sp', tag: '星光秘技・釋放衝擊' }
     ]},
-    ult:     { label: '星光秘技 & 超必殺奧義', fps: 2.8, frames: [
-      { s: 'comb', f: 6, tag: '超必殺・舉武聚能' }, { s: 'comb', f: 5, tag: '星光秘技・釋放衝擊' }
+    hurt:    { label: '受傷硬直後退', state: 'hurt', stepDur: 0.40, frames: [
+      { s: 'loco', f: 7, st: 'hurt', tag: '受擊硬直後仰' }, { s: 'loco', f: 4, st: 'idle', tag: '重整架勢' }
     ]},
-    hurt:    { label: '受傷硬直後退', fps: 3.0, frames: [
-      { s: 'loco', f: 7, tag: '受擊硬直後仰' }, { s: 'loco', f: 4, tag: '重整架勢' }
-    ]},
-    victory: { label: '戰鬥勝利慶祝動作', fps: 2.6, frames: [
-      { s: 'comb', f: 7, tag: '海星勝利歡呼！' }, { s: 'loco', f: 4, tag: '英雄待機' }
+    victory: { label: '戰鬥勝利慶祝動作', state: 'victory', stepDur: 0.55, frames: [
+      { s: 'comb', f: 7, st: 'victory', tag: '海星勝利歡呼！' }, { s: 'loco', f: 4, st: 'idle', tag: '英雄待機呼吸' }
     ]}
   };
   document.querySelectorAll('#animPreviewTabs [data-anim]').forEach(btn => {
@@ -3348,11 +3569,11 @@
     pCtx.imageSmoothingEnabled = true;
     pCtx.imageSmoothingQuality = 'high';
 
+    const fps = game.animFps || 24;
+    const qSec = quantizeAnimTime(tsSec, fps);
     const seq = ANIM_SEQUENCES[previewMode] || ANIM_SEQUENCES.all;
-    const stepIdx = Math.floor(tsSec * seq.fps) % seq.frames.length;
-    const cur = seq.frames[stepIdx];
 
-    // Soft studio floor lane + divider
+    // Soft studio floor lane + divider + live FPS pill
     pCtx.fillStyle = 'rgba(229, 193, 108, 0.08)';
     pCtx.fillRect(0, ph - 36, pw, 36);
     pCtx.strokeStyle = 'rgba(229, 193, 108, 0.35)';
@@ -3360,8 +3581,47 @@
     pCtx.beginPath(); pCtx.moveTo(pw / 2, 16); pCtx.lineTo(pw / 2, ph - 16); pCtx.stroke();
 
     const drawPair = (heroDef, cx) => {
-      const aKey = cur.s === 'loco' ? heroDef.locoAtlasKey : heroDef.combatAtlasKey;
-      const atlas = assets[aKey];
+      let atlas = null, frameIdx = 4, tag = '', st = 'idle', localProg = 0, isHeavy = false, frameInfo = '';
+      const runPhase = qSec * 1.65;
+      const run8Img = heroDef.run8AtlasKey ? assets[heroDef.run8AtlasKey] : null;
+      const useRun8 = fps >= 24 && run8Img && run8Img.complete && run8Img.naturalWidth > 0;
+
+      if (previewMode === 'run') {
+        st = 'walk';
+        if (useRun8) {
+          atlas = run8Img;
+          frameIdx = Math.floor(runPhase * 8) % 8;
+          const run8Tags = ['右腳著地', '右膝緩衝', '右腳交錯', '右腳騰空', '左腳著地', '左膝緩衝', '左腳交錯', '左腳騰空'];
+          tag = run8Tags[frameIdx];
+          frameInfo = `8 幀高密圖集 · 第 ${frameIdx + 1}/8 幀`;
+        } else {
+          atlas = assets[heroDef.locoAtlasKey];
+          frameIdx = Math.floor(runPhase * 4) % 4;
+          const run4Tags = ['右腳著地', '交錯推進', '左腳著地', '騰空蹬地'];
+          tag = run4Tags[frameIdx];
+          frameInfo = `4 幀圖集 · 第 ${frameIdx + 1}/4 幀`;
+        }
+      } else {
+        const totalDur = seq.frames.length * seq.stepDur;
+        const tInSeq = qSec % totalDur;
+        const stepIdx = Math.floor(tInSeq / seq.stepDur) % seq.frames.length;
+        localProg = (tInSeq % seq.stepDur) / seq.stepDur;
+        const cur = seq.frames[stepIdx];
+        st = cur.st || 'idle';
+        isHeavy = !!cur.heavy;
+        tag = cur.tag;
+        if (cur.s === 'run' && useRun8) {
+          atlas = run8Img;
+          frameIdx = (cur.f * 2 + (localProg > 0.5 ? 1 : 0)) % 8;
+        } else {
+          atlas = assets[cur.s === 'comb' ? heroDef.combatAtlasKey : heroDef.locoAtlasKey];
+          frameIdx = cur.f;
+        }
+        frameInfo = `第 ${stepIdx + 1}/${seq.frames.length} 動作`;
+      }
+
+      const motion = computeHero24FpsDeform(st, qSec, runPhase, localProg, isHeavy, st === 'jump' ? 320 : 0, 0, 0.72, fps);
+
       // Ground shadow
       pCtx.save();
       const sg = pCtx.createRadialGradient(cx, ph - 24, 3, cx, ph - 24, 48);
@@ -3371,26 +3631,41 @@
       pCtx.restore();
 
       if (atlas && atlas.complete && atlas.naturalWidth > 0) {
+        const hopY = (st === 'jump' || (st === 'attack' && frameIdx === 4)) ? -14 : 0;
+        // 24/60 FPS motion-smear echo behind fast dash & combat swings!
+        if (fps >= 24 && (st === 'dash' || (st === 'attack' && localProg > 0.14 && localProg < 0.62))) {
+          for (let g = 2; g >= 1; g--) {
+            pCtx.save();
+            pCtx.globalAlpha = g === 2 ? 0.16 : 0.28;
+            pCtx.translate(cx - g * (st === 'dash' ? 18 : 11), ph - 24 + hopY + motion.bobY);
+            pCtx.rotate(motion.tilt);
+            pCtx.scale(motion.scaleX, motion.scaleY);
+            pCtx.filter = 'sepia(0.45) brightness(1.32)';
+            drawVanillawareDeformedCell(pCtx, atlas, frameIdx, 182, motion.deform);
+            pCtx.restore();
+          }
+        }
         pCtx.save();
-        const hopY = (cur.s === 'loco' && cur.f === 5) || (cur.s === 'comb' && cur.f === 4) ? -14 : 0;
-        pCtx.translate(cx, ph - 24 + hopY);
-        drawHeroAtlasCell(pCtx, atlas, cur.f, 182);
+        pCtx.translate(cx, ph - 24 + hopY + motion.bobY);
+        pCtx.rotate(motion.tilt);
+        pCtx.scale(motion.scaleX, motion.scaleY);
+        drawVanillawareDeformedCell(pCtx, atlas, frameIdx, 182, motion.deform);
         pCtx.restore();
       }
       pCtx.font = '700 13px "Noto Serif TC", sans-serif';
       pCtx.textAlign = 'center';
       pCtx.fillStyle = '#fff0b8';
-      pCtx.fillText(heroDef.name, cx, 22);
+      pCtx.fillText(`${heroDef.name} · ${fps} FPS`, cx, 22);
       pCtx.font = '600 11.5px "Noto Serif TC", sans-serif';
       pCtx.fillStyle = '#cfc2ad';
-      pCtx.fillText(`${cur.tag}（第 ${stepIdx + 1}/${seq.frames.length} 幀）`, cx, ph - 9);
+      pCtx.fillText(`${tag}（${frameInfo}${fps >= 24 ? ' · 14層柔體變形' : ' · 原版'}）`, cx, ph - 9);
     };
     drawPair(HERO_DEFS[0], pw * 0.25);
     drawPair(HERO_DEFS[1], pw * 0.75);
   }
 
   // Expose QA handle
-  window.__VANILLAWARE_GAME__ = { game, assets, startNewAdventure, loadChapterPlay, openDiningInterlude, takeDiningBite, swapActiveHero, CHAPTERS };
+  window.__VANILLAWARE_GAME__ = { game, assets, setAnimFps, startNewAdventure, loadChapterPlay, openDiningInterlude, takeDiningBite, swapActiveHero, CHAPTERS };
 
   preloadAllAssets();
   renderAssetGrid();
